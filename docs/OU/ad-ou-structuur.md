@@ -146,18 +146,10 @@ De mappen staan op VM03, schijf D:.
 
 Op de DC, als domeinbeheerder, in deze volgorde:
 
-```powershell
-.\scripts\ou-kernvers.ps1
-.\scripts\groepen-kernvers.ps1
+```powershell ICE (als admin)
+docs\scripts\ou-kernvers.ps1
+docs\scripts\groepen-kernvers.ps1
 ```
-
-Heb je de OU's al gemaakt met de oude versie (met de OU `Rechten`)? Pas dan eerst de OU's aan:
-
-```powershell
-Rename-ADObject "OU=Rechten,OU=Groepen,OU=Kernvers,DC=intern,DC=kernvers,DC=nl" -NewName "Mappen"
-New-ADOrganizationalUnit Beheer -Path "OU=Groepen,OU=Kernvers,DC=intern,DC=kernvers,DC=nl" -ProtectedFromAccidentalDeletion $false
-```
-
 Beveiliging op bestaande OU's uitzetten:
 
 ```powershell
