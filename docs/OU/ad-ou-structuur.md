@@ -1,4 +1,4 @@
-# AD: OU- en groepsstructuur
+# AD: OU's en groepen
 
 Indeling van Active Directory voor Kernvers in de PoC.
 
@@ -7,7 +7,8 @@ Indeling van Active Directory voor Kernvers in de PoC.
 | Domein | `intern.kernvers.nl` (NetBIOS: `INTERN`) |
 | Domain controller | VM01 `hk-dc01`, 10.1.20.10, VLAN 20, node 1 |
 | CA | VM02, 10.1.20.11, VLAN 20, node 1 |
-| Script | [`scripts/ou-kernvers.ps1`](../scripts/ou-kernvers.ps1) |
+| Fileserver | VM03, 10.1.20.20, VLAN 20, node 1 |
+| Scripts | [`ou-kernvers.ps1`](../scripts/ou-kernvers.ps1), [`groepen-kernvers.ps1`](../scripts/groepen-kernvers.ps1) |
 
 > De fabriek krijgt volgens het TO (5.6) een eigen domein. Die staat hier niet in.
 
@@ -37,9 +38,10 @@ intern.kernvers.nl
    │  └─ Winkel-pc's
    ├─ Servers
    ├─ Groepen
-   │  ├─ Afdelingen
-   │  ├─ Rechten
-   │  └─ Toepassingen
+   │  ├─ Afdelingen      (afd-)
+   │  ├─ Mappen          (map-)
+   │  ├─ Toepassingen    (app-)
+   │  └─ Beheer          (beheer-)
    ├─ Beheer
    │  ├─ Beheeraccounts
    │  └─ Serviceaccounts
@@ -54,7 +56,7 @@ intern.kernvers.nl
 | Gebruikers\Externen\Receptpartners | Externe partijen die meewerken aan recepten | FR38 |
 | Gebruikers\Externen\Leveranciers | Accounts van monteurs voor FortiPAM | FR05 |
 | Computers\… | Laptops, vaste pc's en winkel-pc's | FR15, FR29 |
-| Servers | Windows-servers (VM01, VM02, VM03, VM04) | – |
+| Servers | Windows-servers (VM01 t/m VM04) | – |
 | Groepen\… | Alle groepen, zie hieronder | – |
 | Beheer\Beheeraccounts | `adm-`accounts van ICT | – |
 | Beheer\Serviceaccounts | `svc-`accounts voor koppelingen | – |
@@ -62,79 +64,98 @@ intern.kernvers.nl
 
 ## Groepen
 
-Rechten gaan nooit direct naar een gebruiker, maar altijd via groepen:
+### Zo onthoud je ze
+
+De naam van een groep begint met wat de groep regelt:
+
+| Begint met | Betekent | Voorbeeld |
+|---|---|---|
+| `afd-` | Wie je bent: je afdeling | `afd-rnd` |
+| `map-` | Bij welke map je mag. Zonder toevoeging is dat wijzigen, met `-lezen` alleen lezen | `map-recepten`, `map-recepten-lezen` |
+| `app-` | Welke toepassing je mag gebruiken | `app-vpn` |
+| `beheer-` | Wat een beheerder mag | `beheer-servers` |
+
+Eén regel: **een gebruiker zet je alleen in een `afd-`groep**, en waar nodig in een `app-`groep. De `afd-`groep zit al in de juiste `map-`groepen. Rechten op een map geef je alleen aan een `map-`groep.
 
 ```
-gebruiker → GG-groep (afdeling) → DL-groep (recht) → map of dienst
+gebruiker → afd-groep → map-groep → map op de fileserver
 ```
 
-### Afdelingen (`Groepen\Afdelingen`)
+### Afdelingen (`afd-`)
 
 | Groep | Leden |
 |---|---|
-| GG-Directie, GG-Finance, GG-HR, GG-ICT, GG-Kwaliteit, GG-Planning, GG-RnD, GG-Receptie | Medewerkers van die afdeling |
-| GG-Winkelmanagers, GG-Winkelmedewerkers | Winkelpersoneel |
-| GG-Distributiecentrum | Personeel van het DC |
-| GG-Receptpartners, GG-Leveranciers | Externen |
-| GG-Alle-Medewerkers | Alle interne afdelingsgroepen |
+| afd-directie, afd-finance, afd-hr, afd-ict, afd-kwaliteit, afd-planning, afd-rnd, afd-receptie | Medewerkers van die afdeling |
+| afd-winkels | Winkelpersoneel, en de groep afd-winkelmanagers |
+| afd-winkelmanagers | Winkelmanagers |
+| afd-distributiecentrum | Personeel van het DC |
+| afd-receptpartners, afd-leveranciers | Externen |
+| afd-iedereen | Alle interne afd-groepen, geen externen |
 
-### Rechten op de fileserver (`Groepen\Rechten`)
+### Mappen op de fileserver (`map-`)
 
-Fileserver: VM03, 10.1.20.20. De mappen staan op schijf D:.
+De mappen staan op VM03, schijf D:.
 
 | Groep | Map | Recht | Leden | Eis |
 |---|---|---|---|---|
-| DL-Recepten-Wijzigen | Recepten | Wijzigen | GG-RnD | FR14 |
-| DL-Recepten-Lezen | Recepten | Lezen | GG-Kwaliteit, GG-Directie | FR14 |
-| DL-Recepten-Extern | Recepten-Extern | Wijzigen | GG-Receptpartners, GG-RnD | FR38 |
-| DL-HR-Wijzigen | HR | Wijzigen | GG-HR | FR18 |
-| DL-Finance-Wijzigen | Finance | Wijzigen | GG-Finance | FR13 |
-| DL-Algemeen-Wijzigen | Algemeen | Wijzigen | GG-Alle-Medewerkers | – |
+| map-recepten | Recepten | Wijzigen | afd-rnd | FR14 |
+| map-recepten-lezen | Recepten | Lezen | afd-kwaliteit, afd-directie | FR14 |
+| map-recepten-extern | Recepten-Extern | Wijzigen | afd-rnd, afd-receptpartners | FR38 |
+| map-hr | HR | Wijzigen | afd-hr | FR18 |
+| map-finance | Finance | Wijzigen | afd-finance | FR13 |
+| map-algemeen | Algemeen | Wijzigen | afd-iedereen | – |
 
-### Toepassingen (`Groepen\Toepassingen`)
+### Toepassingen (`app-`)
 
-| Groep | Waarvoor | Eis |
-|---|---|---|
-| GG-VPN-Thuiswerkers | VPN met FortiToken | FR16 |
-| GG-FortiPAM-Goedkeurders | Toegang van monteurs goedkeuren | FR05 |
-| GG-Zammad-Agents | Tickets behandelen in Zammad | FR21 |
-| GG-Piket | Meldingen buiten kantoortijd | FR20 |
+| Groep | Waarvoor | Leden | Eis |
+|---|---|---|---|
+| app-vpn | Thuiswerken met VPN en FortiToken | Per persoon | FR16 |
+| app-fortipam | Toegang van monteurs goedkeuren in FortiPAM | OT-beheerder, hoofd IT/OT | FR05 |
+| app-zammad | Tickets behandelen in Zammad | afd-ict | FR21 |
+| app-piket | Meldingen buiten kantoortijd | ICT'ers in het piketrooster | FR20 |
 
-### Beheer
+### Beheer (`beheer-`)
 
 | Groep | Leden | Waarvoor |
 |---|---|---|
+| beheer-servers | `adm-`accounts van ICT | Lokale beheerder op servers |
+| beheer-werkplekken | `adm-`accounts van ICT | Lokale beheerder op laptops en pc's |
+| beheer-helpdesk | ICT 1e lijn | Wachtwoorden resetten in `Gebruikers` |
 | Domain Admins | Maximaal 2 `adm-`accounts | Alleen domeinbeheer |
-| GG-Beheer-Servers | `adm-`accounts van ICT | Lokale beheerder op servers |
-| GG-Beheer-Werkplekken | `adm-`accounts van ICT | Lokale beheerder op laptops en pc's |
-| GG-Helpdesk | ICT 1e lijn | Wachtwoorden resetten in `Gebruikers` |
 
 ## Afspraken
 
-- **Namen:** gebruikers `voornaam.achternaam`, beheerders `adm-voornaam`, koppelingen `svc-toepassing`.
-- **Groepen:** `GG-` voor afdelingen en rollen, `DL-` voor rechten op een map of dienst.
+- **Namen:** gebruikers `voornaam.achternaam`, beheerders `adm-voornaam`, koppelingen `svc-toepassing`. Groepen altijd in kleine letters met het voorvoegsel.
 - **Twee accounts voor ICT:** een gewoon account voor mail en internet, een `adm-`account alleen voor beheer.
-- **Vertrek of andere functie:** account dezelfde dag uitzetten en naar `Uitgeschakeld` verplaatsen (FR37).
+- **Vertrek of andere functie:** account dezelfde dag uitzetten, uit de groepen halen en naar `Uitgeschakeld` verplaatsen (FR37).
 - **GPO's:** 802.1X en het automatisch uitdelen van certificaten koppelen we aan `Kernvers\Computers`, niet aan het hele domein.
-- **Nieuwe winkel:** medewerkers komen in de bestaande OU `Winkels`. De structuur blijft gelijk (FR27).
+- **Nieuwe winkel:** medewerkers komen in de OU `Winkels` en in `afd-winkels`. Er hoeft niets nieuws bij (FR27).
 - **Beveiliging tegen verwijderen:** staat in de PoC uit, zodat we opnieuw kunnen beginnen. Bij Kernvers zelf staat die aan.
 
 ## Testaccounts voor de demo
 
 | Account | Groep | Test |
 |---|---|---|
-| `test.rnd` | GG-RnD | Recepten lezen en wijzigen (FR14) |
-| `test.kwaliteit` | GG-Kwaliteit | Recepten alleen lezen (FR14) |
-| `test.hr` | GG-HR | Alleen HR in de HR-map (FR18) |
-| `test.extern` | GG-Receptpartners | Alleen de map Recepten-Extern (FR38) |
-| `test.thuis` | GG-VPN-Thuiswerkers | VPN met FortiToken (FR16) |
+| `test.rnd` | afd-rnd | Recepten lezen en wijzigen (FR14) |
+| `test.kwaliteit` | afd-kwaliteit | Recepten alleen lezen (FR14) |
+| `test.hr` | afd-hr | Alleen HR in de HR-map (FR18) |
+| `test.extern` | afd-receptpartners | Alleen de map Recepten-Extern (FR38) |
+| `test.thuis` | afd-finance + app-vpn | VPN met FortiToken (FR16) |
 
-## Script draaien
+## Scripts draaien
 
-Op de DC, als domeinbeheerder:
+Op de DC, als domeinbeheerder, in deze volgorde:
 
 ```powershell
 .\scripts\ou-kernvers.ps1
+.\scripts\groepen-kernvers.ps1
+```
+
+Heb je de OU's al gemaakt met de oude versie (met de OU `Rechten`)? Pas dan eerst de OU's aan:
+
+```powershell
+Rename-ADObject "OU=Rechten,OU=Groepen,OU=Kernvers,DC=intern,DC=kernvers,DC=nl" -NewName "Mappen"
+New-ADOrganizationalUnit Beheer -Path "OU=Groepen,OU=Kernvers,DC=intern,DC=kernvers,DC=nl" -ProtectedFromAccidentalDeletion $false
 ```
 
 Beveiliging op bestaande OU's uitzetten:
