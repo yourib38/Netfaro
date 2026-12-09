@@ -1,0 +1,16 @@
+# Geheimen horen niet in deze repo
+.env
+*.key
+*.pem
+*.crt
+*.cer
+*.csr
+*.pfx
+*.p12
+*.kdbx
+*.csv
+
+# Data van Vaultwarden en Caddy
+vw-data/
+caddy-data/
+caddy-config/
