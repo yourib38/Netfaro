@@ -1,0 +1,10 @@
+hk-vault01.intern.kernvers.nl {
+    tls /certs/hk-vault01.crt /certs/hk-vault01.key
+    reverse_proxy vaultwarden:80 {
+        header_up X-Real-IP {remote_host}
+    }
+}
+
+http://hk-vault01.intern.kernvers.nl {
+    redir https://hk-vault01.intern.kernvers.nl{uri} permanent
+}
