@@ -50,5 +50,19 @@ Wat er misging tijdens het bouwen, en hoe we het oplosten. Kom je iets nieuws te
 | `certutil -ca.cert`: `Expected no more than 1 args` | PowerShell leest de punt in `-ca.cert` verkeerd | `certutil "-ca.cert" Kernvers-CA.cer` |
 | Aanvraag met de verkeerde naam | Gemaakt vóór de naamswijziging van het domein | Nieuwe aanvraag met `-key hk-vault01.key` en de nieuwe naam |
 
+## Fileserver (hk-fs01) en Windows
+
+| Probleem | Oorzaak | Oplossing |
+|---|---|---|
+| Nieuwe schijf staat in Disk Management op `Offline` en is niet in te richten | Windows Server zet een nieuwe schijf standaard offline | Rechtsklik op het vak `Disk 1` → Online, daarna Initialize Disk (GPT) |
+| De dataschijf kan niet de gewenste letter krijgen | Een cd-station heeft die letter al | Eerst de letter van het cd-station veranderen (Change Drive Letter and Paths) |
+| RDP vanaf een laptop: `A certification authority could not be contacted for authentication` | De laptop probeert vooraf in te loggen met zijn eigen Windows-account | Werken via de Proxmox-console met klembord (Display → Clipboard: VNC) of scripts van GitHub ophalen |
+| Plakken in de Proxmox-console geeft rare tekst | Het klembord van de console neemt de opmaak niet goed over | Script op GitHub zetten en op de server ophalen met `curl.exe -o C:\script.ps1 <raw-link>` |
+| Script stopt direct met de melding dat je lokaal bent ingelogd | Ingelogd als `hk-fs01\Administrator` in plaats van met een domeinaccount | Afmelden, Other user, inloggen als `Administrator@intern.kernvers.nl`. Controleren met `whoami` |
+| `Add-ADGroupMember: Cannot find an object with identity 'DL-…'` | Oude groepsnamen (`GG-`/`DL-`) en de OU `Rechten` bestaan niet meer | De nieuwe namen gebruiken: `afd-` en `map-`, OU `Mappen` |
+| `gpmc.msc` niet gevonden | Gestart op een Windows 11-client, daar staat het niet op | Op hk-dc01 openen. Ontbreekt het daar: `Install-WindowsFeature GPMC` |
+| User Configuration niet te vinden in Group Policy Management | Dat staat in een apart venster | Rechtsklik op de GPO → Edit |
+| Schijf S: verschijnt niet na `gpupdate /force` | Netwerkschijven worden alleen bij het inloggen gezet | `Y` bij de vraag om af te melden, en opnieuw inloggen. Controleren met `gpresult /r` |
+
 ---
-Laatst bijgewerkt: 9 december 2026
+Laatst bijgewerkt: 10 december 2026
