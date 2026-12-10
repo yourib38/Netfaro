@@ -8,7 +8,7 @@ Eigen CA van Kernvers (AD CS). Hij geeft certificaten uit voor webinterfaces (zo
 |---|---|
 | VM-ID / node | 102 / pve001 (in HA) |
 | Besturingssysteem | Windows Server 2025 (evaluatieversie) |
-| CPU / geheugen / schijf | 2 cores / 4 GB / 50 GB op `ceph-vm` |
+| CPU / geheugen / schijf | 4 vCPU (2 sockets × 2 cores) / 4 GB / 50 GB op `ceph-vm` |
 | Firmware | UEFI (OVMF), machine q35 |
 | Netwerk | `vmbr0`, VLAN Tag 20, kaart Intel E1000 |
 | Beeldscherm | Klembord via VNC aan (Display → Clipboard: VNC) |
@@ -65,4 +65,4 @@ certutil "-ca.cert" Kernvers-CA.cer
 In PowerShell moeten er aanhalingstekens om `-ca.cert`, anders leest PowerShell de punt verkeerd.
 
 ---
-Laatst bijgewerkt: 9 december 2026
+Laatst bijgewerkt: 10 december 2026

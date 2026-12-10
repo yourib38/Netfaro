@@ -8,9 +8,11 @@ Domeincontroller van Kernvers: AD DS en DNS voor het domein `intern.kernvers.nl`
 |---|---|
 | VM-ID / node | 101 / pve001 (in HA) |
 | Besturingssysteem | Windows Server 2025 (evaluatieversie) |
-| CPU / geheugen / schijf | 2 cores / 6 GB / 100 GB op `ceph-vm` |
+| CPU / geheugen / schijf | 4 vCPU (2 sockets × 2 cores) / 6 GB / 100 GB op `ceph-vm` |
 | Firmware | UEFI (OVMF), machine q35 |
 | Netwerk | `vmbr0`, VLAN Tag 20, kaart Intel E1000 |
+
+Een HA-regel houdt hk-dc01 en hk-dc02 altijd op verschillende nodes (zie [hk-dc02](hk-dc02.md)).
 
 ## Netwerkinstellingen (IPv4)
 
@@ -62,4 +64,4 @@ tzutil /s "W. Europe Standard Time"
 ```
 
 ---
-Laatst bijgewerkt: 9 december 2026
+Laatst bijgewerkt: 10 december 2026
