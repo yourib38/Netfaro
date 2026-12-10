@@ -5,10 +5,11 @@ Indeling van Active Directory voor Kernvers in de PoC.
 | | |
 |---|---|
 | Domein | `intern.kernvers.nl` (NetBIOS: `INTERN`) |
-| Domain controller | VM01 `hk-dc01`, 10.1.20.10, VLAN 20, node 1 |
-| CA | VM02, 10.1.20.11, VLAN 20, node 1 |
-| Fileserver | VM03, 10.1.20.20, VLAN 20, node 1 |
-| Scripts | [`ou-kernvers.ps1`](../scripts/ou-kernvers.ps1), [`groepen-kernvers.ps1`](../scripts/groepen-kernvers.ps1) |
+| Domain controllers | VM01 `hk-dc01` (10.1.20.10, pve001) en `hk-dc02` (10.1.20.12, pve002), VLAN 20 |
+| CA | VM02 `hk-ca01`, 10.1.20.11, VLAN 20, pve001 |
+| Fileserver | VM03 `hk-fs01`, 10.1.20.20, VLAN 20, pve001 |
+| Scripts | [`ou-kernvers.ps1`](../scripts/ou-kernvers.ps1), [`groepen-kernvers.ps1`](../scripts/groepen-kernvers.ps1), [`gpo-kernvers.ps1`](../scripts/gpo-kernvers.ps1) |
+| GPO's | [gpo-kernvers.md](gpo-kernvers.md) |
 
 > De fabriek krijgt volgens het TO (5.6) een eigen domein. Die staat hier niet in.
 
@@ -128,7 +129,7 @@ De mappen staan op VM03 (hk-fs01), schijf Z:, in `Z:\Kernvers`. Zie [hk-fs01](..
 - **Namen:** gebruikers `voornaam.achternaam`, beheerders `adm-voornaam`, koppelingen `svc-toepassing`. Groepen altijd in kleine letters met het voorvoegsel.
 - **Twee accounts voor ICT:** een gewoon account voor mail en internet, een `adm-`account alleen voor beheer.
 - **Vertrek of andere functie:** account dezelfde dag uitzetten, uit de groepen halen en naar `Uitgeschakeld` verplaatsen (FR37).
-- **GPO's:** 802.1X en het automatisch uitdelen van certificaten koppelen we aan `Kernvers\Computers`, niet aan het hele domein.
+- **GPO's:** staan in [gpo-kernvers.md](gpo-kernvers.md). Automatisch certificaten ophalen hangt aan `Kernvers` en `Domain Controllers`, 802.1X aan `Kernvers\Computers`. Niets hangt aan het hele domein, behalve het wachtwoordbeleid in de Default Domain Policy.
 - **Nieuwe winkel:** medewerkers komen in de OU `Winkels` en in `afd-winkels`. Er hoeft niets nieuws bij (FR27).
 - **Beveiliging tegen verwijderen:** staat in de PoC uit, zodat we opnieuw kunnen beginnen. Bij Kernvers zelf staat die aan.
 
@@ -144,14 +145,18 @@ De mappen staan op VM03 (hk-fs01), schijf Z:, in `Z:\Kernvers`. Zie [hk-fs01](..
 
 ## Scripts draaien
 
-Op de DC, als domeinbeheerder, in deze volgorde:
+Op de DC, als domeinbeheerder (PowerShell ISE als administrator), in deze volgorde:
 
-```powershell ICE (als admin)
+```powershell
 docs\scripts\ou-kernvers.ps1
 docs\scripts\groepen-kernvers.ps1
+docs\scripts\gpo-kernvers.ps1
 ```
 Beveiliging op bestaande OU's uitzetten:
 
 ```powershell
 Get-ADOrganizationalUnit -Filter * -SearchBase "OU=Kernvers,DC=intern,DC=kernvers,DC=nl" | Set-ADObject -ProtectedFromAccidentalDeletion $false
 ```
+
+---
+Laatst bijgewerkt: 10 december 2026
