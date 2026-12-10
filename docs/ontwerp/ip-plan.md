@@ -38,13 +38,16 @@
 | 10.1.20.1 | FortiGate (gateway, DNS en tijdserver) | 20 |
 | 10.1.20.10 | hk-dc01 | 20 |
 | 10.1.20.11 | hk-ca01 | 20 |
+| 10.1.20.12 | hk-dc02 | 20 |
+| 10.1.20.20 | hk-fs01 | 20 |
 | 10.1.20.50 | hk-vault01 | 20 |
 | 10.1.30.1 | FortiGate (gateway) | 30 |
 | 10.1.30.11 | pve001 | 30 |
 | 10.1.30.12 | pve002 | 30 |
 | 10.1.30.13 | pve003 | 30 |
+| 10.1.40.10 | hk-Veaam01 | 40 |
 
 Het volledige ontwerp (met de eindsituatie van 34 winkels) staat in het technisch ontwerp en het PoC-document.
 
 ---
-Laatst bijgewerkt: 9 december 2026
+Laatst bijgewerkt: 10 december 2026
