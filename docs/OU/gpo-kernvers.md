@@ -20,7 +20,7 @@ Alle groepsbeleid (GPO's) in het domein `intern.kernvers.nl` van de PoC: wat er 
 | 7 | gpo-rdp-servers | Servers | RDP alleen vanaf beheer | FR09, TO K20 |
 | 8 | gpo-usb-blokkeren | Computers | USB-opslag geblokkeerd | FR14, TO 10.2 |
 | 9 | gpo-logging | Kernvers | Logging aan, LLMNR uit | FR24, FR25 |
-| 11 | gpo-netwerkschijven | Gebruikers | Netwerkschijven per groep (volgt) | FR14, FR18, FR38 |
+| 11 | gpo-netwerkschijven | Gebruikers | Netwerkschijven per groep (volgt). Nu staat er `kernvers-Schijf-S`, zie hieronder | FR14, FR18, FR38 |
 | 12 | gpo-winkel-pc | Gebruikers\Winkels | Winkel-pc beperkt | FR15 |
 | – | 802.1X (met de hand) | Computers | 802.1X voor bekabeld en wifi | FR15 |
 
@@ -142,6 +142,15 @@ Registersleutel: `HKLM\Software\Policies\Microsoft\Windows\RemovableStorageDevic
 ## 11. gpo-netwerkschijven
 
 > Volgt: nog niet in het script. Dit deel komt erbij zodra de share op de fileserver vastligt.
+
+**Nu gebouwd (10 december 2026):** GPO `kernvers-Schijf-S`, met de hand gemaakt en gekoppeld aan `Gebruikers`:
+
+| Onderdeel | Instelling |
+|---|---|
+| Drive Maps | S: → `\\hk-fs01\Kernvers`, Action Update, Reconnect aan, label `Kernvers` |
+| Shortcuts | `Kernvers bestanden` op het bureaublad → `\\hk-fs01\Kernvers` |
+
+Door access-based enumeration ziet iedereen in S: alleen de mappen waar hij in mag. Het plan hieronder (een schijf per groep) is nog niet gebouwd. Zie ook [hk-fs01](../servers/hk-fs01.md).
 
 **Gekoppeld aan:** `Gebruikers`. Gemaakt met Group Policy Preferences (Drive Maps), met per schijf een filter op groep.
 

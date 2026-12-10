@@ -94,7 +94,7 @@ gebruiker → afd-groep → map-groep → map op de fileserver
 
 ### Mappen op de fileserver (`map-`)
 
-De mappen staan op VM03, schijf D:.
+De mappen staan op VM03 (hk-fs01), schijf Z:, in `Z:\Kernvers`. Zie [hk-fs01](../servers/hk-fs01.md).
 
 | Groep | Map | Recht | Leden | Eis |
 |---|---|---|---|---|
