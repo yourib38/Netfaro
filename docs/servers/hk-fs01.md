@@ -61,7 +61,7 @@ GPO `kernvers-Schijf-S`, gekoppeld aan `Kernvers\Gebruikers`:
 | User Configuration → Preferences → Windows Settings → Drive Maps | S: → `\\hk-fs01\Kernvers`, Action Update, Reconnect aan, label `Kernvers` |
 | User Configuration → Preferences → Windows Settings → Shortcuts | `Kernvers bestanden` op het bureaublad → `\\hk-fs01\Kernvers` |
 
-Een gebruiker ziet in S: alleen zijn eigen mappen. Het plan met een schijf per groep staat in [GPO's Kernvers](../OU/gpo-kernvers.md) (nummer 11), maar is nog niet gebouwd.
+Een gebruiker ziet in S: alleen zijn eigen mappen.
 
 ## Scripts
 
