@@ -10,7 +10,7 @@ Hier staat alles wat Netfaro IT bouwt voor de proof of concept (PoC) van Kernver
 
 | Map of bestand | Inhoud |
 |---|---|
-| [docs/ontwerp](docs/ontwerp) | Namen, IP-plan en VLAN's |
+| [docs/ontwerp](docs/ontwerp) | Namen, IP-plan, VLAN's en de keuze voor [training, kassa en HACCP](docs/ontwerp/training-kassa-haccp.md) |
 | [docs/proxmox](docs/proxmox) | Het Proxmox-cluster: opslag (Ceph), HA en onderhoud |
 | [docs/servers](docs/servers) | Per server: instellingen en wat erop draait |
 | [docs/OU](docs/OU) | Active Directory: OU's, groepen en GPO's |
@@ -35,7 +35,9 @@ Hier staat alles wat Netfaro IT bouwt voor de proof of concept (PoC) van Kernver
 | FortiGate, FortiSwitch en FortiAP | flightcase 1 | Nog documenteren |
 | FortiAuthenticator, FortiPAM, FortiAnalyzer, FortiDeceptor, FortiGuard | | Wacht op licenties |
 | Winkel: netwerk, kassa en winkel-pc | | Nog niet gebouwd |
-| ERP | | Nog documenteren |
+| ERP, kassa en voorraad (Odoo) | hk-erp01 | Gepland, zie [hk-erp01](docs/servers/hk-erp01.md) |
+| Training (Moodle) | hk-lms01 | Gepland, zie [hk-lms01](docs/servers/hk-lms01.md) |
+| HACCP-app (eigen app) | hk-haccp01 | Gepland, zie [hk-haccp01](docs/servers/hk-haccp01.md) |
 | Zammad, FreePBX | | Nog documenteren |
 | FUXA en OpenPLC (fabriek) | | Nog documenteren |
 
