@@ -47,6 +47,17 @@
 | 10.1.30.13 | pve003 | 30 |
 | 10.1.40.10 | hk-Veaam01 | 40 |
 
+## Vastgelegd voor servers die nog gebouwd worden
+
+| IP-adres | Naam | VLAN | Wat |
+|---|---|---|---|
+| 10.1.20.40 | hk-erp01 | 20 | Odoo: kassa en voorraad |
+| 10.1.20.60 | hk-lms01 | 20 | Moodle: training |
+| 10.1.20.70 | hk-haccp01 | 20 | HACCP-app |
+| 10.101.210.10 | w01-kassa01 | 210 | Kassa winkel 1 |
+
+Zie [training, kassa en HACCP](training-kassa-haccp.md).
+
 Het volledige ontwerp (met de eindsituatie van 34 winkels) staat in het technisch ontwerp en het PoC-document.
 
 ---

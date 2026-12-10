@@ -37,9 +37,9 @@ In het naamdocument heten de nodes `hk-pve01` t/m `hk-pve03`. In het gebouwde cl
 |---|---|
 | hk-fgt01 / hk-fsw01 / hk-fap01 | FortiGate, FortiSwitch, FortiAP flightcase 1 |
 | w01-fgt01 / w01-fsw01 / w01-fap01 | FortiGate, FortiSwitch, FortiAP flightcase 2 (winkel) |
-| hk-erp01 | VM04 ERP-testserver |
+| hk-erp01 | VM04 ERP-testserver: Odoo voor kassa en voorraad |
 | w01-pc01 | VM05 winkel-pc |
-| w01-kassa01 | VM06 kassa |
+| w01-kassa01 | VM06 kassa: browser met de Odoo-kassa |
 | hk-tel01 / w01-tel01 | VM07 / VM08 telefoon kantoor / winkel |
 | hk-fac01 | VM09 FortiAuthenticator |
 | hk-fgd01 | VM10 FortiGuard |
@@ -53,6 +53,8 @@ In het naamdocument heten de nodes `hk-pve01` t/m `hk-pve03`. In het gebouwde cl
 | fb-plc01 / fb-plc02 | VM19 / VM20 OpenPLC lijn 1 / 2 |
 | hk-qdev01 | VM21 QDevice |
 | hk-repo01 | VM23 Veeam Hardened Repository |
+| hk-lms01 | VM26 Moodle (training) |
+| hk-haccp01 | VM27 HACCP-app (eigen app) |
 
 ---
 Laatst bijgewerkt: 10 december 2026
