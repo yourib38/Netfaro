@@ -13,6 +13,8 @@ Hier staat alles wat Netfaro IT bouwt voor de proof of concept (PoC) van Kernver
 | [docs/ontwerp](docs/ontwerp) | Namen, IP-plan en VLAN's |
 | [docs/proxmox](docs/proxmox) | Het Proxmox-cluster: opslag (Ceph), HA en onderhoud |
 | [docs/servers](docs/servers) | Per server: instellingen en wat erop draait |
+| [docs/OU](docs/OU) | Active Directory: OU's, groepen en GPO's |
+| [docs/scripts](docs/scripts) | PowerShell-scripts voor AD, GPO's en de fileserver |
 | [docs/vaultwarden](docs/vaultwarden) | Wachtwoordbeheer: installatie, gebruik en apps |
 | [docs/tijd-en-dns.md](docs/tijd-en-dns.md) | Waar servers hun tijd en DNS vandaan halen |
 | [docs/problemen-en-oplossingen.md](docs/problemen-en-oplossingen.md) | Wat er misging tijdens het bouwen, en hoe we het oplosten |
@@ -23,14 +25,18 @@ Hier staat alles wat Netfaro IT bouwt voor de proof of concept (PoC) van Kernver
 | Onderdeel | Server | Status |
 |---|---|---|
 | Proxmox-cluster ITCluster (3 nodes, Ceph, HA) | pve001 t/m pve003 | Draait |
-| AD DS en DNS, domein `intern.kernvers.nl` | hk-dc01 | Draait |
+| AD DS en DNS, domein `intern.kernvers.nl` | hk-dc01, hk-dc02 | Draait |
 | AD CS, CA `Kernvers-CA` | hk-ca01 | Draait |
+| OU's, groepen en GPO's | hk-dc01 | Draait, zie [docs/OU](docs/OU) |
+| Fileserver met share `\\hk-fs01\Kernvers` | hk-fs01 | Draait |
 | Vaultwarden (wachtwoordbeheer) | hk-vault01 | Draait |
-| FortiGate, FortiSwitch en FortiAP | flightcase 1 en 2 | Nog documenteren |
-| FortiAuthenticator, FortiPAM, FortiAnalyzer, FortiDeceptor, FortiGuard | | Nog documenteren |
-| Fileserver, ERP, kassa, winkel-pc | | Nog documenteren |
-| Zabbix, Zammad, FreePBX | | Nog documenteren |
-| Veeam (back-up) | | Nog documenteren |
+| pim+ | hk-pim01 | VM draait, nog documenteren |
+| Veeam (back-up) | hk-Veaam01 | VM draait, nog documenteren |
+| FortiGate, FortiSwitch en FortiAP | flightcase 1 | Nog documenteren |
+| FortiAuthenticator, FortiPAM, FortiAnalyzer, FortiDeceptor, FortiGuard | | Wacht op licenties |
+| Winkel: netwerk, kassa en winkel-pc | | Nog niet gebouwd |
+| ERP | | Nog documenteren |
+| Zammad, FreePBX | | Nog documenteren |
 | FUXA en OpenPLC (fabriek) | | Nog documenteren |
 
 ## Afspraken voor deze repo
@@ -41,4 +47,4 @@ Hier staat alles wat Netfaro IT bouwt voor de proof of concept (PoC) van Kernver
 - Pas je iets aan? Zet de datum onderaan bij "Laatst bijgewerkt".
 
 ---
-Laatst bijgewerkt: 9 december 2026
+Laatst bijgewerkt: 10 december 2026
