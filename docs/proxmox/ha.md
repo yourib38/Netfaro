@@ -63,6 +63,7 @@ Test dit met een VM die in geen enkele regel staat. Een VM met een regel gaat na
 ## Nog doen
 
 - [ ] De regel `winkel` aanmaken zodra de winkel-VM's er zijn.
+- [ ] Nieuwe VM's in HA zetten zodra ze gebouwd zijn: vm:104 (hk-erp01) in `node1`, vm:126 (hk-lms01) in `node2`, vm:127 (hk-haccp01) in `node3`.
 
 ---
 Laatst bijgewerkt: 10 december 2026
