@@ -2,15 +2,27 @@
 
 Valt een node uit, dan start Proxmox de VM's van die node na 2 à 3 minuten op een andere node.
 
-## Zo staat het nu (9 december 2026)
+## Zo staat het nu (10 december 2026)
 
-| VM | Request State | Max. Restart | Max. Relocate |
+| VM | Node | Request State |
+|---|---|---|
+| vm:101 (hk-dc01) | pve001 | started |
+| vm:102 (hk-ca01) | pve001 | started |
+| vm:103 (hk-fs01) | pve001 | started |
+| vm:114 (hk-pim01) | pve003 | started |
+| vm:122 (hk-Veaam01) | pve002 | started |
+| vm:124 (hk-vault01) | pve003 | started |
+| vm:125 (hk-dc02) | pve002 | started |
+
+Max. Restart en Max. Relocate staan overal op de standaard (1).
+
+### Regels
+
+| Regel | Soort | VM's | Instelling |
 |---|---|---|---|
-| vm:101 (hk-dc01) | started | 1 (standaard) | 1 (standaard) |
-| vm:102 (hk-ca01) | started | 1 (standaard) | 1 (standaard) |
-| vm:124 (hk-vault01) | started | 1 (standaard) | 1 (standaard) |
+| `ha-rule-735bcc26-465d` | Resource Affinity | vm:101 (hk-dc01), vm:125 (hk-dc02) | Keep Separate: de twee DC's staan nooit op dezelfde node |
 
-- Er zijn nog **geen affinity rules**. Valt een node uit, dan kiest Proxmox zelf een andere node.
+- Er zijn nog **geen node affinity rules**. Valt een node uit, dan kiest Proxmox zelf een andere node.
 - Cluster Resource Scheduling en de Shutdown Policy staan nog op de standaardinstelling.
 
 Een VM toevoegen: Datacenter → HA → Resources → Add. Of vink bij het aanmaken van een VM "Add to HA" aan.
@@ -52,4 +64,4 @@ Test dit met een VM die in geen enkele regel staat. Een VM met een regel gaat na
 - [ ] CRS op Static Load en de Shutdown Policy op Migrate zetten.
 
 ---
-Laatst bijgewerkt: 9 december 2026
+Laatst bijgewerkt: 10 december 2026

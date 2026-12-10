@@ -8,10 +8,10 @@ Ceph verdeelt de schijven van de drie nodes over één gedeelde opslag. Elk blok
 |---|---|
 | Versie | Tentacle (20.2), repository No-Subscription |
 | Public network | 10.1.30.0/24 (VLAN 30) |
-| Cluster network | Hetzelfde als het public network |
+| Cluster network | Hetzelfde als het public network (over de poort van 1 Gbit/s) |
 | Monitors | pve001, pve002, pve003 (alle drie in quorum) |
-| Managers | pve001 (actief), pve002 en pve003 (stand-by) |
-| Metadata servers | pve001 (actief), pve002 en pve003 (stand-by) |
+| Managers | pve001, pve002 en pve003 (één actief, de rest stand-by) |
+| Metadata servers | pve001, pve002 en pve003 (één actief, de rest stand-by) |
 
 ## OSD's
 
@@ -24,7 +24,7 @@ Twee SSD's van 2 TB per node, dus zes OSD's.
 | pve003 | osd.4, osd.5 |
 
 - Ruwe ruimte: 11 TiB. Omdat alles drie keer wordt opgeslagen, is er ongeveer 3,7 TiB bruikbaar.
-- In gebruik op 9 december 2026: 261 GiB ruw (2,3%).
+- In gebruik op 10 december 2026: de pool `ceph-vm` is voor ongeveer 3% gevuld.
 
 ## Pools
 
@@ -63,4 +63,4 @@ Goed is: `HEALTH_OK`, 3 monitors, 6 OSD's `up` en `in`.
 - Oude gegevens op een schijf (LVM van een vorige installatie of een oude OSD) moet je eerst weghalen. Zie [problemen en oplossingen](../problemen-en-oplossingen.md).
 
 ---
-Laatst bijgewerkt: 9 december 2026
+Laatst bijgewerkt: 10 december 2026
