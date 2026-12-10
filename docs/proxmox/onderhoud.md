@@ -13,6 +13,7 @@
 Daarna:
 
 - Haal na de installatie de ISO uit de cd-speler (Hardware → CD/DVD Drive → Do not use any media). Een ISO in de cd-speler kan migratie tegenhouden.
+- Windows Server sluit niet af op de knop Shutdown van Proxmox zolang de Qemu Agent niet werkt: Windows negeert dan het ACPI-signaal. Installeer daarom altijd `virtio-win-guest-tools.exe` en zet bij Options de QEMU Guest Agent aan. De agent werkt pas na een volledige stop en start van de VM (afsluiten in Windows, HA start hem daarna vanzelf).
 - Maak een VM uit een template altijd als **full clone**. Veeam kan geen back-up maken van linked clones.
 - Zet de VM in de HA-regel van de node waar hij hoort ([HA](ha.md)).
 - Windows-VM's: installeer `virtio-win-guest-tools.exe` van de ISO `virtio-win.iso`. Zet de tijdzone op Nederland, want de Engelse ISO staat op Amerikaanse tijd:
@@ -48,4 +49,4 @@ ceph osd unset noout
 4. Klik op Datacenter → HA → Arm HA.
 
 ---
-Laatst bijgewerkt: 9 december 2026
+Laatst bijgewerkt: 10 december 2026

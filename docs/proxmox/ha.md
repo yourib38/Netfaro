@@ -21,32 +21,34 @@ Max. Restart en Max. Relocate staan overal op de standaard (1).
 | Regel | Soort | VM's | Instelling |
 |---|---|---|---|
 | `ha-rule-735bcc26-465d` | Resource Affinity | vm:101 (hk-dc01), vm:125 (hk-dc02) | Keep Separate: de twee DC's staan nooit op dezelfde node |
+| `node1` | Node Affinity | vm:101, vm:102, vm:103 | pve001, strict uit |
+| `node2` | Node Affinity | vm:122, vm:125 | pve002, strict uit |
+| `node3` | Node Affinity | vm:114, vm:124 | pve003, strict uit |
 
-- Er zijn nog **geen node affinity rules**. Valt een node uit, dan kiest Proxmox zelf een andere node.
-- Cluster Resource Scheduling en de Shutdown Policy staan nog op de standaardinstelling.
+- Strict staat uit: valt een node uit, dan gaan zijn VM's naar een andere node. Komt de node terug, dan gaan ze vanzelf weer terug (failback staat aan).
+- hk-dc01 en hk-dc02 staan in een node-regel én in de Keep Separate-regel. Dat mag, omdat hun node-regels maar één node hebben.
+
+### Cluster-instellingen
+
+| Waar | Instelling |
+|---|---|
+| Datacenter → HA → CRS Settings | HA Scheduling: Static Load |
+| Datacenter → Options → HA Settings | Shutdown Policy: Migrate. Zet je een node uit, dan verhuizen zijn VM's eerst naar een andere node |
 
 Een VM toevoegen: Datacenter → HA → Resources → Add. Of vink bij het aanmaken van een VM "Add to HA" aan.
 
-## Gepland: regels voor welke VM waar draait
+## Gepland: regel voor de winkel
 
 Datacenter → HA → Affinity Rules → HA Node Affinity Rules. Proxmox 9 heeft geen HA-groepen meer. Deze regels doen dat nu.
 
 | Regel | VM's | Nodes | Strict |
 |---|---|---|---|
 | `winkel` | vm:105, vm:106, vm:108 | pve001 (prioriteit 2), pve002 (prioriteit 1) | aan |
-| `node1` | vm:101, vm:102 en de andere VM's van node 1 | pve001 | uit |
-| `node2` | de VM's van node 2 | pve002 | uit |
-| `node3` | vm:124 en de andere VM's van node 3 | pve003 | uit |
+
+Een nieuwe VM zet je in de regel van de node waar hij hoort (`node1`, `node2` of `node3`).
 
 - De winkel-VM's mogen alleen op pve001 en pve002 draaien, omdat alleen die twee een kabel naar de winkel-switch krijgen.
 - Gebruik voor de winkel-VM's geen Resource Affinity Rules. Een VM mag alleen in een node-regel én een resource-regel staan als de node-regel één prioriteit heeft, en de winkel-regel heeft er twee.
-
-## Gepland: cluster-instellingen
-
-| Waar | Instelling |
-|---|---|
-| Datacenter → HA → CRS Settings | HA Scheduling: Static Load, automatisch herverdelen uit |
-| Datacenter → Options → HA Settings | Shutdown Policy: Migrate |
 
 ## Testen
 
@@ -60,8 +62,7 @@ Test dit met een VM die in geen enkele regel staat. Een VM met een regel gaat na
 
 ## Nog doen
 
-- [ ] De regels `node1`, `node2` en `node3` aanmaken, en `winkel` zodra de winkel-VM's er zijn.
-- [ ] CRS op Static Load en de Shutdown Policy op Migrate zetten.
+- [ ] De regel `winkel` aanmaken zodra de winkel-VM's er zijn.
 
 ---
 Laatst bijgewerkt: 10 december 2026
