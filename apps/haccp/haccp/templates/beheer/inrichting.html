@@ -1,0 +1,91 @@
+{% extends "basis.html" %}
+{% set breed = true %}
+{% block titel %}Meetpunten en taken{% endblock %}
+{% block inhoud %}
+<div class="kopregel">
+  <h1>Meetpunten en taken</h1>
+  <form method="get" class="formregel">
+    <div class="veld">
+      <label for="vestiging" class="verborgen">Vestiging</label>
+      <select id="vestiging" name="vestiging" data-auto-verzenden>
+        {% for x in lijst %}<option value="{{ x.code }}" {% if x.code == v.code %}selected{% endif %}>{{ x.naam }}</option>{% endfor %}
+      </select>
+    </div>
+    <noscript><button class="knop knop-licht">Tonen</button></noscript>
+  </form>
+</div>
+<p class="zacht">Grenzen gelden vanaf de volgende meting. Oude metingen houden de grens van toen.</p>
+
+<section class="sectie" aria-labelledby="mp-kop">
+  <h2 id="mp-kop">Meetpunten in {{ v.naam }}</h2>
+  <table class="tabel stapel">
+    <thead><tr><th scope="col">Naam</th><th scope="col">Soort</th><th scope="col">Ondergrens</th><th scope="col">Bovengrens</th><th scope="col"></th></tr></thead>
+    <tbody>
+    {% for p in punten %}
+      <tr class="{{ '' if p.actief else 'zacht' }}">
+        <td colspan="4">
+          <form method="post" action="{{ url_for('beheer.meetpunt_opslaan') }}" class="formregel">
+            <input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="vestiging" value="{{ v.code }}">
+            <input type="hidden" name="id" value="{{ p.id }}">
+            <div class="veld"><label for="n{{ p.id }}">Naam</label><input id="n{{ p.id }}" name="naam" type="text" value="{{ p.naam }}" maxlength="80"></div>
+            <div class="veld"><label for="s{{ p.id }}">Soort</label>
+              <select id="s{{ p.id }}" name="soort">{% for s in ('koeling', 'vriezer', 'vitrine') %}<option {% if p.soort == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+            <div class="veld smal"><label for="mi{{ p.id }}">Onder (°C)</label><input id="mi{{ p.id }}" name="minimum" type="text" inputmode="decimal" value="{{ p.minimum | kortgetal if p.minimum is not none }}"></div>
+            <div class="veld smal"><label for="ma{{ p.id }}">Boven (°C)</label><input id="ma{{ p.id }}" name="maximum" type="text" inputmode="decimal" value="{{ p.maximum | kortgetal if p.maximum is not none }}"></div>
+            <button class="knop knop-licht knop-klein">Opslaan</button>
+          </form>
+        </td>
+        <td>
+          <form method="post" action="{{ url_for('beheer.aan_uit', soort='meetpunt', item_id=p.id) }}">
+            <input type="hidden" name="csrf" value="{{ csrf() }}">
+            <button class="knop knop-licht knop-klein">{{ "Uitzetten" if p.actief else "Weer aanzetten" }}</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <h3 class="sectie">Meetpunt toevoegen</h3>
+  <form method="post" action="{{ url_for('beheer.meetpunt_opslaan') }}" class="formregel blad rij">
+    <input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="vestiging" value="{{ v.code }}">
+    <div class="veld"><label for="nn">Naam</label><input id="nn" name="naam" type="text" maxlength="80" placeholder="Bijvoorbeeld: Koelcel 2"></div>
+    <div class="veld"><label for="ns">Soort</label><select id="ns" name="soort"><option>koeling</option><option>vriezer</option><option>vitrine</option></select></div>
+    <div class="veld smal"><label for="nmi">Onder (°C)</label><input id="nmi" name="minimum" type="text" inputmode="decimal" placeholder="0"></div>
+    <div class="veld smal"><label for="nma">Boven (°C)</label><input id="nma" name="maximum" type="text" inputmode="decimal" placeholder="7"></div>
+    <button class="knop knop-klein">Toevoegen</button>
+  </form>
+</section>
+
+<section class="sectie" aria-labelledby="tk-kop">
+  <h2 id="tk-kop">Schoonmaaktaken in {{ v.naam }}</h2>
+  <div class="blad">
+    {% for t in taken %}
+    <div class="rij formregel {{ '' if t.actief else 'zacht' }}">
+      <span class="veld"><b>{{ t.moment | capitalize }}</b>: {{ t.taak }}{% if not t.actief %} (uit){% endif %}</span>
+      <form method="post" action="{{ url_for('beheer.aan_uit', soort='taak', item_id=t.id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf() }}">
+        <button class="knop knop-licht knop-klein">{{ "Uitzetten" if t.actief else "Weer aanzetten" }}</button>
+      </form>
+    </div>
+    {% else %}<p class="leeg">Nog geen taken.</p>{% endfor %}
+  </div>
+  <h3 class="sectie">Taak toevoegen</h3>
+  <form method="post" action="{{ url_for('beheer.taak_opslaan') }}" class="formregel blad rij">
+    <input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="vestiging" value="{{ v.code }}">
+    <div class="veld"><label for="tt">Taak</label><input id="tt" name="taak" type="text" maxlength="120" placeholder="Bijvoorbeeld: Koelcel uitgeruimd en schoongemaakt"></div>
+    <div class="veld smal"><label for="tm">Moment</label><select id="tm" name="moment"><option value="opening">Opening</option><option value="sluiting">Sluiting</option></select></div>
+    <button class="knop knop-klein">Toevoegen</button>
+  </form>
+</section>
+
+{% if v.soort == 'winkel' %}
+<section class="sectie" aria-labelledby="kop-kop">
+  <h2 id="kop-kop">Naar alle winkels</h2>
+  <p>Zet de meetpunten en taken van {{ v.naam }} ook in alle andere winkels. Bestaande meetpunten met dezelfde naam krijgen deze grenzen. Er wordt niets verwijderd.</p>
+  <form method="post" action="{{ url_for('beheer.kopieren') }}">
+    <input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="vestiging" value="{{ v.code }}">
+    <button class="knop knop-licht">Overnemen in alle winkels</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

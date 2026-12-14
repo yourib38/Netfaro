@@ -1,0 +1,25 @@
+{% extends "basis.html" %}
+{% set breed = true %}
+{% block titel %}Logboek{% endblock %}
+{% block inhoud %}
+<div class="kopregel">
+  <h1>Logboek</h1>
+  <form method="get" class="formregel">
+    <div class="veld"><label for="zoek" class="verborgen">Zoeken</label>
+      <input id="zoek" name="zoek" type="search" value="{{ zoek }}" placeholder="Zoek op naam, actie of vestiging"></div>
+    <button class="knop knop-licht knop-klein">Zoeken</button>
+  </form>
+</div>
+<p class="zacht">Wie heeft wanneer ingelogd, ingevuld, gecorrigeerd of iets ingesteld. De laatste 500 regels.</p>
+<table class="tabel stapel sectie">
+  <thead><tr><th scope="col">Tijd</th><th scope="col">Wie</th><th scope="col">Actie</th><th scope="col">Details</th><th scope="col">IP-adres</th></tr></thead>
+  <tbody>
+  {% for r in rijen %}
+    <tr><td class="getal">{{ r.tijd | datumtijd }}</td><td data-kop="Wie">{{ r.gebruiker }}</td><td data-kop="Actie">{{ r.actie }}</td>
+        <td data-kop="Details">{{ r.details }}</td><td data-kop="IP" class="zacht getal">{{ r.ip }}</td></tr>
+  {% else %}
+    <tr><td colspan="5" class="leeg">Niets gevonden.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

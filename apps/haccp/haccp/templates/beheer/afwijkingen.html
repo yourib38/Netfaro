@@ -1,0 +1,50 @@
+{% extends "basis.html" %}
+{% set breed = true %}
+{% block titel %}Afwijkingen{% endblock %}
+{% block inhoud %}
+<h1>Afwijkingen</h1>
+<p class="zacht">Een afwijking ontstaat als ook de controlemeting fout is, of als de controlemeting niet op tijd is gedaan. Zabbix ziet elke open afwijking en maakt een ticket in Zammad.</p>
+
+<section class="sectie" aria-labelledby="open-kop">
+  <h2 id="open-kop">Open ({{ open_lijst | length }})</h2>
+  <div class="blad">
+    {% for a in open_lijst %}
+    <div class="rij opnieuw te-laat">
+      <p><a href="{{ url_for('beheer.vestiging', code=a.vestiging) }}"><b>{{ a.vestiging_naam }}</b></a>: {{ a.reden }}<br>
+        <span class="zacht klein">{{ a.ontstaan_op | datumtijd }}, {{ a.gebruiker_naam }}</span></p>
+      {% if a.maatregel %}<p class="klein">Maatregel: {{ a.maatregel }}</p>{% endif %}
+      {% if mag('afhandelen', a.vestiging) %}
+      <details class="openklap"><summary>Afhandelen</summary>
+        <form method="post" action="{{ url_for('beheer.afhandelen', afw_id=a.id) }}" class="inline-form">
+          <input type="hidden" name="csrf" value="{{ csrf() }}">
+          <label for="afh{{ a.id }}">Hoe is het opgelost?</label>
+          <textarea id="afh{{ a.id }}" name="afhandeling" required maxlength="500"></textarea>
+          <button class="knop knop-klein">Afwijking afhandelen</button>
+        </form>
+      </details>
+      {% endif %}
+    </div>
+    {% else %}
+    <p class="leeg">Geen open afwijkingen.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="sectie" aria-labelledby="klaar-kop">
+  <h2 id="klaar-kop">Laatst afgehandeld</h2>
+  <table class="tabel stapel">
+    <thead><tr><th scope="col">Vestiging</th><th scope="col">Afwijking</th><th scope="col">Afgehandeld</th></tr></thead>
+    <tbody>
+    {% for a in klaar %}
+      <tr>
+        <td><a class="vestiging" href="{{ url_for('beheer.vestiging', code=a.vestiging, datum=a.gemeten_op | isodatum) }}">{{ a.vestiging_naam }}</a></td>
+        <td data-kop="Afwijking">{{ a.reden }}<span class="detail">{{ a.ontstaan_op | datumtijd }}{% if a.maatregel %}. Maatregel: {{ a.maatregel }}{% endif %}</span></td>
+        <td data-kop="Afgehandeld">{{ a.afhandeling }}<span class="detail">{{ a.afgehandeld_naam }}, {{ a.afgehandeld_op | datumtijd }}</span></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="3" class="leeg">Nog niets afgehandeld.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

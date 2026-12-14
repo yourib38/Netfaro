@@ -1,0 +1,55 @@
+{% extends "basis.html" %}
+{% set breed = true %}
+{% block titel %}Vestigingen{% endblock %}
+{% block inhoud %}
+<h1>Vestigingen</h1>
+<p class="zacht">De code moet gelijk zijn aan het veld Kantoor bij de gebruiker in Entra ID (bijvoorbeeld W01 of FAB). Zo weet de app bij welke vestiging iemand hoort.</p>
+
+<table class="tabel stapel sectie">
+  <thead><tr><th scope="col">Code</th><th scope="col">Naam en plaats</th><th scope="col">Open</th><th scope="col">Meetpunten</th><th scope="col">Taken</th><th scope="col"></th></tr></thead>
+  <tbody>
+  {% for v in lijst %}
+    <tr class="soort-{{ v.soort }} {{ '' if v.actief else 'zacht' }}">
+      <td><b>{{ v.code }}</b></td>
+      <td data-kop="Naam">{{ v.naam }}{% if v.plaats %}, {{ v.plaats }}{% endif %}{% if not v.actief %} (uit){% endif %}</td>
+      <td data-kop="Open" class="getal">{{ v.opening }} tot {{ v.sluiting }}</td>
+      <td data-kop="Meetpunten" class="getal">{{ v.n_punten }}</td>
+      <td data-kop="Taken" class="getal">{{ v.n_taken }}</td>
+      <td>
+        <form method="post" action="{{ url_for('beheer.vestiging_aan_uit', code=v.code) }}">
+          <input type="hidden" name="csrf" value="{{ csrf() }}">
+          <button class="knop knop-licht knop-klein">{{ "Uitzetten" if v.actief else "Aanzetten" }}</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<section class="sectie" aria-labelledby="nieuw-kop">
+  <h2 id="nieuw-kop">Vestiging toevoegen of wijzigen</h2>
+  <p class="zacht klein">Bestaat de code al, dan worden naam, plaats en tijden aangepast.</p>
+  <form method="post" class="formregel blad rij">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <div class="veld smal"><label for="c">Code</label><input id="c" name="code" type="text" maxlength="6" placeholder="W35"></div>
+    <div class="veld"><label for="n">Naam</label><input id="n" name="naam" type="text" maxlength="60" placeholder="Winkel 35"></div>
+    <div class="veld"><label for="p">Plaats</label><input id="p" name="plaats" type="text" maxlength="60"></div>
+    <div class="veld smal"><label for="o">Open</label><input id="o" name="opening" type="time" value="07:30"></div>
+    <div class="veld smal"><label for="d">Dicht</label><input id="d" name="sluiting" type="time" value="18:00"></div>
+    <div class="veld smal"><label for="s">Soort</label><select id="s" name="soort"><option value="winkel">Winkel</option><option value="fabriek">Fabriek</option></select></div>
+    <button class="knop knop-klein">Opslaan</button>
+  </form>
+  <p class="klein zacht">Nieuwe winkel? Zet daarna bij Meetpunten en taken de standaardmeetpunten erin met "Overnemen in alle winkels".</p>
+</section>
+
+{% if demo %}
+<section class="sectie" aria-labelledby="demo-kop">
+  <h2 id="demo-kop">Demodata</h2>
+  <p>Er staan {{ demo }} demoregistraties in de database. Die zijn gemaakt om het beheerpanel te laten zien met 34 winkels. Haal ze weg voordat de app echt gebruikt wordt.</p>
+  <form method="post" action="{{ url_for('beheer.demodata_verwijderen') }}">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <button class="knop knop-licht">Demodata verwijderen</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

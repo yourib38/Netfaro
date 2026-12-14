@@ -1,0 +1,40 @@
+{% extends "basis.html" %}
+{% set breed = true %}
+{% block titel %}HACCP-registratie {{ van.strftime('%d-%m-%Y') }} t/m {{ tot.strftime('%d-%m-%Y') }}{% endblock %}
+{% block inhoud %}
+<div class="kopregel">
+  <h1>HACCP-registratie Kernvers</h1>
+  <p class="geen-print"><a class="knop knop-licht knop-klein" href="{{ url_for('beheer.export') }}">Andere periode</a>
+    <button type="button" class="knop knop-klein" data-afdrukken>Afdrukken of opslaan als pdf</button></p>
+</div>
+<p>{{ van | datum(true) | capitalize }} tot en met {{ tot | datum(true) }}. Gemaakt op {{ gemaakt | datumtijd }} door {{ session.naam }}.</p>
+
+{% for naam, regs in per_vestiging.items() %}
+<section class="sectie">
+  <h2>{{ naam }}</h2>
+  <table class="tabel sectie">
+    <thead><tr><th scope="col">Datum en tijd</th><th scope="col">Soort</th><th scope="col">Wat</th><th scope="col">Waarde</th><th scope="col">Grens</th><th scope="col">Uitkomst en maatregel</th><th scope="col">Door</th></tr></thead>
+    <tbody>
+    {% for r in regs %}
+      <tr class="print-blok">
+        <td class="getal">{{ r.gemeten_op | datumtijd }}</td>
+        <td>{{ soort_tekst[r.soort] }}{% if r.moment %}<span class="detail">{{ r.moment }}</span>{% endif %}</td>
+        <td>{{ r.omschrijving }}{% if r.norm_naam %}<span class="detail">{{ r.norm_naam }}</span>{% endif %}</td>
+        <td class="getal">{% if r.waarde is not none %}{{ r.waarde | graden }}{% endif %}
+          {% for c in corr.get(r.id, []) %}<span class="detail">Correctie: {{ c.nieuwe_waarde | graden }} ({{ c.reden }}, {{ c.gebruiker_naam }})</span>{% endfor %}</td>
+        <td class="zacht">{% if r.minimum is not none or r.maximum is not none %}{{ grens(r.minimum, r.maximum) }}{% endif %}</td>
+        <td class="{{ 'rood' if r.uitkomst == 'afwijking' else 'oranje' if r.uitkomst == 'controle' }}">
+          {{ {'goed': 'Goed', 'controle': 'Opnieuw meten', 'afwijking': 'Afwijking'}[r.uitkomst] }}{% if r.controle_van %} (controlemeting){% endif %}
+          {% if r.maatregel %}<span class="detail">Maatregel: {{ r.maatregel }}</span>{% endif %}
+          {% if r.afhandeling %}<span class="detail">Afgehandeld door {{ r.afgehandeld_naam }}: {{ r.afhandeling }}</span>{% endif %}
+        </td>
+        <td>{{ r.gebruiker_naam }}{% if r.offline %}<span class="detail">offline ingevuld</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% else %}
+<p class="sectie">In deze periode is niets ingevuld.</p>
+{% endfor %}
+{% endblock %}

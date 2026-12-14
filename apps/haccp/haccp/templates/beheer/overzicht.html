@@ -1,0 +1,59 @@
+{% extends "basis.html" %}
+{% from "_macro.html" import status as st %}
+{% set breed = true %}
+{% block titel %}Beheerpanel{% endblock %}
+{% macro moment_cel(m) -%}
+  {% if m.staat == 'klaar' %}{{ st('klaar') }}
+  {% else %}{{ st(m.staat) }}
+    {% if m.staat in ('bezig', 'te-laat') %}<span class="detail getal">Temperaturen {{ m.meetpunten[0] }} van {{ m.meetpunten[1] }}, schoonmaak {{ m.taken[0] }} van {{ m.taken[1] }}</span>{% endif %}
+  {% endif %}
+{%- endmacro %}
+{% block inhoud %}
+<div class="kopregel">
+  <h1>Beheerpanel</h1>
+  <div class="datumnav">
+    <a href="{{ url_for('beheer.overzicht', datum=vorige.isoformat(), filter=request.args.get('filter')) }}" aria-label="Vorige dag">‹</a>
+    <span>{{ dag_tekst | capitalize }}</span>
+    {% if not is_vandaag %}<a href="{{ url_for('beheer.overzicht', datum=volgende.isoformat(), filter=request.args.get('filter')) }}" aria-label="Volgende dag">›</a>
+    <a href="{{ url_for('beheer.overzicht', filter=request.args.get('filter')) }}">Vandaag</a>{% endif %}
+  </div>
+</div>
+
+<p class="samenvatting">
+  {{ samen.opening_klaar }} van {{ samen.totaal }} vestigingen hebben de opening{% if is_vandaag %} al{% endif %} gedaan{% if samen.sluiting_klaar %}, {{ samen.sluiting_klaar }} ook de sluiting{% endif %}.
+  {% if samen.te_laat %}<span class="rood">{{ samen.te_laat }} {{ 'loopt' if samen.te_laat == 1 else 'lopen' }} achter.</span>{% endif %}
+  {% if samen.afwijkingen %}<a class="rood" href="{{ url_for('beheer.afwijkingen') }}">{{ samen.afwijkingen }} open afwijking{{ '' if samen.afwijkingen == 1 else 'en' }}.</a>
+  {% else %}Geen open afwijkingen.{% endif %}
+</p>
+
+<div class="filters">
+  <a href="{{ url_for('beheer.overzicht', datum=dag.isoformat() if not is_vandaag else None) }}" {% if not alleen_problemen %}aria-current="true"{% endif %}>Alle vestigingen</a>
+  <a href="{{ url_for('beheer.overzicht', datum=dag.isoformat() if not is_vandaag else None, filter='problemen') }}" {% if alleen_problemen %}aria-current="true"{% endif %}>Alleen met iets open</a>
+</div>
+
+<table class="tabel stapel">
+  <thead>
+    <tr><th scope="col">Vestiging</th><th scope="col">Opening</th><th scope="col">Sluiting</th>
+        <th scope="col">Afwijkingen</th><th scope="col">Laatst ingevuld</th></tr>
+  </thead>
+  <tbody>
+  {% for s in rijen %}
+    {% set v = s.vestiging %}
+    <tr class="soort-{{ v.soort }}">
+      <td><a class="vestiging" href="{{ url_for('beheer.vestiging', code=v.code, datum=dag.isoformat() if not is_vandaag else None) }}">{{ v.naam }}</a>
+        {% if v.plaats %}<span class="detail">{{ v.plaats }}</span>{% endif %}</td>
+      <td data-kop="Opening">{{ moment_cel(s.momenten.opening) }}</td>
+      <td data-kop="Sluiting">{{ moment_cel(s.momenten.sluiting) }}</td>
+      <td data-kop="Afwijkingen">
+        {% if s.afwijkingen %}<span class="st st-afwijking">{{ s.afwijkingen }} open</span>{% endif %}
+        {% if s.controles %}<span class="st st-controle">{{ s.controles }}× opnieuw meten</span>{% endif %}
+        {% if not s.afwijkingen and not s.controles %}<span class="zacht">Geen</span>{% endif %}
+      </td>
+      <td data-kop="Laatst" class="getal">{{ s.laatste | tijd if s.laatste else "–" }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="leeg">Geen vestigingen met iets open. Alles is op orde.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

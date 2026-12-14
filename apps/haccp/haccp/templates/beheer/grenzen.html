@@ -1,0 +1,42 @@
+{% extends "basis.html" %}
+{% set breed = true %}
+{% block titel %}Grenzen{% endblock %}
+{% block inhoud %}
+<h1>Grenzen en controletijden</h1>
+<p class="zacht">De grenzen per koeling, vriezer en vitrine staan bij Meetpunten en taken. Hier staan de grenzen voor kerntemperatuur en ontvangst. Een leeg veld betekent: geen grens.</p>
+
+<form method="post" class="sectie">
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  <div class="kolommen">
+    {% for soort, titel in (('kern', 'Kerntemperatuur'), ('ontvangst', 'Ontvangst goederen')) %}
+    <section>
+      <h2>{{ titel }}</h2>
+      <table class="tabel sectie">
+        <thead><tr><th scope="col">Wat</th><th scope="col">Minimaal (°C)</th><th scope="col">Maximaal (°C)</th></tr></thead>
+        <tbody>
+        {% for n in normen if n.soort == soort %}
+          <tr>
+            <td>{{ n.naam }}</td>
+            <td><input aria-label="{{ n.naam }} minimaal" name="min_{{ n.sleutel }}" type="text" inputmode="decimal" value="{{ n.minimum | kortgetal if n.minimum is not none }}"></td>
+            <td><input aria-label="{{ n.naam }} maximaal" name="max_{{ n.sleutel }}" type="text" inputmode="decimal" value="{{ n.maximum | kortgetal if n.maximum is not none }}"></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </section>
+    {% endfor %}
+  </div>
+
+  <section class="sectie">
+    <h2>Controlemeting en deadlines</h2>
+    <div class="formregel sectie">
+      <div class="veld"><label for="cw">Opnieuw meten na (minuten)</label><input id="cw" name="controle_wachten" type="text" inputmode="numeric" value="{{ inst.controle_wachten }}">
+        <span class="hulptekst">Alleen voor koeling, vriezer en vitrine. Kern en ontvangst meten meteen opnieuw.</span></div>
+      <div class="veld"><label for="cu">Afwijking als controle niet gedaan na (minuten)</label><input id="cu" name="controle_uiterlijk" type="text" inputmode="numeric" value="{{ inst.controle_uiterlijk }}"></div>
+      <div class="veld"><label for="om">Opening klaar binnen (minuten na openen)</label><input id="om" name="opening_marge" type="text" inputmode="numeric" value="{{ inst.opening_marge }}"></div>
+      <div class="veld"><label for="sm">Sluiting klaar binnen (minuten na sluiten)</label><input id="sm" name="sluiting_marge" type="text" inputmode="numeric" value="{{ inst.sluiting_marge }}"></div>
+    </div>
+  </section>
+  <button class="knop sectie">Opslaan</button>
+</form>
+{% endblock %}

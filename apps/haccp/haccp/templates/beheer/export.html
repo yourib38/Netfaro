@@ -1,0 +1,19 @@
+{% extends "basis.html" %}
+{% set breed = true %}
+{% block titel %}Export voor de NVWA{% endblock %}
+{% block inhoud %}
+<h1>Export voor de NVWA</h1>
+<p class="zacht">Alle registraties van een periode, met controlemetingen, maatregelen, correcties en hoe afwijkingen zijn afgehandeld.</p>
+<form method="get" class="formregel blad rij sectie">
+  <div class="veld"><label for="v">Vestiging</label>
+    <select id="v" name="vestiging">
+      {% if alle %}<option value="">Alle vestigingen</option>{% endif %}
+      {% for x in lijst %}<option value="{{ x.code }}">{{ x.naam }}</option>{% endfor %}
+    </select></div>
+  <div class="veld smal"><label for="van">Van</label><input id="van" name="van" type="date" value="{{ van }}"></div>
+  <div class="veld smal"><label for="tot">Tot en met</label><input id="tot" name="tot" type="date" value="{{ tot }}"></div>
+  <button class="knop knop-klein" formaction="{{ url_for('beheer.export_afdrukken') }}">Bekijken en afdrukken</button>
+  <button class="knop knop-licht knop-klein" formaction="{{ url_for('beheer.export_csv') }}">Downloaden voor Excel</button>
+</form>
+<p class="klein zacht">Elke export komt in het logboek.</p>
+{% endblock %}
