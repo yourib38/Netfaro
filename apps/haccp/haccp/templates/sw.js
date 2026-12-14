@@ -13,6 +13,7 @@ const BESTANDEN = [
   "{{ url_for('static', filename='fonts/atkinson-hyperlegible-next-latin-600-normal.woff2') }}",
   "{{ url_for('static', filename='fonts/atkinson-hyperlegible-next-latin-800-normal.woff2') }}",
   "{{ url_for('static', filename='iconen/icoon.svg') }}",
+  "{{ url_for('static', filename='logo/logo-licht.svg') }}",
   "{{ url_for('static', filename='iconen/apple-touch-icon.png') }}",
   "/offline",
 ];

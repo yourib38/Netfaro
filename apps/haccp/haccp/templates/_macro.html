@@ -1,10 +1,3 @@
-{% macro merk(maat=30, kleur="#ffffff") -%}
-<svg width="{{ maat }}" height="{{ maat }}" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-  <circle cx="16" cy="16" r="13" fill="none" stroke="{{ kleur }}" stroke-width="3"/>
-  <circle cx="17.5" cy="17" r="5.5" fill="#e0ad4f"/>
-</svg>
-{%- endmacro %}
-
 {% macro status(staat) -%}
 {% set teksten = {"klaar": "Klaar", "bezig": "Bezig", "open": "Nog doen", "later": "Later vandaag", "te-laat": "Te laat",
                   "goed": "Goed", "controle": "Opnieuw meten", "afwijking": "Afwijking"} %}

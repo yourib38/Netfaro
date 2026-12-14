@@ -1,4 +1,4 @@
-{% from "_macro.html" import merk, meldingen %}<!doctype html>
+{% from "_macro.html" import meldingen %}<!doctype html>
 <html lang="nl">
 <head>
   <meta charset="utf-8">
@@ -25,11 +25,11 @@
 <header class="kop">
   <div class="kop-binnen">
     <a class="merk" href="{{ url_for('registratie.vandaag') }}" aria-label="Kernvers HACCP, naar vandaag">
-      {{ merk(30) }}<span class="merk-woord">kernvers</span><span class="merk-sub">HACCP</span>
+      <img class="merk-logo" src="{{ url_for('static', filename='logo/logo-licht.svg') }}" alt="Kernvers" width="150" height="22"><span class="merk-sub">HACCP</span>
     </a>
     {% if ingelogd %}
     <div class="wie">
-      <b>{{ werk.naam if werk else "Geen vestiging" }}</b>
+      <b>{{ werk.naam if werk else ("Alle vestigingen" if mag_alle('beheer') else "Geen vestiging") }}</b>
       <span>{{ session.naam }}</span>
     </div>
     <a class="knop-kop" href="{{ url_for('auth.uitloggen') }}" data-uitloggen>Uitloggen</a>

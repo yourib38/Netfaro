@@ -1,10 +1,9 @@
 {% extends "basis.html" %}
-{% from "_macro.html" import merk %}
 {% block titel %}Inloggen{% endblock %}
 {% block kop %}
 <header class="inlog-kop">
   <div class="binnen">
-    <span class="merk">{{ merk(44) }}<span class="merk-woord">kernvers</span></span>
+    <img class="inlog-logo" src="{{ url_for('static', filename='logo/logo-licht.svg') }}" alt="Kernvers" width="300" height="44">
   </div>
 </header>
 {% endblock %}
