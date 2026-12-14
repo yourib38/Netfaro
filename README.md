@@ -19,6 +19,7 @@ Hier staat alles wat Netfaro IT bouwt voor de proof of concept (PoC) van Kernver
 | [docs/tijd-en-dns.md](docs/tijd-en-dns.md) | Waar servers hun tijd en DNS vandaan halen |
 | [docs/problemen-en-oplossingen.md](docs/problemen-en-oplossingen.md) | Wat er misging tijdens het bouwen, en hoe we het oplosten |
 | [configs](configs) | Configuratiebestanden, zonder wachtwoorden |
+| [apps/haccp](apps/haccp) | De HACCP-app: onze eigen app voor Kernvers |
 
 ## Stand van de bouw
 
@@ -37,7 +38,7 @@ Hier staat alles wat Netfaro IT bouwt voor de proof of concept (PoC) van Kernver
 | Winkel: netwerk, kassa en winkel-pc | | Nog niet gebouwd |
 | ERP, kassa en voorraad (Odoo) | hk-erp01 | Gepland, zie [hk-erp01](docs/servers/hk-erp01.md) |
 | Training (Moodle) | hk-lms01 | Gepland, zie [hk-lms01](docs/servers/hk-lms01.md) |
-| HACCP-app (eigen app) | hk-haccp01 | Gepland, zie [hk-haccp01](docs/servers/hk-haccp01.md) |
+| HACCP-app (eigen app) | hk-haccp01 | App gebouwd, VM nog niet. Zie [hk-haccp01](docs/servers/hk-haccp01.md) |
 | Zammad, FreePBX | | Nog documenteren |
 | FUXA en OpenPLC (fabriek) | | Nog documenteren |
 
@@ -49,4 +50,4 @@ Hier staat alles wat Netfaro IT bouwt voor de proof of concept (PoC) van Kernver
 - Pas je iets aan? Zet de datum onderaan bij "Laatst bijgewerkt".
 
 ---
-Laatst bijgewerkt: 10 december 2026
+Laatst bijgewerkt: 14 december 2026
