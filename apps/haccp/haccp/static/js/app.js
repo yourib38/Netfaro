@@ -446,6 +446,31 @@
     });
   });
 
+  // ------------------------------------------------------------ slider met vestigingen (beheerpanel)
+
+  document.querySelectorAll("[data-slider]").forEach((slider) => {
+    const baan = slider.querySelector("[data-slider-baan]");
+    const terug = slider.querySelector("[data-slider-terug]");
+    const verder = slider.querySelector("[data-slider-verder]");
+    const werkBij = () => {
+      terug.disabled = baan.scrollLeft <= 2;
+      verder.disabled = baan.scrollLeft + baan.clientWidth >= baan.scrollWidth - 2;
+    };
+    terug.addEventListener("click", () => baan.scrollBy({ left: -baan.clientWidth * 0.8 }));
+    verder.addEventListener("click", () => baan.scrollBy({ left: baan.clientWidth * 0.8 }));
+    baan.addEventListener("scroll", werkBij, { passive: true });
+    window.addEventListener("resize", werkBij);
+    // De gekozen vestiging in beeld zetten, zonder animatie
+    const gekozen = baan.querySelector("[data-gekozen]");
+    if (gekozen) {
+      baan.style.scrollBehavior = "auto";
+      const li = gekozen.parentElement;
+      baan.scrollLeft = li.offsetLeft - baan.clientWidth / 2 + li.offsetWidth / 2;
+      baan.style.scrollBehavior = "";
+    }
+    werkBij();
+  });
+
   // ------------------------------------------------------------ overige knoppen
 
   document.querySelectorAll("[data-auto-verzenden]").forEach((s) => s.addEventListener("change", () => s.form.submit()));
