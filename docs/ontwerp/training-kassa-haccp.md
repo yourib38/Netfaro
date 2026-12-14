@@ -25,16 +25,15 @@ IT-apparaten staan in Zammad (hk-zammad01, FR26). Daar verandert niets aan.
 | Wat | Naam | Waar | Leden of doel |
 |---|---|---|---|
 | Serviceaccount | `svc-moodle` | Beheer\Serviceaccounts | Moodle leest gebruikers en groepen (alleen lezen) |
-| Serviceaccount | `svc-haccp` | Beheer\Serviceaccounts | HACCP-app controleert inloggen en groepen (alleen lezen) |
 | Groep | `app-training-phishing` | Groepen\Toepassingen | afd-iedereen |
 | Groep | `app-training-wachtwoorden` | Groepen\Toepassingen | afd-iedereen |
 | Groep | `app-training-monteurs` | Groepen\Toepassingen | afd-ict, afd-receptie, afd-leveranciers |
-| Groep | `app-haccp` | Groepen\Toepassingen | afd-winkels, afd-kwaliteit (registreren) |
-| Groep | `app-haccp-kwaliteit` | Groepen\Toepassingen | afd-kwaliteit (overzicht, export, grenzen instellen) |
 | Testaccount | `test.winkel` | Gebruikers\Winkels | afd-winkels, voor de demo |
 | DNS-record (A) | hk-erp01, hk-lms01, hk-haccp01 | zone `intern.kernvers.nl` | 10.1.20.40, .60 en .70 |
 
 De leden van de `app-`groepen zijn een voorstel.
+
+De HACCP-app logt in via Entra ID (14 december 2026). Daarom zijn `svc-haccp`, `app-haccp` en `app-haccp-kwaliteit` vervallen. De rollen zijn app-rollen in Entra ID en de vestiging komt uit het veld Kantoor. Zie [hk-haccp01](../servers/hk-haccp01.md).
 
 Certificaten: van `Kernvers-CA` (sjabloon WebServer), op de volledige naam, bijvoorbeeld `hk-lms01.intern.kernvers.nl`. De drie servers moeten het rootcertificaat van Kernvers-CA vertrouwen, anders werkt LDAPS niet.
 
@@ -62,9 +61,11 @@ De regelnummers volgen op F25 uit het PoC-document en zijn een voorstel.
 | F30 | zabbix-naar-apps | hk-pim01 (10.1.30.30) | apps | TCP 10050, HTTPS 443 | hk-fgt01 |
 | F31 | beheer-naar-apps | VLAN 30 (10.1.30.0/24) | apps | SSH 22, HTTPS 443 | hk-fgt01 |
 | F32 | apps-naar-internet | apps | internet (wan1) | HTTP 80, HTTPS 443 | hk-fgt01 |
+| F33 | haccp-naar-faz (nog uit) | hk-haccp01 | hk-faz01 (10.1.30.20) | Syslog UDP 514 | hk-fgt01 |
 
 - F31 en F32 zijn alleen nodig als er nog geen regel is van beheer naar VLAN 20, of van VLAN 20 naar internet.
-- F32 is voor installeren en updates. Na de bouw kan hij strakker.
+- F32 is voor installeren en updates. Na de bouw kan hij strakker. hk-lms01 en hk-haccp01 hebben hem ook nodig voor het inloggen bij Microsoft.
+- F33 is pas nodig als de FortiAnalyzer een licentie heeft.
 - De winkel-pc zit in het domein en heeft daarvoor meer poorten nodig dan alleen DNS. Dat hoort bij het bouwen van de winkel.
 
 ### Verder op de FortiGates
@@ -89,9 +90,9 @@ De regelnummers volgen op F25 uit het PoC-document en zijn een voorstel.
 |---|---|
 | Moodle | test.hr logt in en ziet "Phishing herkennen: nog te doen". Hij maakt de quiz. De beheerder ziet in het rapport wie nog niet klaar is. |
 | Odoo | Een verkoop op w01-kassa01 haalt voorraad af op hk-erp01. Daarna de tunnel eruit: de kassa verkoopt door. Tunnel terug: de verkopen komen binnen. |
-| HACCP-app | test.kwaliteit vult 4 °C in bij een koelcel: groen. Daarna 9 °C: rood, Zabbix geeft een melding en Zammad maakt een ticket. |
+| HACCP-app | test.winkel vult 4 °C in bij de koelcel van Winkel 01: groen. Daarna 9 °C: de app vraagt om een controlemeting. Ook die is 9 °C: maatregel invullen, rood in het beheerpanel, Zabbix geeft een melding en Zammad maakt een ticket. Het beheerpanel toont alle 34 winkels en de fabriek. |
 
 De kassa mag alleen in de PoC met akkoord van Bruggers.
 
 ---
-Laatst bijgewerkt: 10 december 2026
+Laatst bijgewerkt: 14 december 2026
