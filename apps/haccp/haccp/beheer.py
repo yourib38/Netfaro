@@ -30,6 +30,20 @@ def _csrf_bij_post():
 
 # ---------------------------------------------------------------- overzicht
 
+def _tegel(s):
+    """Eén vestiging in de slider: kleur en korte tekst."""
+    te_laat = any(m["staat"] == "te-laat" for m in s["momenten"].values())
+    if s["afwijkingen"]:
+        return "fout", f"{s['afwijkingen']} afwijking" + ("" if s["afwijkingen"] == 1 else "en")
+    if te_laat:
+        return "fout", "Te laat"
+    if s["controles"]:
+        return "let", "Opnieuw meten"
+    if s["momenten"]["opening"]["staat"] == "klaar":
+        return "goed", "Op schema"
+    return "open", "Nog niets" if not s["laatste"] else "Bezig"
+
+
 @bp.get("/")
 @recht_nodig("beheer")
 def overzicht():
@@ -39,16 +53,19 @@ def overzicht():
     dag = lees_datum(request.args.get("datum"), vandaag())
     status = dagstatus(codes, dag)
     alleen_problemen = request.args.get("filter") == "problemen"
-    rijen = []
+    tegels = []
     for code in codes:
         s = status.get(code)
         if not s:
             continue
-        probleem = s["afwijkingen"] or s["controles"] or any(
-            m["staat"] == "te-laat" for m in s["momenten"].values())
-        if alleen_problemen and not probleem:
+        kleur, tekst = _tegel(s)
+        if alleen_problemen and kleur not in ("fout", "let"):
             continue
-        rijen.append(s)
+        tegels.append(dict(v=s["vestiging"], kleur=kleur, tekst=tekst))
+    gekozen = request.args.get("vestiging")
+    if gekozen not in [t["v"]["code"] for t in tegels]:
+        eerste_probleem = next((t for t in tegels if t["kleur"] == "fout"), None)
+        gekozen = (eerste_probleem or (tegels[0] if tegels else {"v": {"code": None}}))["v"]["code"]
     samen = dict(
         totaal=len(status),
         opening_klaar=sum(1 for s in status.values() if s["momenten"]["opening"]["staat"] == "klaar"),
@@ -56,20 +73,15 @@ def overzicht():
         te_laat=sum(1 for s in status.values() if any(m["staat"] == "te-laat" for m in s["momenten"].values())),
         afwijkingen=sum(s["afwijkingen"] for s in status.values()),
     )
-    return render_template("beheer/overzicht.html", rijen=rijen, samen=samen, dag=dag, is_vandaag=dag == vandaag(),
-                           dag_tekst=datum_tekst(dag, met_jaar=dag.year != vandaag().year),
-                           vorige=dag - timedelta(days=1), volgende=dag + timedelta(days=1),
-                           alleen_problemen=alleen_problemen)
+    d = _vestiging_gegevens(gekozen, dag) if gekozen else None
+    return render_template("beheer/overzicht.html", tegels=tegels, gekozen=gekozen, d=d, samen=samen,
+                           alleen_problemen=alleen_problemen, **_dag_gegevens(dag))
 
 
-@bp.get("/vestiging/<code>")
-@recht_nodig("beheer")
-def vestiging(code):
-    controleer_vestiging("beheer", code)
+def _vestiging_gegevens(code, dag):
     v = db().execute("SELECT * FROM vestigingen WHERE code = ?", (code,)).fetchone()
     if not v:
         abort(404)
-    dag = lees_datum(request.args.get("datum"), vandaag())
     status = dagstatus([code], dag)[code]
     punten = db().execute("SELECT * FROM meetpunten WHERE vestiging=? AND actief=1 ORDER BY volgorde, naam", (code,)).fetchall()
     regs = db().execute(
@@ -81,19 +93,29 @@ def vestiging(code):
     for r in regs:
         if r["soort"] == "temperatuur":
             per_punt.setdefault((r["meetpunt_id"], r["moment"]), []).append(r)
+    gecontroleerd = {r["controle_van"] for r in regs if r["controle_van"]}
     taken = db().execute("SELECT * FROM schoonmaaktaken WHERE vestiging=? AND actief=1 ORDER BY moment, volgorde", (code,)).fetchall()
     taken_gedaan = {r["taak_id"]: r for r in regs if r["soort"] == "schoonmaak"}
-    correcties = _correcties([r["id"] for r in regs])
     open_afw = db().execute(
         """SELECT a.*, r.gemeten_op, r.maatregel, r.gebruiker_naam FROM afwijkingen a
            JOIN registraties r ON r.id = a.registratie_id WHERE a.vestiging = ? AND a.status = 'open'
            ORDER BY a.ontstaan_op DESC""", (code,)).fetchall()
-    return render_template("beheer/vestiging.html", v=v, dag=dag, status=status, punten=punten, per_punt=per_punt,
-                           taken=taken, taken_gedaan=taken_gedaan, regs=regs, correcties=correcties,
-                           open_afw=open_afw, dag_tekst=datum_tekst(dag, met_jaar=dag.year != vandaag().year),
-                           vorige=dag - timedelta(days=1), volgende=dag + timedelta(days=1),
-                           is_vandaag=dag == vandaag(), mag_corrigeren=mag("corrigeren", code),
-                           mag_afhandelen=mag("afhandelen", code))
+    return dict(v=v, status=status, punten=punten, per_punt=per_punt, taken=taken, taken_gedaan=taken_gedaan,
+                regs=regs, correcties=_correcties([r["id"] for r in regs]), open_afw=open_afw,
+                gecontroleerd=gecontroleerd, mag_corrigeren=mag("corrigeren", code), mag_afhandelen=mag("afhandelen", code))
+
+
+def _dag_gegevens(dag):
+    return dict(dag=dag, is_vandaag=dag == vandaag(), dag_tekst=datum_tekst(dag, met_jaar=dag.year != vandaag().year),
+                vorige=dag - timedelta(days=1), volgende=dag + timedelta(days=1))
+
+
+@bp.get("/vestiging/<code>")
+@recht_nodig("beheer")
+def vestiging(code):
+    controleer_vestiging("beheer", code)
+    dag = lees_datum(request.args.get("datum"), vandaag())
+    return render_template("beheer/vestiging.html", d=_vestiging_gegevens(code, dag), **_dag_gegevens(dag))
 
 
 def _correcties(ids):
@@ -141,7 +163,8 @@ def afhandelen(afw_id):
         logboek("afwijking afgehandeld", f"{a['vestiging']}: {a['reden']} | {tekst}", commit=False)
         db().commit()
         flash("Afwijking afgehandeld.", "goed")
-    return redirect(request.form.get("terug") or url_for("beheer.afwijkingen"))
+    terug = request.form.get("terug") or ""
+    return redirect(terug if terug.startswith("/beheer") else url_for("beheer.afwijkingen"))
 
 
 # ---------------------------------------------------------------- correctie
@@ -167,7 +190,10 @@ def correctie(reg_id):
         logboek("correctie", f"registratie {reg_id} ({r['vestiging']}): {oud} -> {nieuw}, {reden}", commit=False)
         db().commit()
         flash("Correctie opgeslagen. De oorspronkelijke waarde blijft zichtbaar.", "goed")
-    return redirect(url_for("beheer.vestiging", code=r["vestiging"], datum=r["datum"]) + f"#r{reg_id}")
+    terug = request.form.get("terug") or ""
+    if not terug.startswith("/beheer"):
+        terug = url_for("beheer.vestiging", code=r["vestiging"], datum=r["datum"])
+    return redirect(terug + f"#r{reg_id}")
 
 
 # ---------------------------------------------------------------- inrichten: meetpunten en schoonmaaktaken
