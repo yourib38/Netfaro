@@ -56,8 +56,7 @@ small, .klein { font-size: 15px; }
 .kop { background: var(--korst); color: #fff; }
 .kop-binnen { max-width: var(--breed); margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 16px; min-height: 60px; }
 .merk { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; }
-.merk svg { display: block; }
-.merk-woord { font-weight: 800; font-size: 23px; letter-spacing: -0.02em; line-height: 1; }
+.merk-logo { display: block; height: 22px; width: auto; }
 .merk-sub { font-size: 14px; color: #ecdccd; border-left: 1px solid rgba(255,255,255,.35); padding-left: 10px; line-height: 1.1; }
 .wie { margin-left: auto; text-align: right; line-height: 1.2; }
 .wie b { display: block; font-size: 16px; }
@@ -221,7 +220,7 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--korst); out
 .tabel tbody tr:hover { background: #fafbfa; }
 .tabel a.vestiging { font-weight: 600; color: var(--inkt); }
 .tabel .detail { display: block; font-size: 14px; color: var(--zacht); font-weight: 400; margin-top: 2px; }
-.tabel .waarde { font-weight: 600; font-variant-numeric: tabular-nums; }
+.waarde { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tabel tr.soort-fabriek td { background: #f6f3ef; }
 .rood { color: var(--fout); }
 .oranje { color: var(--let); }
@@ -230,6 +229,64 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--korst); out
 
 .kolommen { display: grid; gap: 24px; }
 @media (min-width: 900px) { .kolommen { grid-template-columns: 1fr 1fr; } }
+
+/* Slider met vestigingen in het beheerpanel */
+.slider { display: flex; align-items: stretch; gap: 8px; margin: 4px 0 24px; }
+.slider-pijl { flex: none; width: 40px; border: 1px solid var(--lijn); background: var(--wit); border-radius: var(--r); font: inherit; font-size: 26px; line-height: 1; color: var(--korst); cursor: pointer; }
+.slider-pijl:hover:not(:disabled) { background: #f4f1ee; }
+.slider-pijl:disabled { opacity: .35; cursor: default; }
+.slider-baan { position: relative; flex: 1; min-width: 0; list-style: none; margin: 0; padding: 3px 3px 10px; display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; scroll-behavior: smooth; scrollbar-width: thin; }
+.slider-baan li { flex: none; scroll-snap-align: start; }
+.tegel { position: relative; display: flex; flex-direction: column; width: 124px; min-height: 98px; padding: 10px 12px 14px; overflow: hidden;
+  background: var(--wit); border: 1px solid var(--lijn); border-radius: var(--r); color: var(--inkt); text-decoration: none; }
+.tegel::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: #c9cecb; }
+.tegel-goed::after { background: var(--goed); }
+.tegel-let::after { background: var(--let); }
+.tegel-fout::after { background: var(--fout); }
+.tegel-code { font-weight: 800; font-size: 21px; line-height: 1.1; }
+.tegel-naam { font-size: 13px; color: var(--zacht); }
+.tegel-staat { margin-top: auto; padding-top: 8px; font-size: 13px; font-weight: 600; color: var(--zacht); }
+.tegel-goed .tegel-staat { color: var(--goed); }
+.tegel-let .tegel-staat { color: var(--let); }
+.tegel-fout .tegel-staat { color: var(--fout); }
+.tegel:hover { border-color: #8c938f; }
+.tegel[aria-current="true"] { border-color: var(--korst); box-shadow: inset 0 0 0 2px var(--korst); background: #fbf8f5; }
+.gekozen { border-top: 1px solid var(--lijn); padding-top: 20px; }
+.gekozen .kopregel { margin-bottom: 4px; }
+.gekozen-naam { font-size: 27px; }
+@media (max-width: 600px) { .slider-pijl { display: none; } }
+@media (prefers-reduced-motion: reduce) { .slider-baan { scroll-behavior: auto; } }
+
+.taakregel { display: flex; gap: 12px; align-items: baseline; }
+.taakregel > .st { flex: none; width: 92px; }
+.taakregel .detail { display: block; }
+
+/* Meetpunten: één regel per meetpunt */
+.mp-rij { display: grid; grid-template-columns: minmax(150px, 2fr) minmax(120px, 1fr) 112px 112px 196px; gap: 10px; align-items: center; padding: 10px 16px; }
+.mp-rij .eenheidveld { width: 100%; }
+.mp-rij .eenheidveld input { width: 100%; min-width: 0; }
+.mp-rij input[type=text], .mp-rij select { min-height: 44px; }
+.mp-kop { padding-top: 12px; padding-bottom: 0; font-size: 14px; font-weight: 600; color: var(--zacht); }
+.mp-knoppen { display: flex; gap: 8px; justify-content: flex-end; }
+.mp-uit input, .mp-uit select { color: var(--zacht); background: #f3f4f3; }
+.mp-nieuw { background: #f8f9f8; }
+@media (max-width: 760px) {
+  .mp-rij { grid-template-columns: 1fr 1fr; }
+  .mp-rij > input[type=text] { grid-column: 1 / -1; }
+  .mp-kop { display: none; }
+  .mp-knoppen { grid-column: 1 / -1; justify-content: flex-start; }
+}
+
+/* Instellingen: naam links, klein veld rechts */
+.instelling { display: grid; grid-template-columns: 1fr auto; gap: 8px 20px; align-items: center; padding: 14px 16px; }
+.instelling-naam { font-weight: 600; }
+.instelling-naam .hulptekst { display: block; margin-top: 2px; }
+.instelling-veld { display: inline-flex; align-items: center; gap: 10px; justify-self: end; }
+.eenheidveld { display: inline-flex; align-items: center; border: 1px solid #9aa19d; border-radius: var(--r); background: var(--wit); }
+.eenheidveld:focus-within { outline: 3px solid var(--korst); border-color: var(--korst); }
+.eenheidveld input { width: 5.5em; min-height: 44px; border: 0; text-align: right; font-variant-numeric: tabular-nums; outline: none !important; padding: 8px 4px 8px 10px; background: transparent; }
+.eenheidveld span { padding: 0 10px 0 4px; color: var(--zacht); font-size: 15px; }
+@media (max-width: 520px) { .instelling { grid-template-columns: 1fr; } .instelling-veld { justify-self: start; } }
 
 details.openklap > summary { cursor: pointer; color: var(--korst); font-size: 15px; font-weight: 600; list-style: none; }
 details.openklap > summary::-webkit-details-marker { display: none; }
@@ -253,7 +310,7 @@ details.openklap[open] > summary { margin-bottom: 8px; }
 /* ---------------------------------------------------------------- inloggen */
 .inlog-kop { background: var(--korst); color: #fff; }
 .inlog-kop .binnen { max-width: 480px; margin: 0 auto; padding: 40px 20px 28px; }
-.inlog-kop .merk-woord { font-size: 40px; }
+.inlog-logo { display: block; height: 44px; width: auto; }
 .inlog { max-width: 480px; margin: 0 auto; padding: 28px 20px 40px; }
 .inlog h1 { margin-bottom: 8px; }
 .inlog .test { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--lijn); }
