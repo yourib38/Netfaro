@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Commando's van de HACCP-app draaien als gebruiker haccp, met de instellingen uit /etc/haccp/haccp.env.
+# Voorbeelden:
+#   sudo haccp-beheer standaard-inrichting
+#   sudo haccp-beheer demo-data --dagen 14
+#   sudo haccp-beheer demo-verwijderen
+set -euo pipefail
+if [ "$(id -u)" -ne 0 ]; then
+  echo "Gebruik: sudo haccp-beheer <commando>"
+  exit 1
+fi
+cd /opt/haccp
+exec runuser -u haccp -- bash -c 'set -a; . /etc/haccp/haccp.env; set +a; exec /opt/haccp/venv/bin/flask --app wsgi "$@"' haccp-beheer "$@"

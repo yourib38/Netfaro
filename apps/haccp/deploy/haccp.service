@@ -1,0 +1,23 @@
+[Unit]
+Description=Kernvers HACCP-app
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=haccp
+Group=haccp
+WorkingDirectory=/opt/haccp
+EnvironmentFile=/etc/haccp/haccp.env
+ExecStart=/opt/haccp/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8000 --access-logfile - wsgi:app
+Restart=on-failure
+SyslogIdentifier=haccp
+
+# De app mag alleen in zijn eigen datamap schrijven.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/haccp
+
+[Install]
+WantedBy=multi-user.target
