@@ -1,0 +1,51 @@
+{% extends "basis.html" %}
+{% from "_macro.html" import wissel_moment, getalinvoer, schaal %}
+{% block titel %}Temperaturen{% endblock %}
+{% block inhoud %}
+<a class="terug" href="{{ url_for('registratie.vandaag') }}">‹ Vandaag</a>
+<div class="kopregel">
+  <h1>Temperaturen</h1>
+  {{ wissel_moment(moment, 'registratie.temperatuur') }}
+</div>
+<p class="zacht">{{ dag | capitalize }}. Lees de thermometer af en vul de temperatuur in.</p>
+
+{% if punten %}
+<div class="blad sectie">
+  {% for p in punten %}
+  {% set c = controles.get(p.id) %}
+  {% set r = laatste.get(p.id) %}
+  <form class="meetpunt" data-registratie="temperatuur" data-meetpunt="{{ p.id }}" data-soort="{{ p.soort }}"
+        data-min="{{ '' if p.minimum is none else p.minimum }}" data-max="{{ '' if p.maximum is none else p.maximum }}"
+        data-controle-van="{{ c.rij.uuid if c else '' }}" data-wachten-tot="{{ c.vanaf.isoformat() if c else '' }}" novalidate>
+    <input type="hidden" name="moment" value="{{ moment }}">
+    <div class="meetpunt-kop">
+      <h3 id="mp{{ p.id }}">{{ p.naam }}</h3>
+      <span class="grens">{{ grens(p.minimum, p.maximum) }}</span>
+    </div>
+    <div class="invoer">
+      {{ getalinvoer('waarde-' ~ p.id, p.soort, p.minimum, p.maximum, p.naam) }}
+      <button class="knop">Opslaan</button>
+    </div>
+    {{ schaal(p.minimum, p.maximum) }}
+    <div class="maatregel" data-maatregel hidden>
+      <label for="maatregel-{{ p.id }}">Ook de controlemeting is fout. Wat heb je gedaan?</label>
+      <textarea id="maatregel-{{ p.id }}" name="maatregel" maxlength="500"
+                placeholder="Bijvoorbeeld: producten naar de koelcel gezet, monteur gebeld"></textarea>
+    </div>
+    <p class="uitslag {{ 'afwijking' if c and c.te_laat else 'controle' if c else (r.uitkomst if r else '') }}" data-uitslag aria-live="polite">
+      {%- if c -%}
+        Eerste meting {{ c.rij.waarde | graden }} om {{ c.rij.gemeten_op | tijd }}.
+        {% if c.te_laat %}Controlemeting is te laat, meet nu.{% else %}Meet opnieuw vanaf {{ c.vanaf.strftime('%H:%M') }}.{% endif %}
+      {%- elif r -%}
+        {{ r.waarde | graden }} om {{ r.gemeten_op | tijd }} door {{ r.gebruiker_naam }}{% if r.uitkomst == 'afwijking' %}: afwijking{% endif %}.
+      {%- else -%}
+        <span class="zacht">{{ "Opening" if moment == "opening" else "Sluiting" }}: nog niet gemeten.</span>
+      {%- endif -%}
+    </p>
+  </form>
+  {% endfor %}
+</div>
+{% else %}
+<div class="blad sectie"><p class="leeg">Voor deze vestiging zijn nog geen meetpunten ingesteld. Vraag Kwaliteit om ze toe te voegen.</p></div>
+{% endif %}
+{% endblock %}

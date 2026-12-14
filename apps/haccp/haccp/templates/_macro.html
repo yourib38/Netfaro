@@ -1,0 +1,44 @@
+{% macro merk(maat=30, kleur="#ffffff") -%}
+<svg width="{{ maat }}" height="{{ maat }}" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+  <circle cx="16" cy="16" r="13" fill="none" stroke="{{ kleur }}" stroke-width="3"/>
+  <circle cx="17.5" cy="17" r="5.5" fill="#e0ad4f"/>
+</svg>
+{%- endmacro %}
+
+{% macro status(staat) -%}
+{% set teksten = {"klaar": "Klaar", "bezig": "Bezig", "open": "Nog doen", "later": "Later vandaag", "te-laat": "Te laat",
+                  "goed": "Goed", "controle": "Opnieuw meten", "afwijking": "Afwijking"} %}
+<span class="st st-{{ staat }}">{{ teksten.get(staat, staat) }}</span>
+{%- endmacro %}
+
+{% macro meldingen() -%}
+{% with lijst = get_flashed_messages(with_categories=true) %}
+  {% for soort, tekst in lijst %}
+  <div class="melding melding-{{ 'goed' if soort == 'goed' else 'fout' }}" role="status"><p>{{ tekst }}</p></div>
+  {% endfor %}
+{% endwith %}
+{%- endmacro %}
+
+{% macro wissel_moment(moment, eindpunt) -%}
+<div class="wissel" role="group" aria-label="Moment van de dag">
+  <a href="{{ url_for(eindpunt, moment='opening') }}" {% if moment == 'opening' %}aria-current="true"{% endif %}>Opening</a>
+  <a href="{{ url_for(eindpunt, moment='sluiting') }}" {% if moment == 'sluiting' %}aria-current="true"{% endif %}>Sluiting</a>
+</div>
+{%- endmacro %}
+
+{% macro getalinvoer(id, soort="", min=None, max=None, label="Temperatuur") -%}
+<div class="getalveld">
+  <button type="button" class="teken" aria-pressed="{{ 'true' if soort == 'vriezer' else 'false' }}"
+          aria-label="Min-teken aan of uit" data-teken>{{ "−" if soort == 'vriezer' else "+" }}</button>
+  <input id="{{ id }}" name="waarde" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done"
+         aria-label="{{ label }} in graden Celsius" maxlength="6">
+  <span class="eenheid">°C</span>
+</div>
+{%- endmacro %}
+
+{% macro schaal(min, max) -%}
+<div class="schaal" data-schaal data-min="{{ '' if min is none else min }}" data-max="{{ '' if max is none else max }}" aria-hidden="true">
+  <div class="schaal-baan"></div><div class="schaal-goed"></div>
+  <div class="schaal-wijzer" hidden></div>
+</div>
+{%- endmacro %}

@@ -1,0 +1,79 @@
+{% extends "basis.html" %}
+{% from "_macro.html" import status as st %}
+{% block titel %}Vandaag{% endblock %}
+{% block inhoud %}
+{% set m = status.momenten[moment] %}
+<div class="kopregel">
+  <h1>{{ dag | capitalize }}</h1>
+  <p class="zacht">{{ "Opening" if moment == "opening" else "Sluiting" }}</p>
+</div>
+
+{% if controles %}
+<section aria-labelledby="opnieuw-kop" class="sectie">
+  <h2 id="opnieuw-kop">Opnieuw meten</h2>
+  <div class="blad">
+    {% for c in controles.values() %}
+    {% set te_laat = c.te_laat %}
+    <div class="rij opnieuw {{ 'te-laat' if te_laat }}">
+      <b>{{ c.rij.omschrijving }}</b>: {{ c.rij.waarde | graden }} om {{ c.rij.gemeten_op | tijd }}.
+      {% if te_laat %}<span class="rood">De controlemeting is te laat. Meet nu.</span>
+      {% else %}Meet opnieuw vanaf {{ c.vanaf.strftime('%H:%M') }}.{% endif %}
+      <br><a class="klein" href="{{ url_for({'temperatuur': 'registratie.temperatuur', 'kern': 'registratie.kern', 'ontvangst': 'registratie.ontvangst'}[c.rij.soort]) }}">Nu meten</a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="sectie" aria-label="Wat moet er gebeuren">
+  <div class="blad">
+    <a class="rij-link" href="{{ url_for('registratie.temperatuur') }}">
+      <span><span class="titel">Temperaturen</span><br>
+        <span class="klein zacht">{{ m.meetpunten[0] }} van {{ m.meetpunten[1] }} gemeten</span></span>
+      <span class="rechts">{{ st('klaar' if m.meetpunten[0] >= m.meetpunten[1] else m.staat if m.staat == 'te-laat' else 'open') }}</span>
+    </a>
+    <a class="rij-link" href="{{ url_for('registratie.schoonmaak') }}">
+      <span><span class="titel">Schoonmaak</span><br>
+        <span class="klein zacht">{{ m.taken[0] }} van {{ m.taken[1] }} afgevinkt</span></span>
+      <span class="rechts">{{ st('klaar' if m.taken[0] >= m.taken[1] else m.staat if m.staat == 'te-laat' else 'open') }}</span>
+    </a>
+    <a class="rij-link" href="{{ url_for('registratie.ontvangst') }}">
+      <span><span class="titel">Ontvangst goederen</span><br>
+        <span class="klein zacht">Bij elke levering</span></span>
+      {% set n = lijst | selectattr('soort', 'eq', 'ontvangst') | list | length %}
+      <span class="rechts klein zacht">{{ "Nog geen" if not n else n ~ "× vandaag" }}</span>
+    </a>
+    <a class="rij-link" href="{{ url_for('registratie.kern') }}">
+      <span><span class="titel">Kerntemperatuur</span><br>
+        <span class="klein zacht">Bij bereiden, opwarmen en warmhouden</span></span>
+      {% set n = lijst | selectattr('soort', 'eq', 'kern') | list | length %}
+      <span class="rechts klein zacht">{{ "Nog geen" if not n else n ~ "× vandaag" }}</span>
+    </a>
+  </div>
+</section>
+
+{% if status.afwijkingen %}
+<div class="melding melding-fout sectie"><p>Er {{ 'staat' if status.afwijkingen == 1 else 'staan' }} {{ status.afwijkingen }} open
+  afwijking{{ '' if status.afwijkingen == 1 else 'en' }} voor deze vestiging. Kwaliteit en de filiaalmanager zijn ingelicht.</p></div>
+{% endif %}
+
+<section class="sectie" aria-labelledby="ingevuld-kop">
+  <h2 id="ingevuld-kop">Vandaag ingevuld</h2>
+  {% if lijst %}
+  <table class="log">
+    <tbody>
+    {% for r in lijst %}
+      <tr class="{{ 'is-afwijking' if r.uitkomst == 'afwijking' }}">
+        <td class="tijd">{{ r.gemeten_op | tijd }}</td>
+        <td>{{ r.omschrijving }}{% if r.waarde is not none %}: <b class="getal">{{ r.waarde | graden }}</b>{% endif %}
+          {% if r.uitkomst != 'goed' %}<br>{{ st(r.uitkomst) }}{% endif %}</td>
+        <td class="zacht">{{ r.gebruiker_naam }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="blad"><p class="leeg">Er is vandaag nog niets ingevuld.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

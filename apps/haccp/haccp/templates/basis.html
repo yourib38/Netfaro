@@ -1,0 +1,73 @@
+{% from "_macro.html" import merk, meldingen %}<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block titel %}HACCP{% endblock %} | Kernvers</title>
+  <meta name="theme-color" content="#573219">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="{{ url_for('static', filename='iconen/icoon.svg') }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='iconen/apple-touch-icon.png') }}">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="HACCP">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="csrf" content="{{ csrf() }}">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/atkinson-hyperlegible-next-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/haccp.css') }}?v={{ versie }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}?v={{ versie }}" defer></script>
+</head>
+<body data-gebruiker="{{ session.get('gebruiker', '') }}" data-vestiging="{{ werk.code if werk else '' }}" data-versie="{{ versie }}" data-wachten="{{ controle_wachten or 30 }}">
+{% if testlogin %}<div class="balk balk-test">Testmodus: inloggen kan zonder Microsoft. Zet dit uit zodra Entra ID werkt.</div>{% endif %}
+<div class="balk balk-net" id="netbalk" role="status" aria-live="polite" hidden></div>
+
+{% block kop %}
+<header class="kop">
+  <div class="kop-binnen">
+    <a class="merk" href="{{ url_for('registratie.vandaag') }}" aria-label="Kernvers HACCP, naar vandaag">
+      {{ merk(30) }}<span class="merk-woord">kernvers</span><span class="merk-sub">HACCP</span>
+    </a>
+    {% if ingelogd %}
+    <div class="wie">
+      <b>{{ werk.naam if werk else "Geen vestiging" }}</b>
+      <span>{{ session.naam }}</span>
+    </div>
+    <a class="knop-kop" href="{{ url_for('auth.uitloggen') }}" data-uitloggen>Uitloggen</a>
+    {% endif %}
+  </div>
+</header>
+{% if ingelogd and (mag('beheer') or mag_alle('registreren')) %}
+{% set ep = request.endpoint or '' %}
+<nav class="tabs" aria-label="Onderdelen">
+  <div class="tabs-binnen">
+    <a href="{{ url_for('registratie.vandaag') }}" {% if ep.startswith('registratie.') %}aria-current="page"{% endif %}>Registreren</a>
+    {% if mag_alle('registreren') %}<a href="{{ url_for('registratie.kies_vestiging') }}" {% if ep == 'registratie.kies_vestiging' %}aria-current="page"{% endif %}>Andere vestiging</a>{% endif %}
+    {% if mag('beheer') %}
+    <span class="scheiding" aria-hidden="true"></span>
+    <a href="{{ url_for('beheer.overzicht') }}" {% if ep in ('beheer.overzicht', 'beheer.vestiging') %}aria-current="page"{% endif %}>Beheerpanel</a>
+    <a href="{{ url_for('beheer.afwijkingen') }}" {% if ep == 'beheer.afwijkingen' %}aria-current="page"{% endif %}>Afwijkingen</a>
+    {% if mag('inrichten') %}
+    <a href="{{ url_for('beheer.inrichting') }}" {% if ep == 'beheer.inrichting' %}aria-current="page"{% endif %}>Meetpunten en taken</a>
+    <a href="{{ url_for('beheer.grenzen') }}" {% if ep == 'beheer.grenzen' %}aria-current="page"{% endif %}>Grenzen</a>
+    {% endif %}
+    {% if mag('vestigingen') %}<a href="{{ url_for('beheer.vestigingen') }}" {% if ep == 'beheer.vestigingen' %}aria-current="page"{% endif %}>Vestigingen</a>{% endif %}
+    {% if mag('export') %}<a href="{{ url_for('beheer.export') }}" {% if ep == 'beheer.export' %}aria-current="page"{% endif %}>Export NVWA</a>{% endif %}
+    {% if mag('logboek') %}<a href="{{ url_for('beheer.logboek_scherm') }}" {% if ep == 'beheer.logboek_scherm' %}aria-current="page"{% endif %}>Logboek</a>{% endif %}
+    {% endif %}
+  </div>
+</nav>
+{% endif %}
+{% endblock %}
+
+<main id="inhoud">
+{% block hoofd %}
+  <div class="{{ 'vlak-breed' if breed else 'vlak' }}">
+    {{ meldingen() }}
+    {% block inhoud %}{% endblock %}
+  </div>
+{% endblock %}
+</main>
+
+<footer class="voet"><span>ICT-partner: Netfaro IT</span><span>Versie {{ versie }}</span></footer>
+</body>
+</html>

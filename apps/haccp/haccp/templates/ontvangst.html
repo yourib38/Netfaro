@@ -1,0 +1,61 @@
+{% extends "basis.html" %}
+{% from "_macro.html" import getalinvoer, schaal %}
+{% block titel %}Ontvangst goederen{% endblock %}
+{% block inhoud %}
+<a class="terug" href="{{ url_for('registratie.vandaag') }}">‹ Vandaag</a>
+<h1>Ontvangst goederen</h1>
+<p class="zacht">Controleer elke levering voordat je hem wegzet.</p>
+
+{% for c in controles %}
+<div class="melding melding-let sectie">
+  <p><b>{{ c.rij.omschrijving }}</b> was {{ c.rij.waarde | graden }} om {{ c.rij.gemeten_op | tijd }}.
+    Meet een tweede product uit dezelfde levering.</p>
+  <button type="button" class="knop knop-licht knop-klein" data-vul-controle
+          data-uuid="{{ c.rij.uuid }}" data-omschrijving="{{ c.rij.omschrijving }}" data-norm="{{ c.rij.norm }}">Controlemeting invullen</button>
+</div>
+{% endfor %}
+
+<form class="blad rij sectie" data-registratie="ontvangst" data-controle-van="" novalidate>
+  <div class="melding melding-let" data-controle-melding hidden><p></p></div>
+  <div class="veld">
+    <label for="omschrijving">Leverancier en product</label>
+    <input id="omschrijving" name="omschrijving" type="text" maxlength="200" autocomplete="off"
+           placeholder="Bijvoorbeeld: Fabriek Kernvers, maaltijden">
+  </div>
+  <fieldset class="keuzes">
+    <legend>Soort product</legend>
+    {% for n in normen %}
+    <label class="keuze"><input type="radio" name="norm" value="{{ n.sleutel }}" {% if loop.first %}checked{% endif %}
+           data-min="{{ '' if n.minimum is none else n.minimum }}" data-max="{{ '' if n.maximum is none else n.maximum }}">
+      <span>{{ n.naam }}{% if n.minimum is not none or n.maximum is not none %}<small>{{ grens(n.minimum, n.maximum) }}</small>{% endif %}</span></label>
+    {% endfor %}
+  </fieldset>
+  <div class="veld" data-temperatuur>
+    <label for="waarde-ontvangst">Temperatuur van het product</label>
+    {{ getalinvoer('waarde-ontvangst', '', None, None, 'Temperatuur') }}
+    {{ schaal(None, 7) }}
+  </div>
+  <fieldset class="keuzes">
+    <legend>Verpakking heel en schoon?</legend>
+    <label class="keuze"><input type="radio" name="verpakking" value="ja" checked><span>Ja</span></label>
+    <label class="keuze"><input type="radio" name="verpakking" value="nee"><span>Nee</span></label>
+  </fieldset>
+  <fieldset class="keuzes">
+    <legend>Houdbaarheidsdatum in orde?</legend>
+    <label class="keuze"><input type="radio" name="datum_ok" value="ja" checked><span>Ja</span></label>
+    <label class="keuze"><input type="radio" name="datum_ok" value="nee"><span>Nee</span></label>
+  </fieldset>
+  <div class="maatregel veld" data-maatregel hidden>
+    <label for="maatregel-ontvangst">Wat heb je gedaan?</label>
+    <textarea id="maatregel-ontvangst" name="maatregel" maxlength="500" placeholder="Bijvoorbeeld: levering geweigerd en teruggegeven aan de chauffeur"></textarea>
+  </div>
+  <div class="veld">
+    <label for="opmerking-ontvangst">Opmerking <span class="hulptekst">(mag leeg)</span></label>
+    <input id="opmerking-ontvangst" name="opmerking" type="text" maxlength="500" autocomplete="off">
+  </div>
+  <button class="knop knop-vol">Opslaan</button>
+  <p class="uitslag" data-uitslag aria-live="polite"></p>
+</form>
+
+{% include "_vandaag_lijst.html" %}
+{% endblock %}

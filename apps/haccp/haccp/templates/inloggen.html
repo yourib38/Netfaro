@@ -1,0 +1,42 @@
+{% extends "basis.html" %}
+{% from "_macro.html" import merk %}
+{% block titel %}Inloggen{% endblock %}
+{% block kop %}
+<header class="inlog-kop">
+  <div class="binnen">
+    <span class="merk">{{ merk(44) }}<span class="merk-woord">kernvers</span></span>
+  </div>
+</header>
+{% endblock %}
+{% block hoofd %}
+<div class="inlog">
+  <h1>HACCP-registratie</h1>
+  <p>Temperaturen, schoonmaak, ontvangst en kerntemperatuur voor jouw vestiging. Log in met je Kernvers-account.</p>
+
+  {% if entra %}
+  <a class="knop knop-ms knop-vol" href="{{ url_for('auth.inloggen_microsoft', volgende=volgende) }}">
+    <svg width="20" height="20" viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
+    Inloggen met je Kernvers-account
+  </a>
+  <p class="klein zacht">Je komt bij het inlogscherm van Microsoft. Daarna zie je alleen je eigen vestiging.</p>
+  {% elif not testlogin %}
+  <div class="melding melding-let"><p>Inloggen met Microsoft is nog niet ingesteld. Vraag ICT om Entra ID in te stellen.</p></div>
+  {% endif %}
+
+  {% if testlogin %}
+  <section class="test" aria-labelledby="test-kop">
+    <h2 id="test-kop">Testaccounts</h2>
+    <p class="klein zacht">Alleen voor de testopstelling. Elk account heeft een andere rol.</p>
+    <form method="post" action="{{ url_for('auth.inloggen_test') }}" class="test-lijst">
+      <input type="hidden" name="csrf" value="{{ csrf() }}">
+      <input type="hidden" name="volgende" value="{{ volgende }}">
+      {% for account, (naam, rol, vestiging) in testaccounts.items() %}
+      <button class="knop knop-licht" name="account" value="{{ account }}">
+        <span>{{ account }}</span><small>{{ rol }}{% if vestiging %}, {{ vestiging }}{% endif %}</small>
+      </button>
+      {% endfor %}
+    </form>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

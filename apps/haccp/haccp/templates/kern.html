@@ -1,0 +1,45 @@
+{% extends "basis.html" %}
+{% from "_macro.html" import getalinvoer, schaal %}
+{% block titel %}Kerntemperatuur{% endblock %}
+{% block inhoud %}
+<a class="terug" href="{{ url_for('registratie.vandaag') }}">‹ Vandaag</a>
+<h1>Kerntemperatuur</h1>
+<p class="zacht">Steek de thermometer in het dikste deel van het product.</p>
+
+{% for c in controles %}
+<div class="melding melding-let sectie">
+  <p><b>{{ c.rij.omschrijving }}</b> was {{ c.rij.waarde | graden }} om {{ c.rij.gemeten_op | tijd }}. Verhit verder en meet opnieuw.</p>
+  <button type="button" class="knop knop-licht knop-klein" data-vul-controle
+          data-uuid="{{ c.rij.uuid }}" data-omschrijving="{{ c.rij.omschrijving }}" data-norm="{{ c.rij.norm }}">Controlemeting invullen</button>
+</div>
+{% endfor %}
+
+<form class="blad rij sectie" data-registratie="kern" data-controle-van="" novalidate>
+  <div class="melding melding-let" data-controle-melding hidden><p></p></div>
+  <div class="veld">
+    <label for="omschrijving">Product</label>
+    <input id="omschrijving" name="omschrijving" type="text" maxlength="200" autocomplete="off" placeholder="Bijvoorbeeld: lasagne">
+  </div>
+  <fieldset class="keuzes">
+    <legend>Wat doe je?</legend>
+    {% for n in normen %}
+    <label class="keuze"><input type="radio" name="norm" value="{{ n.sleutel }}" {% if loop.first %}checked{% endif %}
+           data-min="{{ '' if n.minimum is none else n.minimum }}" data-max="{{ '' if n.maximum is none else n.maximum }}">
+      <span>{{ n.naam }}<small>{{ grens(n.minimum, n.maximum) }}</small></span></label>
+    {% endfor %}
+  </fieldset>
+  <div class="veld">
+    <label for="waarde-kern">Kerntemperatuur</label>
+    {{ getalinvoer('waarde-kern', '', None, None, 'Kerntemperatuur') }}
+    {{ schaal(75, None) }}
+  </div>
+  <div class="maatregel veld" data-maatregel hidden>
+    <label for="maatregel-kern">Ook de controlemeting is te laag. Wat heb je gedaan?</label>
+    <textarea id="maatregel-kern" name="maatregel" maxlength="500" placeholder="Bijvoorbeeld: product weggegooid"></textarea>
+  </div>
+  <button class="knop knop-vol">Opslaan</button>
+  <p class="uitslag" data-uitslag aria-live="polite"></p>
+</form>
+
+{% include "_vandaag_lijst.html" %}
+{% endblock %}

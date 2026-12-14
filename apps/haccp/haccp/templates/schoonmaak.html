@@ -1,0 +1,30 @@
+{% extends "basis.html" %}
+{% from "_macro.html" import wissel_moment %}
+{% block titel %}Schoonmaak{% endblock %}
+{% block inhoud %}
+<a class="terug" href="{{ url_for('registratie.vandaag') }}">‹ Vandaag</a>
+<div class="kopregel">
+  <h1>Schoonmaak</h1>
+  {{ wissel_moment(moment, 'registratie.schoonmaak') }}
+</div>
+<p class="zacht">{{ dag | capitalize }}. Vink een taak af als hij klaar is.</p>
+
+{% if taken %}
+<div class="blad sectie">
+  {% for t in taken %}
+  {% set g = gedaan.get(t.id) %}
+  <form class="taak {{ 'gedaan' if g }}" data-registratie="schoonmaak" data-taak="{{ t.id }}">
+    <input type="hidden" name="moment" value="{{ moment }}">
+    <span class="vink" aria-hidden="true"></span>
+    <span class="tekst">
+      <span>{{ t.taak }}</span>
+      <span class="wanneer" data-uitslag aria-live="polite">{% if g %}Gedaan om {{ g.gemeten_op | tijd }} door {{ g.gebruiker_naam }}{% endif %}</span>
+    </span>
+    {% if not g %}<button class="knop knop-licht knop-klein" aria-label="{{ t.taak }} afvinken">Gedaan</button>{% endif %}
+  </form>
+  {% endfor %}
+</div>
+{% else %}
+<div class="blad sectie"><p class="leeg">Er zijn geen schoonmaaktaken voor de {{ moment }}.</p></div>
+{% endif %}
+{% endblock %}

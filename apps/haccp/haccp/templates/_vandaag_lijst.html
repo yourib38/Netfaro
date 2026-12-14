@@ -1,0 +1,21 @@
+{% from "_macro.html" import status as st %}
+<section class="sectie" aria-labelledby="lijst-kop">
+  <h2 id="lijst-kop">Vandaag</h2>
+  {% if lijst %}
+  <table class="log">
+    <tbody>
+    {% for r in lijst %}
+    <tr class="{{ 'is-afwijking' if r.uitkomst == 'afwijking' }}">
+      <td class="tijd">{{ r.gemeten_op | tijd }}</td>
+      <td>{{ r.omschrijving }}{% if r.waarde is not none %}: <b class="getal">{{ r.waarde | graden }}</b>{% endif %}
+        {% if r.uitkomst != 'goed' %}<br>{{ st(r.uitkomst) }}{% endif %}
+        {% if r.maatregel %}<br><span class="zacht">Maatregel: {{ r.maatregel }}</span>{% endif %}</td>
+      <td class="zacht">{{ r.gebruiker_naam }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="blad"><p class="leeg">Nog niets ingevuld vandaag.</p></div>
+  {% endif %}
+</section>
