@@ -1,21 +1,16 @@
 {% extends "basis.html" %}
-{% from "_macro.html" import status as st %}
 {% set breed = true %}
 {% block titel %}Beheerpanel{% endblock %}
-{% macro moment_cel(m) -%}
-  {% if m.staat == 'klaar' %}{{ st('klaar') }}
-  {% else %}{{ st(m.staat) }}
-    {% if m.staat in ('bezig', 'te-laat') %}<span class="detail getal">Temperaturen {{ m.meetpunten[0] }} van {{ m.meetpunten[1] }}, schoonmaak {{ m.taken[0] }} van {{ m.taken[1] }}</span>{% endif %}
-  {% endif %}
-{%- endmacro %}
 {% block inhoud %}
+{% set datum_param = dag.isoformat() if not is_vandaag else None %}
+{% set filter_param = 'problemen' if alleen_problemen else None %}
 <div class="kopregel">
   <h1>Beheerpanel</h1>
   <div class="datumnav">
-    <a href="{{ url_for('beheer.overzicht', datum=vorige.isoformat(), filter=request.args.get('filter')) }}" aria-label="Vorige dag">‹</a>
+    <a href="{{ url_for('beheer.overzicht', datum=vorige.isoformat(), filter=filter_param, vestiging=gekozen) }}" aria-label="Vorige dag">‹</a>
     <span>{{ dag_tekst | capitalize }}</span>
-    {% if not is_vandaag %}<a href="{{ url_for('beheer.overzicht', datum=volgende.isoformat(), filter=request.args.get('filter')) }}" aria-label="Volgende dag">›</a>
-    <a href="{{ url_for('beheer.overzicht', filter=request.args.get('filter')) }}">Vandaag</a>{% endif %}
+    {% if not is_vandaag %}<a href="{{ url_for('beheer.overzicht', datum=volgende.isoformat(), filter=filter_param, vestiging=gekozen) }}" aria-label="Volgende dag">›</a>
+    <a href="{{ url_for('beheer.overzicht', filter=filter_param, vestiging=gekozen) }}">Vandaag</a>{% endif %}
   </div>
 </div>
 
@@ -27,33 +22,38 @@
 </p>
 
 <div class="filters">
-  <a href="{{ url_for('beheer.overzicht', datum=dag.isoformat() if not is_vandaag else None) }}" {% if not alleen_problemen %}aria-current="true"{% endif %}>Alle vestigingen</a>
-  <a href="{{ url_for('beheer.overzicht', datum=dag.isoformat() if not is_vandaag else None, filter='problemen') }}" {% if alleen_problemen %}aria-current="true"{% endif %}>Alleen met iets open</a>
+  <a href="{{ url_for('beheer.overzicht', datum=datum_param, vestiging=gekozen) }}" {% if not alleen_problemen %}aria-current="true"{% endif %}>Alle vestigingen</a>
+  <a href="{{ url_for('beheer.overzicht', datum=datum_param, filter='problemen') }}" {% if alleen_problemen %}aria-current="true"{% endif %}>Alleen met iets open</a>
 </div>
 
-<table class="tabel stapel">
-  <thead>
-    <tr><th scope="col">Vestiging</th><th scope="col">Opening</th><th scope="col">Sluiting</th>
-        <th scope="col">Afwijkingen</th><th scope="col">Laatst ingevuld</th></tr>
-  </thead>
-  <tbody>
-  {% for s in rijen %}
-    {% set v = s.vestiging %}
-    <tr class="soort-{{ v.soort }}">
-      <td><a class="vestiging" href="{{ url_for('beheer.vestiging', code=v.code, datum=dag.isoformat() if not is_vandaag else None) }}">{{ v.naam }}</a>
-        {% if v.plaats %}<span class="detail">{{ v.plaats }}</span>{% endif %}</td>
-      <td data-kop="Opening">{{ moment_cel(s.momenten.opening) }}</td>
-      <td data-kop="Sluiting">{{ moment_cel(s.momenten.sluiting) }}</td>
-      <td data-kop="Afwijkingen">
-        {% if s.afwijkingen %}<span class="st st-afwijking">{{ s.afwijkingen }} open</span>{% endif %}
-        {% if s.controles %}<span class="st st-controle">{{ s.controles }}× opnieuw meten</span>{% endif %}
-        {% if not s.afwijkingen and not s.controles %}<span class="zacht">Geen</span>{% endif %}
-      </td>
-      <td data-kop="Laatst" class="getal">{{ s.laatste | tijd if s.laatste else "–" }}</td>
-    </tr>
-  {% else %}
-    <tr><td colspan="5" class="leeg">Geen vestigingen met iets open. Alles is op orde.</td></tr>
-  {% endfor %}
-  </tbody>
-</table>
+{% if tegels %}
+<nav class="slider" aria-label="Kies een vestiging" data-slider>
+  <button type="button" class="slider-pijl" data-slider-terug aria-label="Vorige vestigingen">‹</button>
+  <ul class="slider-baan" data-slider-baan>
+    {% for t in tegels %}
+    <li>
+      <a class="tegel tegel-{{ t.kleur }}" href="{{ url_for('beheer.overzicht', vestiging=t.v.code, datum=datum_param, filter=filter_param) }}"
+         {% if t.v.code == gekozen %}aria-current="true" data-gekozen{% endif %}>
+        <span class="tegel-code">{{ t.v.code }}</span>
+        <span class="tegel-naam">{{ t.v.naam }}</span>
+        <span class="tegel-staat">{{ t.tekst }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  <button type="button" class="slider-pijl" data-slider-verder aria-label="Volgende vestigingen">›</button>
+</nav>
+{% else %}
+<div class="blad sectie"><p class="leeg">Geen vestigingen met iets open. Alles is op orde.</p></div>
+{% endif %}
+
+{% if d %}
+<section class="gekozen" aria-labelledby="gekozen-kop">
+  <div class="kopregel">
+    <h2 id="gekozen-kop" class="gekozen-naam">{{ d.v.naam }}{% if d.v.plaats %}, {{ d.v.plaats }}{% endif %}</h2>
+    <a class="klein" href="{{ url_for('beheer.vestiging', code=d.v.code, datum=datum_param) }}">Open als losse pagina</a>
+  </div>
+  {% include "beheer/_detail.html" %}
+</section>
+{% endif %}
 {% endblock %}

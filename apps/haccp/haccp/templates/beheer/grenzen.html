@@ -1,40 +1,77 @@
 {% extends "basis.html" %}
 {% set breed = true %}
 {% block titel %}Grenzen{% endblock %}
+{% macro getalveld(naam, waarde, eenheid, label) -%}
+<span class="eenheidveld">
+  <input name="{{ naam }}" type="text" inputmode="decimal" value="{{ waarde | kortgetal if waarde is not none }}" aria-label="{{ label }}">
+  <span>{{ eenheid }}</span>
+</span>
+{%- endmacro %}
 {% block inhoud %}
 <h1>Grenzen en controletijden</h1>
-<p class="zacht">De grenzen per koeling, vriezer en vitrine staan bij Meetpunten en taken. Hier staan de grenzen voor kerntemperatuur en ontvangst. Een leeg veld betekent: geen grens.</p>
+<p class="zacht">De grenzen voor koelingen, vriezers en vitrines stel je per vestiging in bij Meetpunten en taken.</p>
 
 <form method="post" class="sectie">
   <input type="hidden" name="csrf" value="{{ csrf() }}">
   <div class="kolommen">
-    {% for soort, titel in (('kern', 'Kerntemperatuur'), ('ontvangst', 'Ontvangst goederen')) %}
     <section>
-      <h2>{{ titel }}</h2>
-      <table class="tabel sectie">
-        <thead><tr><th scope="col">Wat</th><th scope="col">Minimaal (°C)</th><th scope="col">Maximaal (°C)</th></tr></thead>
-        <tbody>
-        {% for n in normen if n.soort == soort %}
-          <tr>
-            <td>{{ n.naam }}</td>
-            <td><input aria-label="{{ n.naam }} minimaal" name="min_{{ n.sleutel }}" type="text" inputmode="decimal" value="{{ n.minimum | kortgetal if n.minimum is not none }}"></td>
-            <td><input aria-label="{{ n.naam }} maximaal" name="max_{{ n.sleutel }}" type="text" inputmode="decimal" value="{{ n.maximum | kortgetal if n.maximum is not none }}"></td>
-          </tr>
+      <h2>Kerntemperatuur</h2>
+      <p class="zacht klein">Het product moet minimaal zo warm zijn.</p>
+      <div class="blad instellingen">
+        {% for n in normen if n.soort == 'kern' %}
+        <div class="instelling">
+          <span class="instelling-naam">{{ n.naam }}</span>
+          <span class="instelling-veld"><span class="zacht klein">minimaal</span>
+            {{ getalveld('min_' ~ n.sleutel, n.minimum, '°C', n.naam ~ ', minimaal in graden') }}</span>
+          <input type="hidden" name="max_{{ n.sleutel }}" value="{{ n.maximum | kortgetal if n.maximum is not none }}">
+        </div>
         {% endfor %}
-        </tbody>
-      </table>
+      </div>
     </section>
-    {% endfor %}
+    <section>
+      <h2>Ontvangst goederen</h2>
+      <p class="zacht klein">Het product mag maximaal zo warm zijn.</p>
+      <div class="blad instellingen">
+        {% for n in normen if n.soort == 'ontvangst' %}
+        <div class="instelling">
+          <span class="instelling-naam">{{ n.naam }}</span>
+          {% if n.minimum is none and n.maximum is none and 'droog' in n.sleutel %}
+          <span class="instelling-veld zacht klein">Geen temperatuur, alleen verpakking en datum</span>
+          <input type="hidden" name="min_{{ n.sleutel }}" value=""><input type="hidden" name="max_{{ n.sleutel }}" value="">
+          {% else %}
+          <span class="instelling-veld"><span class="zacht klein">maximaal</span>
+            {{ getalveld('max_' ~ n.sleutel, n.maximum, '°C', n.naam ~ ', maximaal in graden') }}</span>
+          <input type="hidden" name="min_{{ n.sleutel }}" value="{{ n.minimum | kortgetal if n.minimum is not none }}">
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </section>
   </div>
 
   <section class="sectie">
     <h2>Controlemeting en deadlines</h2>
-    <div class="formregel sectie">
-      <div class="veld"><label for="cw">Opnieuw meten na (minuten)</label><input id="cw" name="controle_wachten" type="text" inputmode="numeric" value="{{ inst.controle_wachten }}">
-        <span class="hulptekst">Alleen voor koeling, vriezer en vitrine. Kern en ontvangst meten meteen opnieuw.</span></div>
-      <div class="veld"><label for="cu">Afwijking als controle niet gedaan na (minuten)</label><input id="cu" name="controle_uiterlijk" type="text" inputmode="numeric" value="{{ inst.controle_uiterlijk }}"></div>
-      <div class="veld"><label for="om">Opening klaar binnen (minuten na openen)</label><input id="om" name="opening_marge" type="text" inputmode="numeric" value="{{ inst.opening_marge }}"></div>
-      <div class="veld"><label for="sm">Sluiting klaar binnen (minuten na sluiten)</label><input id="sm" name="sluiting_marge" type="text" inputmode="numeric" value="{{ inst.sluiting_marge }}"></div>
+    <div class="blad instellingen sectie">
+      <div class="instelling">
+        <span class="instelling-naam">Opnieuw meten na
+          <span class="hulptekst">Bij een koeling, vriezer of vitrine buiten de grens. Kern en ontvangst meten meteen opnieuw.</span></span>
+        <span class="instelling-veld">{{ getalveld('controle_wachten', inst.controle_wachten | int, 'min', 'Opnieuw meten na, in minuten') }}</span>
+      </div>
+      <div class="instelling">
+        <span class="instelling-naam">Afwijking als de controlemeting niet gedaan is na
+          <span class="hulptekst">Gerekend vanaf de eerste meting.</span></span>
+        <span class="instelling-veld">{{ getalveld('controle_uiterlijk', inst.controle_uiterlijk | int, 'min', 'Afwijking na, in minuten') }}</span>
+      </div>
+      <div class="instelling">
+        <span class="instelling-naam">Opening moet klaar zijn binnen
+          <span class="hulptekst">Na de openingstijd van de vestiging. Daarna staat de opening op "Te laat".</span></span>
+        <span class="instelling-veld">{{ getalveld('opening_marge', inst.opening_marge | int, 'min', 'Opening klaar binnen, in minuten') }}</span>
+      </div>
+      <div class="instelling">
+        <span class="instelling-naam">Sluiting moet klaar zijn binnen
+          <span class="hulptekst">Na de sluitingstijd van de vestiging.</span></span>
+        <span class="instelling-veld">{{ getalveld('sluiting_marge', inst.sluiting_marge | int, 'min', 'Sluiting klaar binnen, in minuten') }}</span>
+      </div>
     </div>
   </section>
   <button class="knop sectie">Opslaan</button>

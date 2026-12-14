@@ -1,144 +1,16 @@
 {% extends "basis.html" %}
-{% from "_macro.html" import status as st %}
 {% set breed = true %}
-{% block titel %}{{ v.naam }}{% endblock %}
-
-{% macro waarde(r) -%}
-  {% set c = correcties.get(r.id) %}
-  {% if c %}
-    <span class="waarde {{ 'rood' if r.uitkomst == 'afwijking' else 'oranje' if r.uitkomst == 'controle' }}">{{ c[-1].nieuwe_waarde | graden }}</span>
-    <span class="doorgehaald getal">{{ r.waarde | graden }}</span>
-  {% else %}
-    <span class="waarde {{ 'rood' if r.uitkomst == 'afwijking' else 'oranje' if r.uitkomst == 'controle' }}">{{ r.waarde | graden }}</span>
-  {% endif %}
-{%- endmacro %}
-
+{% block titel %}{{ d.v.naam }}{% endblock %}
 {% block inhoud %}
-{% if mag_alle('beheer') %}<a class="terug" href="{{ url_for('beheer.overzicht', datum=dag.isoformat() if not is_vandaag else None) }}">‹ Alle vestigingen</a>{% endif %}
+{% if mag_alle('beheer') %}<a class="terug" href="{{ url_for('beheer.overzicht', vestiging=d.v.code, datum=dag.isoformat() if not is_vandaag else None) }}">‹ Beheerpanel</a>{% endif %}
 <div class="kopregel">
-  <h1>{{ v.naam }}{% if v.plaats %}, {{ v.plaats }}{% endif %}</h1>
+  <h1>{{ d.v.naam }}{% if d.v.plaats %}, {{ d.v.plaats }}{% endif %}</h1>
   <div class="datumnav">
-    <a href="{{ url_for('beheer.vestiging', code=v.code, datum=vorige.isoformat()) }}" aria-label="Vorige dag">‹</a>
+    <a href="{{ url_for('beheer.vestiging', code=d.v.code, datum=vorige.isoformat()) }}" aria-label="Vorige dag">‹</a>
     <span>{{ dag_tekst | capitalize }}</span>
-    {% if not is_vandaag %}<a href="{{ url_for('beheer.vestiging', code=v.code, datum=volgende.isoformat()) }}" aria-label="Volgende dag">›</a>
-    <a href="{{ url_for('beheer.vestiging', code=v.code) }}">Vandaag</a>{% endif %}
+    {% if not is_vandaag %}<a href="{{ url_for('beheer.vestiging', code=d.v.code, datum=volgende.isoformat()) }}" aria-label="Volgende dag">›</a>
+    <a href="{{ url_for('beheer.vestiging', code=d.v.code) }}">Vandaag</a>{% endif %}
   </div>
 </div>
-<p class="zacht">Open {{ v.opening }}, dicht {{ v.sluiting }}.
-  Opening: {{ st(status.momenten.opening.staat) }}. Sluiting: {{ st(status.momenten.sluiting.staat) }}.</p>
-
-{% if open_afw %}
-<section class="sectie" aria-labelledby="afw-kop">
-  <h2 id="afw-kop">Open afwijkingen</h2>
-  <div class="blad">
-    {% for a in open_afw %}
-    <div class="rij opnieuw te-laat">
-      <p><b>{{ a.reden }}</b><br><span class="zacht klein">{{ a.ontstaan_op | datumtijd }}, ingevuld door {{ a.gebruiker_naam }}</span></p>
-      {% if a.maatregel %}<p class="klein">Maatregel: {{ a.maatregel }}</p>{% endif %}
-      {% if mag_afhandelen %}
-      <details class="openklap"><summary>Afhandelen</summary>
-        <form method="post" action="{{ url_for('beheer.afhandelen', afw_id=a.id) }}" class="inline-form">
-          <input type="hidden" name="csrf" value="{{ csrf() }}">
-          <input type="hidden" name="terug" value="{{ request.full_path }}">
-          <label for="afh{{ a.id }}">Hoe is het opgelost?</label>
-          <textarea id="afh{{ a.id }}" name="afhandeling" required maxlength="500"></textarea>
-          <button class="knop knop-klein">Afwijking afhandelen</button>
-        </form>
-      </details>
-      {% endif %}
-    </div>
-    {% endfor %}
-  </div>
-</section>
-{% endif %}
-
-<section class="sectie" aria-labelledby="temp-kop">
-  <h2 id="temp-kop">Temperaturen</h2>
-  <table class="tabel stapel">
-    <thead><tr><th scope="col">Meetpunt</th><th scope="col">Grens</th><th scope="col">Opening</th><th scope="col">Sluiting</th></tr></thead>
-    <tbody>
-    {% for p in punten %}
-      <tr>
-        <td><b>{{ p.naam }}</b></td>
-        <td data-kop="Grens" class="zacht">{{ grens(p.minimum, p.maximum) }}</td>
-        {% for moment in ('opening', 'sluiting') %}
-        <td data-kop="{{ moment | capitalize }}">
-          {% for r in per_punt.get((p.id, moment), []) %}
-            <div>{{ waarde(r) }} <span class="zacht klein getal">{{ r.gemeten_op | tijd }}{% if r.controle_van %}, controle{% endif %}</span></div>
-          {% else %}<span class="zacht">–</span>{% endfor %}
-        </td>
-        {% endfor %}
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table>
-</section>
-
-<div class="kolommen">
-<section class="sectie" aria-labelledby="sch-kop">
-  <h2 id="sch-kop">Schoonmaak</h2>
-  <div class="blad">
-    {% for t in taken %}
-    {% set g = taken_gedaan.get(t.id) %}
-    <div class="rij klein">
-      {{ st('klaar' if g else ('te-laat' if status.momenten[t.moment].staat == 'te-laat' else 'open')) }}
-      <span class="zacht">{{ t.moment }}</span><br>{{ t.taak }}
-      {% if g %}<span class="zacht">: {{ g.gemeten_op | tijd }}, {{ g.gebruiker_naam }}</span>{% endif %}
-    </div>
-    {% else %}<p class="leeg">Geen schoonmaaktaken.</p>{% endfor %}
-  </div>
-</section>
-
-<section class="sectie" aria-labelledby="ok-kop">
-  <h2 id="ok-kop">Ontvangst en kerntemperatuur</h2>
-  <div class="blad">
-    {% for r in regs if r.soort in ('ontvangst', 'kern') %}
-    <div class="rij klein">
-      <span class="getal zacht">{{ r.gemeten_op | tijd }}</span>
-      {{ "Ontvangst" if r.soort == 'ontvangst' else "Kern" }}: {{ r.omschrijving }}
-      {% if r.waarde is not none %}{{ waarde(r) }}{% endif %}
-      {% if r.uitkomst != 'goed' %}{{ st(r.uitkomst) }}{% endif %}
-      {% if r.maatregel %}<br><span class="zacht">Maatregel: {{ r.maatregel }}</span>{% endif %}
-    </div>
-    {% else %}<p class="leeg">Niets ingevuld.</p>{% endfor %}
-  </div>
-</section>
-</div>
-
-<section class="sectie" aria-labelledby="alles-kop">
-  <h2 id="alles-kop">Alles van deze dag</h2>
-  <p class="zacht klein">Een registratie kan niet worden aangepast. Een correctie komt ernaast te staan, de oude waarde blijft zichtbaar.</p>
-  <table class="tabel stapel">
-    <thead><tr><th scope="col">Tijd</th><th scope="col">Wat</th><th scope="col">Waarde</th><th scope="col">Door</th><th scope="col"></th></tr></thead>
-    <tbody>
-    {% for r in regs %}
-      <tr id="r{{ r.id }}">
-        <td class="getal">{{ r.gemeten_op | tijd }}{% if r.offline %}<span class="detail">offline</span>{% endif %}</td>
-        <td data-kop="Wat">{{ r.omschrijving }}{% if r.uitkomst != 'goed' %} {{ st(r.uitkomst) }}{% endif %}
-          {% if r.maatregel %}<span class="detail">Maatregel: {{ r.maatregel }}</span>{% endif %}
-          {% for c in correcties.get(r.id, []) %}<span class="detail">Gecorrigeerd door {{ c.gebruiker_naam }} op {{ c.tijd | datumtijd }}: {{ c.oude_waarde | graden }} wordt {{ c.nieuwe_waarde | graden }} ({{ c.reden }})</span>{% endfor %}
-        </td>
-        <td data-kop="Waarde">{% if r.waarde is not none %}{{ waarde(r) }}{% endif %}</td>
-        <td data-kop="Door" class="zacht">{{ r.gebruiker_naam }}</td>
-        <td>
-          {% if mag_corrigeren and r.waarde is not none %}
-          <details class="openklap"><summary>Correctie</summary>
-            <form method="post" action="{{ url_for('beheer.correctie', reg_id=r.id) }}" class="inline-form">
-              <input type="hidden" name="csrf" value="{{ csrf() }}">
-              <div class="rij2">
-                <div><label for="nw{{ r.id }}">Juiste waarde</label><input id="nw{{ r.id }}" name="nieuwe_waarde" type="text" inputmode="decimal" required></div>
-                <div><label for="rd{{ r.id }}">Reden</label><input id="rd{{ r.id }}" name="reden" type="text" required maxlength="300" placeholder="Typfout"></div>
-              </div>
-              <button class="knop knop-klein">Correctie opslaan</button>
-            </form>
-          </details>
-          {% endif %}
-        </td>
-      </tr>
-    {% else %}
-      <tr><td colspan="5" class="leeg">Op deze dag is niets ingevuld.</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
-</section>
+{% include "beheer/_detail.html" %}
 {% endblock %}

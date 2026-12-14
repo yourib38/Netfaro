@@ -6,7 +6,7 @@
   <h1>Meetpunten en taken</h1>
   <form method="get" class="formregel">
     <div class="veld">
-      <label for="vestiging" class="verborgen">Vestiging</label>
+      <label for="vestiging">Vestiging</label>
       <select id="vestiging" name="vestiging" data-auto-verzenden>
         {% for x in lijst %}<option value="{{ x.code }}" {% if x.code == v.code %}selected{% endif %}>{{ x.naam }}</option>{% endfor %}
       </select>
@@ -14,46 +14,38 @@
     <noscript><button class="knop knop-licht">Tonen</button></noscript>
   </form>
 </div>
-<p class="zacht">Grenzen gelden vanaf de volgende meting. Oude metingen houden de grens van toen.</p>
+<p class="zacht">Een nieuwe grens geldt vanaf de volgende meting. Oude metingen houden de grens van toen.</p>
 
 <section class="sectie" aria-labelledby="mp-kop">
   <h2 id="mp-kop">Meetpunten in {{ v.naam }}</h2>
-  <table class="tabel stapel">
-    <thead><tr><th scope="col">Naam</th><th scope="col">Soort</th><th scope="col">Ondergrens</th><th scope="col">Bovengrens</th><th scope="col"></th></tr></thead>
-    <tbody>
+  <div class="blad sectie">
+    <div class="mp-rij mp-kop" aria-hidden="true">
+      <span>Naam</span><span>Soort</span><span>Ondergrens</span><span>Bovengrens</span><span></span>
+    </div>
     {% for p in punten %}
-      <tr class="{{ '' if p.actief else 'zacht' }}">
-        <td colspan="4">
-          <form method="post" action="{{ url_for('beheer.meetpunt_opslaan') }}" class="formregel">
-            <input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="vestiging" value="{{ v.code }}">
-            <input type="hidden" name="id" value="{{ p.id }}">
-            <div class="veld"><label for="n{{ p.id }}">Naam</label><input id="n{{ p.id }}" name="naam" type="text" value="{{ p.naam }}" maxlength="80"></div>
-            <div class="veld"><label for="s{{ p.id }}">Soort</label>
-              <select id="s{{ p.id }}" name="soort">{% for s in ('koeling', 'vriezer', 'vitrine') %}<option {% if p.soort == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
-            <div class="veld smal"><label for="mi{{ p.id }}">Onder (°C)</label><input id="mi{{ p.id }}" name="minimum" type="text" inputmode="decimal" value="{{ p.minimum | kortgetal if p.minimum is not none }}"></div>
-            <div class="veld smal"><label for="ma{{ p.id }}">Boven (°C)</label><input id="ma{{ p.id }}" name="maximum" type="text" inputmode="decimal" value="{{ p.maximum | kortgetal if p.maximum is not none }}"></div>
-            <button class="knop knop-licht knop-klein">Opslaan</button>
-          </form>
-        </td>
-        <td>
-          <form method="post" action="{{ url_for('beheer.aan_uit', soort='meetpunt', item_id=p.id) }}">
-            <input type="hidden" name="csrf" value="{{ csrf() }}">
-            <button class="knop knop-licht knop-klein">{{ "Uitzetten" if p.actief else "Weer aanzetten" }}</button>
-          </form>
-        </td>
-      </tr>
+    <form method="post" action="{{ url_for('beheer.meetpunt_opslaan') }}" class="mp-rij {{ '' if p.actief else 'mp-uit' }}">
+      <input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="vestiging" value="{{ v.code }}">
+      <input type="hidden" name="id" value="{{ p.id }}">
+      <input name="naam" type="text" value="{{ p.naam }}" maxlength="80" aria-label="Naam">
+      <select name="soort" aria-label="Soort">{% for s in ('koeling', 'vriezer', 'vitrine') %}<option value="{{ s }}" {% if p.soort == s %}selected{% endif %}>{{ s | capitalize }}</option>{% endfor %}</select>
+      <span class="eenheidveld"><input name="minimum" type="text" inputmode="decimal" value="{{ p.minimum | kortgetal if p.minimum is not none }}" aria-label="Ondergrens in graden"><span>°C</span></span>
+      <span class="eenheidveld"><input name="maximum" type="text" inputmode="decimal" value="{{ p.maximum | kortgetal if p.maximum is not none }}" aria-label="Bovengrens in graden"><span>°C</span></span>
+      <span class="mp-knoppen">
+        <button class="knop knop-licht knop-klein">Opslaan</button>
+        <button class="knop knop-licht knop-klein" formaction="{{ url_for('beheer.aan_uit', soort='meetpunt', item_id=p.id) }}">{{ "Uitzetten" if p.actief else "Aanzetten" }}</button>
+      </span>
+    </form>
     {% endfor %}
-    </tbody>
-  </table>
-  <h3 class="sectie">Meetpunt toevoegen</h3>
-  <form method="post" action="{{ url_for('beheer.meetpunt_opslaan') }}" class="formregel blad rij">
-    <input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="vestiging" value="{{ v.code }}">
-    <div class="veld"><label for="nn">Naam</label><input id="nn" name="naam" type="text" maxlength="80" placeholder="Bijvoorbeeld: Koelcel 2"></div>
-    <div class="veld"><label for="ns">Soort</label><select id="ns" name="soort"><option>koeling</option><option>vriezer</option><option>vitrine</option></select></div>
-    <div class="veld smal"><label for="nmi">Onder (°C)</label><input id="nmi" name="minimum" type="text" inputmode="decimal" placeholder="0"></div>
-    <div class="veld smal"><label for="nma">Boven (°C)</label><input id="nma" name="maximum" type="text" inputmode="decimal" placeholder="7"></div>
-    <button class="knop knop-klein">Toevoegen</button>
-  </form>
+    <form method="post" action="{{ url_for('beheer.meetpunt_opslaan') }}" class="mp-rij mp-nieuw">
+      <input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="vestiging" value="{{ v.code }}">
+      <input name="naam" type="text" maxlength="80" placeholder="Nieuw meetpunt, bijv. Koelcel 2" aria-label="Naam van het nieuwe meetpunt">
+      <select name="soort" aria-label="Soort"><option value="koeling">Koeling</option><option value="vriezer">Vriezer</option><option value="vitrine">Vitrine</option></select>
+      <span class="eenheidveld"><input name="minimum" type="text" inputmode="decimal" placeholder="0" aria-label="Ondergrens in graden"><span>°C</span></span>
+      <span class="eenheidveld"><input name="maximum" type="text" inputmode="decimal" placeholder="7" aria-label="Bovengrens in graden"><span>°C</span></span>
+      <span class="mp-knoppen"><button class="knop knop-klein">Toevoegen</button></span>
+    </form>
+  </div>
+  <p class="klein zacht">Laat een grens leeg als die er niet is. Een vriezer heeft bijvoorbeeld alleen een bovengrens (−18 °C).</p>
 </section>
 
 <section class="sectie" aria-labelledby="tk-kop">
