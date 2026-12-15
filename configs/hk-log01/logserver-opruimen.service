@@ -1,0 +1,6 @@
+[Unit]
+Description=Logbestanden inpakken en weggooien na de bewaartermijn
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/logserver-opruimen

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Elke nacht: logbestanden van gisteren en ouder inpakken, en weggooien wat ouder is dan de bewaartermijn.
+# HACCP-logboek: 8 jaar (2922 dagen). De rest: 1 jaar (366 dagen).
+set -euo pipefail
+MAP=/var/log/ontvangen
+[ -d "$MAP" ] || exit 0
+
+# Inpakken: bestanden waar al een dag niets meer bij is gekomen.
+find "$MAP" -type f -name '*.log' -mmin +1440 -exec gzip -9 {} \;
+
+# Weggooien na de bewaartermijn.
+find "$MAP/haccp" -type f -name '*.log.gz' -mtime +2922 -delete 2>/dev/null || true
+find "$MAP" -path "$MAP/haccp" -prune -o -type f -name '*.log.gz' -mtime +366 -print -delete
+
+# Lege mappen weg.
+find "$MAP" -mindepth 1 -type d -empty -delete
+
+logger -t logserver-opruimen "Klaar. In gebruik: $(du -sh "$MAP" | cut -f1)"

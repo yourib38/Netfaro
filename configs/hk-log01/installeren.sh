@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Richt hk-log01 in als logserver (Ubuntu Server 24.04). Draai vanuit deze map:
+#   sudo bash installeren.sh
+# Opnieuw draaien is veilig.
+set -euo pipefail
+cd "$(dirname "$0")"
+if [ "$(id -u)" -ne 0 ]; then
+  echo "Draai dit met sudo: sudo bash installeren.sh"
+  exit 1
+fi
+
+echo "== 1/4 rsyslog"
+apt-get update -qq
+DEBIAN_FRONTEND=noninteractive apt-get install -y -qq rsyslog >/dev/null
+
+echo "== 2/4 Map voor de ontvangen logs"
+install -d -o root -g adm -m 750 /var/log/ontvangen
+
+echo "== 3/4 Ontvangen op poort 514"
+install -m 644 50-ontvangen.conf /etc/rsyslog.d/50-ontvangen.conf
+rsyslogd -N1 -f /etc/rsyslog.conf >/dev/null
+systemctl enable -q rsyslog
+systemctl restart rsyslog
+
+echo "== 4/4 Elke nacht inpakken en opruimen"
+install -m 755 logserver-opruimen /usr/local/sbin/logserver-opruimen
+install -m 644 logserver-opruimen.service logserver-opruimen.timer /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable -q --now logserver-opruimen.timer
+
+if ss -ltn | grep -q ':514 '; then
+  echo
+  echo "Klaar. hk-log01 luistert op TCP en UDP 514. Logs komen in /var/log/ontvangen."
+else
+  echo
+  echo "rsyslog luistert niet op 514. Kijk in: sudo journalctl -u rsyslog -n 30"
+  exit 1
+fi
