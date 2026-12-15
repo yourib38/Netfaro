@@ -1,0 +1,17 @@
+[Unit]
+Description=Kernvers HACCP-app: gegevens ouder dan de bewaartermijn verwijderen
+After=haccp.service
+
+[Service]
+Type=oneshot
+User=haccp
+Group=haccp
+WorkingDirectory=/opt/haccp
+EnvironmentFile=/etc/haccp/haccp.env
+ExecStart=/opt/haccp/venv/bin/flask --app wsgi opruimen --uitvoeren
+SyslogIdentifier=haccp-opruimen
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/haccp

@@ -1,0 +1,9 @@
+[Unit]
+Description=Eens per maand opruimen wat ouder is dan de bewaartermijn (standaard 8 jaar)
+
+[Timer]
+OnCalendar=*-*-01 03:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

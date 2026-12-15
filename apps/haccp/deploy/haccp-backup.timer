@@ -1,0 +1,9 @@
+[Unit]
+Description=Elke nacht om 01:30 een back-up van de HACCP-database (voor de Veeam-job)
+
+[Timer]
+OnCalendar=*-*-* 01:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

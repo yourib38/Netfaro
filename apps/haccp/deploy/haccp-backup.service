@@ -1,0 +1,19 @@
+[Unit]
+Description=Kernvers HACCP-app: back-up van de database en hersteltest
+After=haccp.service
+
+[Service]
+Type=oneshot
+User=haccp
+Group=haccp
+WorkingDirectory=/opt/haccp
+EnvironmentFile=/etc/haccp/haccp.env
+# Eerst de back-up, daarna wordt de nieuwste back-up uitgepakt en gecontroleerd (hersteltest).
+ExecStart=/opt/haccp/venv/bin/flask --app wsgi backup
+ExecStartPost=/opt/haccp/venv/bin/flask --app wsgi backup-controleren
+SyslogIdentifier=haccp-backup
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/haccp /var/backups/haccp
