@@ -496,5 +496,33 @@
     });
   });
 
+  // ------------------------------------------------------------ menu rechtsboven
+
+  document.querySelectorAll("[data-menu]").forEach((menu) => {
+    document.addEventListener("click", (e) => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && menu.open) { menu.open = false; menu.querySelector("summary").focus(); }
+    });
+  });
+
+  // ------------------------------------------------------------ zoeken in een lijst (andere vestiging)
+
+  document.querySelectorAll("[data-zoek]").forEach((veld) => {
+    const lijst = document.querySelector(veld.dataset.zoek);
+    if (!lijst) return;
+    const leeg = lijst.querySelector("[data-zoek-leeg]");
+    veld.addEventListener("input", () => {
+      const woorden = veld.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      let zichtbaar = 0;
+      lijst.querySelectorAll("[data-zoekterm]").forEach((rij) => {
+        const past = woorden.every((w) => rij.dataset.zoekterm.includes(w));
+        rij.hidden = !past;
+        if (past) zichtbaar++;
+      });
+      lijst.querySelectorAll("[data-zoekgroep]").forEach((g) => { g.hidden = !g.querySelector("[data-zoekterm]:not([hidden])"); });
+      if (leeg) leeg.hidden = zichtbaar > 0;
+    });
+  });
+
   werkBalkBij();
 })();
