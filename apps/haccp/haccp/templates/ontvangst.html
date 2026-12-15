@@ -2,9 +2,10 @@
 {% from "_macro.html" import getalinvoer, schaal %}
 {% block titel %}Ontvangst goederen{% endblock %}
 {% block inhoud %}
-<a class="terug" href="{{ url_for('registratie.vandaag') }}">‹ Vandaag</a>
-<h1>Ontvangst goederen</h1>
-<p class="zacht">Controleer elke levering voordat je hem wegzet.</p>
+<div class="paginakop">
+  <h1>Ontvangst goederen</h1>
+  <p>Controleer elke levering voordat je hem wegzet.</p>
+</div>
 
 {% for c in controles %}
 <div class="melding melding-let sectie">

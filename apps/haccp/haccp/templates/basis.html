@@ -1,4 +1,4 @@
-{% from "_macro.html" import meldingen %}<!doctype html>
+{% from "_macro.html" import meldingen, icoon %}<!doctype html>
 <html lang="nl">
 <head>
   <meta charset="utf-8">
@@ -13,47 +13,88 @@
   <meta name="apple-mobile-web-app-title" content="HACCP">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="csrf" content="{{ csrf() }}">
-  <link rel="preload" href="{{ url_for('static', filename='fonts/atkinson-hyperlegible-next-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ url_for('static', filename='fonts/source-sans-3-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/haccp.css') }}?v={{ versie }}">
   <script src="{{ url_for('static', filename='js/app.js') }}?v={{ versie }}" defer></script>
 </head>
-<body data-gebruiker="{{ session.get('gebruiker', '') }}" data-vestiging="{{ werk.code if werk else '' }}" data-versie="{{ versie }}" data-wachten="{{ controle_wachten or 30 }}">
-{% if testlogin %}<div class="balk balk-test">Testmodus: inloggen kan zonder Microsoft. Zet dit uit zodra Entra ID werkt.</div>{% endif %}
+{% set ep = request.endpoint or '' %}
+{% set in_beheer = ep.startswith('beheer.') or ep.startswith('papier.') %}
+{% set met_tabbalk = ingelogd and werk and not in_beheer and ep.startswith('registratie.') %}
+<body class="{{ 'met-tabbalk' if met_tabbalk }}" data-gebruiker="{{ session.get('gebruiker', '') }}" data-vestiging="{{ werk.code if werk else '' }}" data-versie="{{ versie }}" data-wachten="{{ controle_wachten or 30 }}">
+{% if testlogin %}<div class="balk balk-test">Testmodus: de testaccounts staan aan (HACCP_TESTLOGIN). Zet dit uit voor gebruik.</div>{% endif %}
 <div class="balk balk-net" id="netbalk" role="status" aria-live="polite" hidden></div>
 
 {% block kop %}
 <header class="kop">
   <div class="kop-binnen">
     <a class="merk" href="{{ url_for('registratie.vandaag') }}" aria-label="Kernvers HACCP, naar vandaag">
-      <img class="merk-logo" src="{{ url_for('static', filename='logo/logo-licht.svg') }}" alt="Kernvers" width="150" height="22"><span class="merk-sub">HACCP</span>
+      <img class="merk-beeld" src="{{ url_for('static', filename='logo/beeldmerk-licht.svg') }}" alt="" width="26" height="26">
+      <img class="merk-logo" src="{{ url_for('static', filename='logo/logo-licht.svg') }}" alt="Kernvers" width="150" height="22">
     </a>
     {% if ingelogd %}
-    <div class="wie">
-      <b>{{ werk.naam if werk else ("Alle vestigingen" if mag_alle('beheer') else "Geen vestiging") }}</b>
-      <span>{{ session.naam }}</span>
+    {% if mag('beheer') %}
+    <nav class="hoofdnav" aria-label="Onderdelen">
+      <a href="{{ url_for('registratie.vandaag') }}" {% if not in_beheer %}aria-current="page"{% endif %}>Registreren</a>
+      <a href="{{ url_for('beheer.overzicht') }}" {% if in_beheer %}aria-current="page"{% endif %}>Beheer</a>
+    </nav>
+    {% endif %}
+    <div class="plek">
+      {% if werk %}
+      <span class="plek-naam">{{ werk.naam }}</span>
+      {% elif mag_alle('beheer') %}
+      <span class="plek-naam">Alle vestigingen</span>
+      {% endif %}
+      {% if mag_alle('registreren') and ep != 'registratie.kies_vestiging' %}
+      <a class="plek-wissel" href="{{ url_for('registratie.kies_vestiging', terug=request.path) }}">Andere vestiging</a>
+      {% endif %}
     </div>
-    <a class="knop-kop" href="{{ url_for('auth.uitloggen') }}" data-uitloggen>Uitloggen</a>
+    {% set delen = (session.naam or '?').split() %}
+    <details class="menu" data-menu>
+      <summary aria-label="Menu van {{ session.naam }}"><span class="initialen">{{ (delen[0][:1] ~ (delen[-1][:1] if delen | length > 1 else '')) | upper }}</span></summary>
+      <div class="menu-paneel">
+        <p class="menu-wie"><b>{{ session.naam }}</b><span>{{ session.rol }}{% if eigen %}, {{ eigen }}{% endif %}</span></p>
+        {% if mag_alle('registreren') %}<a href="{{ url_for('registratie.kies_vestiging') }}">{{ icoon('wissel') }}Andere vestiging</a>{% endif %}
+        {% if mag('beheer') %}
+        {% if in_beheer %}<a href="{{ url_for('registratie.vandaag') }}">{{ icoon('vandaag') }}Registreren</a>
+        {% else %}<a href="{{ url_for('beheer.overzicht') }}">{{ icoon('beheer') }}Beheer</a>{% endif %}
+        {% endif %}
+        <a href="{{ url_for('auth.uitloggen') }}" data-uitloggen>{{ icoon('uitloggen') }}Uitloggen</a>
+      </div>
+    </details>
     {% endif %}
   </div>
 </header>
-{% if ingelogd and (mag('beheer') or mag_alle('registreren')) %}
-{% set ep = request.endpoint or '' %}
-<nav class="tabs" aria-label="Onderdelen">
+
+{% if ingelogd and in_beheer %}
+<nav class="tabs" aria-label="Beheer">
   <div class="tabs-binnen">
-    <a href="{{ url_for('registratie.vandaag') }}" {% if ep.startswith('registratie.') %}aria-current="page"{% endif %}>Registreren</a>
-    {% if mag_alle('registreren') %}<a href="{{ url_for('registratie.kies_vestiging') }}" {% if ep == 'registratie.kies_vestiging' %}aria-current="page"{% endif %}>Andere vestiging</a>{% endif %}
-    {% if mag('beheer') %}
-    <span class="scheiding" aria-hidden="true"></span>
-    <a href="{{ url_for('beheer.overzicht') }}" {% if ep in ('beheer.overzicht', 'beheer.vestiging') %}aria-current="page"{% endif %}>Beheerpanel</a>
+    <a href="{{ url_for('beheer.overzicht') }}" {% if ep in ('beheer.overzicht', 'beheer.vestiging') %}aria-current="page"{% endif %}>Overzicht</a>
     <a href="{{ url_for('beheer.afwijkingen') }}" {% if ep == 'beheer.afwijkingen' %}aria-current="page"{% endif %}>Afwijkingen</a>
+    <a href="{{ url_for('beheer.wijzigingen') }}" {% if ep == 'beheer.wijzigingen' %}aria-current="page"{% endif %}>Wijzigingslog</a>
+    {% if mag('papier') %}<a href="{{ url_for('papier.overzicht') }}" {% if ep.startswith('papier.') %}aria-current="page"{% endif %}>Papieren lijst</a>{% endif %}
+    {% if mag('export') %}<a href="{{ url_for('beheer.export') }}" {% if ep == 'beheer.export' %}aria-current="page"{% endif %}>Export NVWA</a>{% endif %}
     {% if mag('inrichten') %}
+    <span class="scheiding" aria-hidden="true"></span>
     <a href="{{ url_for('beheer.inrichting') }}" {% if ep == 'beheer.inrichting' %}aria-current="page"{% endif %}>Meetpunten en taken</a>
     <a href="{{ url_for('beheer.grenzen') }}" {% if ep == 'beheer.grenzen' %}aria-current="page"{% endif %}>Grenzen</a>
     {% endif %}
     {% if mag('vestigingen') %}<a href="{{ url_for('beheer.vestigingen') }}" {% if ep == 'beheer.vestigingen' %}aria-current="page"{% endif %}>Vestigingen</a>{% endif %}
-    {% if mag('export') %}<a href="{{ url_for('beheer.export') }}" {% if ep == 'beheer.export' %}aria-current="page"{% endif %}>Export NVWA</a>{% endif %}
+    {% if mag('bewaren') %}<a href="{{ url_for('beheer.bewaren') }}" {% if ep == 'beheer.bewaren' %}aria-current="page"{% endif %}>Bewaren en back-up</a>{% endif %}
     {% if mag('logboek') %}<a href="{{ url_for('beheer.logboek_scherm') }}" {% if ep == 'beheer.logboek_scherm' %}aria-current="page"{% endif %}>Logboek</a>{% endif %}
-    {% endif %}
+  </div>
+</nav>
+{% endif %}
+
+{% if met_tabbalk %}
+<nav class="tabbalk" aria-label="Registreren">
+  <div class="tabbalk-binnen">
+    {% for eindpunt, naam, tekst, kort in [('registratie.vandaag', 'vandaag', 'Vandaag', 'Vandaag'),
+                                           ('registratie.temperatuur', 'temperatuur', 'Temperaturen', 'Temperatuur'),
+                                           ('registratie.schoonmaak', 'schoonmaak', 'Schoonmaak', 'Schoonmaak'),
+                                           ('registratie.ontvangst', 'ontvangst', 'Ontvangst goederen', 'Ontvangst'),
+                                           ('registratie.kern', 'kern', 'Kerntemperatuur', 'Kern')] %}
+    <a href="{{ url_for(eindpunt) }}" {% if ep == eindpunt %}aria-current="page"{% endif %}>{{ icoon(naam) }}<span class="lang">{{ tekst }}</span><span class="kort" aria-hidden="true">{{ kort }}</span></a>
+    {% endfor %}
   </div>
 </nav>
 {% endif %}
@@ -68,6 +109,6 @@
 {% endblock %}
 </main>
 
-<footer class="voet"><span>ICT-partner: Netfaro IT</span><span>Versie {{ versie }}</span></footer>
+<footer class="voet"><span>Kernvers Groep B.V.</span><span>ICT-partner: Netfaro IT</span><span>Versie {{ versie }}</span></footer>
 </body>
 </html>

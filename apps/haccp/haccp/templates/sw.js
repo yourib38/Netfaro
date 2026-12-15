@@ -9,11 +9,13 @@ const PAGINAS = "haccp-paginas";
 const BESTANDEN = [
   "{{ url_for('static', filename='css/haccp.css') }}?v={{ versie }}",
   "{{ url_for('static', filename='js/app.js') }}?v={{ versie }}",
-  "{{ url_for('static', filename='fonts/atkinson-hyperlegible-next-latin-400-normal.woff2') }}",
-  "{{ url_for('static', filename='fonts/atkinson-hyperlegible-next-latin-600-normal.woff2') }}",
-  "{{ url_for('static', filename='fonts/atkinson-hyperlegible-next-latin-800-normal.woff2') }}",
+  "{{ url_for('static', filename='fonts/source-sans-3-latin-400-normal.woff2') }}",
+  "{{ url_for('static', filename='fonts/source-sans-3-latin-600-normal.woff2') }}",
+  "{{ url_for('static', filename='fonts/source-sans-3-latin-700-normal.woff2') }}",
   "{{ url_for('static', filename='iconen/icoon.svg') }}",
+  "{{ url_for('static', filename='iconen/symbolen.svg') }}?v={{ versie }}",
   "{{ url_for('static', filename='logo/logo-licht.svg') }}",
+  "{{ url_for('static', filename='logo/beeldmerk-licht.svg') }}",
   "{{ url_for('static', filename='iconen/apple-touch-icon.png') }}",
   "/offline",
 ];

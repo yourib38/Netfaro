@@ -2,7 +2,6 @@
 {% from "_macro.html" import wissel_moment, getalinvoer, schaal %}
 {% block titel %}Temperaturen{% endblock %}
 {% block inhoud %}
-<a class="terug" href="{{ url_for('registratie.vandaag') }}">‹ Vandaag</a>
 <div class="kopregel">
   <h1>Temperaturen</h1>
   {{ wissel_moment(moment, 'registratie.temperatuur') }}

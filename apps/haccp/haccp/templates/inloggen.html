@@ -3,21 +3,24 @@
 {% block kop %}
 <header class="inlog-kop">
   <div class="binnen">
-    <img class="inlog-logo" src="{{ url_for('static', filename='logo/logo-licht.svg') }}" alt="Kernvers" width="300" height="44">
+    <img class="inlog-logo" src="{{ url_for('static', filename='logo/logo-licht.svg') }}" alt="Kernvers" width="272" height="40">
   </div>
 </header>
 {% endblock %}
 {% block hoofd %}
 <div class="inlog">
   <h1>HACCP-registratie</h1>
-  <p>Temperaturen, schoonmaak, ontvangst en kerntemperatuur voor jouw vestiging. Log in met je Kernvers-account.</p>
+  <p>Temperaturen, schoonmaak, ontvangst en kerntemperatuur van jouw vestiging.</p>
 
   {% if entra %}
   <a class="knop knop-ms knop-vol" href="{{ url_for('auth.inloggen_microsoft', volgende=volgende) }}">
     <svg width="20" height="20" viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
-    Inloggen met je Kernvers-account
+    Inloggen met Microsoft
   </a>
-  <p class="klein zacht">Je komt bij het inlogscherm van Microsoft. Daarna zie je alleen je eigen vestiging.</p>
+  <div class="hulp klein zacht">
+    <p>Gebruik je Kernvers-account: het Microsoft-account dat je van je werk hebt gekregen.</p>
+    <p>Lukt inloggen niet, of zie je de verkeerde vestiging? Meld het bij je filiaalmanager.</p>
+  </div>
   {% elif not testlogin %}
   <div class="melding melding-let"><p>Inloggen met Microsoft is nog niet ingesteld. Vraag ICT om Entra ID in te stellen.</p></div>
   {% endif %}

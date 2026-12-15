@@ -35,3 +35,12 @@
   <div class="schaal-wijzer" hidden></div>
 </div>
 {%- endmacro %}
+
+{% macro icoon(naam, klasse="icoon") -%}
+<svg class="{{ klasse }}" aria-hidden="true" focusable="false"><use href="{{ url_for('static', filename='iconen/symbolen.svg') }}?v={{ config.VERSIE }}#{{ naam }}"></use></svg>
+{%- endmacro %}
+
+{% macro voortgang(klaar, nodig) -%}
+{% set deel = (100 * klaar / nodig) | round | int if nodig else 100 %}
+<span class="voortgang" aria-hidden="true"><span class="voortgang-balk" data-deel="{{ (deel // 10) * 10 }}"></span></span>
+{%- endmacro %}

@@ -1,18 +1,45 @@
 {% extends "basis.html" %}
-{% block titel %}Vestiging kiezen{% endblock %}
+{% from "_macro.html" import icoon %}
+{% block titel %}Andere vestiging{% endblock %}
 {% block inhoud %}
-<h1>Voor welke vestiging vul je in?</h1>
-<p class="zacht">Je rol mag voor elke vestiging invullen, bijvoorbeeld tijdens een controle in een winkel.</p>
-<form method="post" class="sectie">
+<div class="paginakop">
+  <h1>Andere vestiging</h1>
+  <p>Kies voor welke vestiging je invult, bijvoorbeeld tijdens een controle. Je ziet meteen hoe het daar vandaag gaat.</p>
+</div>
+
+<div class="zoekveld">
+  {{ icoon('zoek') }}
+  <label class="verborgen" for="zoek">Zoek een vestiging</label>
+  <input id="zoek" type="search" placeholder="Zoek op nummer, naam of plaats" autocomplete="off" data-zoek="#vestigingen">
+</div>
+
+<form method="post" id="vestigingen">
   <input type="hidden" name="csrf" value="{{ csrf() }}">
-  <div class="veld">
-    <label for="vestiging">Vestiging</label>
-    <select id="vestiging" name="vestiging">
-      {% for v in lijst %}
-      <option value="{{ v.code }}" {% if werk and werk.code == v.code %}selected{% endif %}>{{ v.naam }}{% if v.plaats %}, {{ v.plaats }}{% endif %}</option>
+  <input type="hidden" name="terug" value="{{ terug }}">
+  {% for soort, kop in [('fabriek', 'Fabriek'), ('winkel', 'Winkels')] %}
+  {% set groep = lijst | selectattr('soort', 'eq', soort) | list %}
+  {% if groep %}
+  <section class="sectie" data-zoekgroep>
+    <div class="sectie-kop"><h2>{{ kop }}</h2></div>
+    <ul class="kiezen-lijst blad">
+      {% for v in groep %}
+      {% set kleur, tekst = staat[v.code] %}
+      <li data-zoekterm="{{ (v.code ~ ' ' ~ v.naam ~ ' ' ~ (v.plaats or '')) | lower }}" {% if werk and werk.code == v.code %}aria-current="true"{% endif %}>
+        <button name="vestiging" value="{{ v.code }}">
+          <span class="code">{{ v.code }}</span>
+          <span class="midden">
+            <span class="naam">{{ v.naam }}</span>
+            {% if werk and werk.code == v.code %}<span class="nu">Hier vul je nu voor in</span>
+            {% elif v.plaats %}<span class="plaats">{{ v.plaats }}</span>{% endif %}
+          </span>
+          <span class="st st-{{ {'goed': 'klaar', 'let': 'controle', 'fout': 'te-laat', 'open': 'open'}[kleur] }}">{{ tekst }}</span>
+        </button>
+      </li>
       {% endfor %}
-    </select>
-  </div>
-  <button class="knop">Kiezen</button>
+    </ul>
+  </section>
+  {% endif %}
+  {% endfor %}
+  <p class="leeg" data-zoek-leeg hidden>Geen vestiging gevonden.</p>
 </form>
 {% endblock %}
