@@ -252,7 +252,7 @@ Eigen Android-telefoon:
 | F30 | Zabbix (hk-pim01) naar de app (10050 en 443) |
 | F31 | Beheer (VLAN 30) naar de app (22 en 443) |
 | F32 | App naar internet (80 en 443): updates en inloggen bij Microsoft |
-| F33 | Servers (VLAN 20) naar de logserver hk-log01 (10.1.30.40), TCP 514 |
+| F33 | Servers (VLAN 20) naar de logserver hk-log01 (10.1.30.41), TCP 514 |
 
 ## Logs
 

@@ -31,7 +31,7 @@ Een aparte server die logregels van de andere servers ontvangt en bewaart. Begin
 
 | Instelling | Waarde |
 |---|---|
-| IP-adres | 10.1.30.40/24 |
+| IP-adres | 10.1.30.41/24 |
 | Gateway | 10.1.30.1 |
 | DNS | 10.1.20.10 en 10.1.20.12, zoekdomein `intern.kernvers.nl` |
 | Tijd | 10.1.20.10. Kloppen de tijden niet, dan zijn de logs weinig waard |
@@ -42,7 +42,7 @@ Een aparte server die logregels van de andere servers ontvangt en bewaart. Begin
 1. Maak de VM aan met de waarden hierboven en installeer Ubuntu. Stel het vaste IP, DNS en de tijd in.
 2. Maak op hk-dc01 in PowerShell het DNS-record:
    ```powershell
-   Add-DnsServerResourceRecordA -ZoneName intern.kernvers.nl -Name hk-log01 -IPv4Address 10.1.30.40
+   Add-DnsServerResourceRecordA -ZoneName intern.kernvers.nl -Name hk-log01 -IPv4Address 10.1.30.41
    ```
 3. Op hk-log01:
    ```bash
@@ -67,7 +67,7 @@ Een aparte server die logregels van de andere servers ontvangt en bewaart. Begin
 **Let op:**
 - Zonder firewallregel F33 komen de logs van VLAN 20 niet aan in VLAN 30 (zie [training, kassa en HACCP](../ontwerp/training-kassa-haccp.md#regels)).
 - rsyslog op hk-haccp01 bewaart regels die niet weg kunnen (max. 200 MB) en stuurt ze later. Er gaat dus niets verloren als hk-log01 even uit staat.
-- De FortiGates kunnen ook naar hk-log01 loggen (Log & Report → Log Settings → Send logs to syslog, 10.1.30.40). Dat stelt Abdul in, als hij dat wil.
+- De FortiGates kunnen ook naar hk-log01 loggen (Log & Report → Log Settings → Send logs to syslog, 10.1.30.41). Dat stelt Abdul in, als hij dat wil.
 - Windows-servers sturen geen syslog. Daar is later NXLog of Windows Event Forwarding voor nodig.
 
 ## Waar staat wat
