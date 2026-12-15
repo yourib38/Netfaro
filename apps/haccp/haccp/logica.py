@@ -372,3 +372,173 @@ def status_voor_zabbix():
             "laatste": open_rijen[0]["reden"] if open_rijen else "",
         })
     return {"bijgewerkt": nu_utc(), "open": totaal, "vestigingen": vestigingen}
+
+
+# ---------------------------------------------------------------- papieren noodlijst invoeren
+#
+# Werkt de app of het netwerk niet, dan vult de winkel de papieren noodlijst in (Beheer > Papieren lijst).
+# Daarna voert de filiaalmanager die lijst in. Elke regel krijgt bron = 'papier', de echte tijd van meten
+# en de naam van wie het op papier invulde. Wie het invoert, staat bij 'gebruiker'.
+
+PAPIER_DAGEN_TERUG = 31
+
+
+def _papier_tijd(dag, hhmm):
+    try:
+        return klok(dag, (hhmm or "").strip())
+    except (ValueError, AttributeError):
+        return None
+
+
+def papier_bestaand(code, dag):
+    """Wat er voor deze dag al in de app staat, zodat het niet dubbel wordt ingevoerd."""
+    con = db()
+    temps = {(r["meetpunt_id"], r["moment"]): r for r in con.execute(
+        """SELECT * FROM registraties WHERE soort='temperatuur' AND vestiging=? AND datum=? AND controle_van IS NULL
+           ORDER BY gemeten_op""", (code, dag.isoformat()))}
+    taken = {r["taak_id"]: r for r in con.execute(
+        "SELECT * FROM registraties WHERE soort='schoonmaak' AND vestiging=? AND datum=?", (code, dag.isoformat()))}
+    overig = con.execute(
+        """SELECT * FROM registraties WHERE soort IN ('ontvangst','kern') AND vestiging=? AND datum=?
+           AND controle_van IS NULL ORDER BY gemeten_op""", (code, dag.isoformat())).fetchall()
+    return temps, taken, overig
+
+
+def papier_controleren(v, dag, regels):
+    """Kijkt de regels na. Geeft per regel (sleutel) een foutmelding."""
+    fouten = {}
+    bestaand_temps, bestaand_taken, _ = papier_bestaand(v["code"], dag)
+    for r in regels:
+        k = r["sleutel"]
+        tijdstip = _papier_tijd(dag, r.get("tijd"))
+        if tijdstip is None:
+            fouten[k] = "Vul de tijd in, bijvoorbeeld 08:05."
+            continue
+        if tijdstip > nu():
+            fouten[k] = "Deze tijd ligt in de toekomst."
+            continue
+        if r["soort"] == "schoonmaak":
+            if r["taak_id"] in bestaand_taken:
+                fouten[k] = "Deze taak staat al in de app."
+            continue
+        if r["soort"] == "temperatuur" and (r["meetpunt_id"], r["moment"]) in bestaand_temps:
+            fouten[k] = "Dit meetpunt staat voor dit moment al in de app."
+            continue
+        if r["soort"] in ("ontvangst", "kern") and not (r.get("omschrijving") or "").strip():
+            fouten[k] = "Vul het product in." if r["soort"] == "kern" else "Vul de leverancier en het product in."
+            continue
+        temperatuur_nodig = r["soort"] != "ontvangst" or r.get("norm") != "ontvangst-droog"
+        waarde = lees_getal(r.get("waarde"))
+        if temperatuur_nodig and waarde is None:
+            fouten[k] = "Vul de temperatuur in, bijvoorbeeld 4,5."
+            continue
+        if waarde is not None and not -60 <= waarde <= 300:
+            fouten[k] = "Deze temperatuur kan niet kloppen."
+            continue
+        if (r.get("controle_waarde") or "").strip():
+            if lees_getal(r["controle_waarde"]) is None:
+                fouten[k] = "De controlemeting is geen temperatuur."
+                continue
+            controle_t = _papier_tijd(dag, r.get("controle_tijd") or r.get("tijd"))
+            if controle_t is None or controle_t < tijdstip:
+                fouten[k] = "De tijd van de controlemeting moet na de eerste meting liggen."
+                continue
+    return fouten
+
+
+def papier_opslaan(v, dag, papier_door, regels, gebruiker, gebruiker_naam):
+    """Slaat de regels van één papieren lijst op, alles in één keer. Geeft (aantal, aantal afwijkingen)."""
+    con = db()
+    aantal = afwijkingen = 0
+    for r in regels:
+        tijdstip = _papier_tijd(dag, r["tijd"])
+        basis = dict(soort=r["soort"], vestiging=v["code"], datum=dag.isoformat(), moment=None, meetpunt_id=None,
+                     taak_id=None, norm=None, omschrijving=None, waarde=None, minimum=None, maximum=None,
+                     controles=None, uitkomst="goed", controle_van=None, maatregel=None,
+                     opmerking=(r.get("opmerking") or "").strip()[:500] or None, gebruiker=gebruiker,
+                     gebruiker_naam=gebruiker_naam, gemeten_op=naar_tekst(tijdstip), ontvangen_op=nu_utc(),
+                     offline=0, demo=0, bron="papier", papier_door=papier_door)
+        if r["soort"] == "schoonmaak":
+            taak = con.execute("SELECT * FROM schoonmaaktaken WHERE id=? AND vestiging=?", (r["taak_id"], v["code"])).fetchone()
+            basis.update(taak_id=taak["id"], moment=taak["moment"], omschrijving=taak["taak"])
+            _papier_rij(con, basis)
+            aantal += 1
+            continue
+
+        if r["soort"] == "temperatuur":
+            mp = con.execute("SELECT * FROM meetpunten WHERE id=? AND vestiging=?", (r["meetpunt_id"], v["code"])).fetchone()
+            basis.update(meetpunt_id=mp["id"], moment=r["moment"], minimum=mp["minimum"], maximum=mp["maximum"],
+                         omschrijving=mp["naam"])
+            naam = mp["naam"]
+        else:
+            norm = con.execute("SELECT * FROM normen WHERE sleutel=? AND soort=?", (r["norm"], r["soort"])).fetchone()
+            omschrijving = r["omschrijving"].strip()[:200]
+            basis.update(norm=norm["sleutel"], minimum=norm["minimum"], maximum=norm["maximum"],
+                         omschrijving=omschrijving, moment=huidig_moment(v, tijdstip))
+            naam = f"Kerntemperatuur {omschrijving}" if r["soort"] == "kern" else f"Ontvangst {omschrijving}"
+
+        temperatuur_nodig = r["soort"] != "ontvangst" or basis["minimum"] is not None or basis["maximum"] is not None
+        basis["waarde"] = lees_getal(r.get("waarde")) if temperatuur_nodig else None
+        maatregel = (r.get("maatregel") or "").strip()[:500] or None
+
+        controles_fout = []
+        if r["soort"] == "ontvangst":
+            controles = {"verpakking": bool(r.get("verpakking")), "datum": bool(r.get("datum_ok"))}
+            basis["controles"] = json.dumps(controles)
+            if not controles["verpakking"]:
+                controles_fout.append("verpakking niet in orde")
+            if not controles["datum"]:
+                controles_fout.append("houdbaarheidsdatum niet in orde")
+
+        if controles_fout:
+            basis.update(uitkomst="afwijking", maatregel=maatregel)
+            reden = f"{naam}: {', '.join(controles_fout)}"
+            afwijkingen += _papier_rij(con, basis, reden)
+            aantal += 1
+            continue
+        if binnen_grens(basis["waarde"], basis["minimum"], basis["maximum"]):
+            _papier_rij(con, basis)
+            aantal += 1
+            continue
+
+        controle_waarde = lees_getal(r.get("controle_waarde"))
+        grens = grens_tekst(basis["minimum"], basis["maximum"])
+        if controle_waarde is None:
+            basis.update(uitkomst="afwijking", maatregel=maatregel)
+            reden = (f"{naam}: {getal_tekst(basis['waarde'])} °C (grens {grens}), "
+                     "geen controlemeting op de papieren lijst")
+            afwijkingen += _papier_rij(con, basis, reden)
+            aantal += 1
+            continue
+        eerste_id = _papier_rij(con, dict(basis, uitkomst="controle"))
+        controle_t = _papier_tijd(dag, r.get("controle_tijd") or r["tijd"])
+        tweede = dict(basis, uuid=None, waarde=controle_waarde, controle_van=eerste_id, gemeten_op=naar_tekst(controle_t))
+        aantal += 2
+        if binnen_grens(controle_waarde, basis["minimum"], basis["maximum"]):
+            _papier_rij(con, tweede)
+            continue
+        tweede.update(uitkomst="afwijking", maatregel=maatregel)
+        reden = (f"{naam}: {getal_tekst(controle_waarde)} °C, ook bij de controlemeting "
+                 f"(eerst {getal_tekst(basis['waarde'])} °C, grens {grens})")
+        afwijkingen += _papier_rij(con, tweede, reden)
+
+    logboek("papieren lijst ingevoerd",
+            f"{v['code']} {dag.isoformat()}: {aantal} registraties, {afwijkingen} afwijkingen, op papier: {papier_door}",
+            gebruiker, commit=False)
+    con.commit()
+    return aantal, afwijkingen
+
+
+def _papier_rij(con, rij, reden=None):
+    """Zet één regel van de papieren lijst in de database. Met reden: ook een open afwijking."""
+    rij = dict(rij, uuid=str(uuidlib.uuid4()))
+    velden = list(rij.keys())
+    cur = con.execute(f"INSERT INTO registraties ({', '.join(velden)}) VALUES ({', '.join('?' for _ in velden)})",
+                      [rij[k] for k in velden])
+    if reden is None:
+        return cur.lastrowid
+    if not rij["maatregel"]:
+        reden += " (maatregel niet ingevuld)"
+    con.execute("INSERT INTO afwijkingen (registratie_id, vestiging, reden, status, ontstaan_op) VALUES (?, ?, ?, 'open', ?)",
+                (cur.lastrowid, rij["vestiging"], reden + " [papieren lijst]", rij["gemeten_op"]))
+    return 1

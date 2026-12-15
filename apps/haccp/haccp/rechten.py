@@ -1,9 +1,10 @@
 """Rollen en wie wat mag.
 
 Medewerker      vult in voor de eigen vestiging
-Filiaalmanager  + beheerpanel, afwijkingen afhandelen, correcties en export voor de eigen vestiging
-Kwaliteit       alle vestigingen zien, meetpunten, taken en grenzen instellen, export
-Beheerder       alles, ook vestigingen, instellingen en het logboek
+Filiaalmanager  + beheerpanel, afwijkingen afhandelen, correcties, papieren lijst invoeren en export
+                  voor de eigen vestiging
+Kwaliteit       alle vestigingen zien, meetpunten, taken en grenzen instellen, export, bewaren en back-up zien
+Beheerder       alles, ook vestigingen, de bewaartermijn en het logboek
 """
 import secrets
 from functools import wraps
@@ -19,6 +20,8 @@ RECHTEN = {
     "afhandelen": {"Filiaalmanager": "eigen", "Kwaliteit": "alle", "Beheerder": "alle"},
     "corrigeren": {"Filiaalmanager": "eigen", "Kwaliteit": "alle", "Beheerder": "alle"},
     "export": {"Filiaalmanager": "eigen", "Kwaliteit": "alle", "Beheerder": "alle"},
+    "papier": {"Filiaalmanager": "eigen", "Kwaliteit": "alle", "Beheerder": "alle"},
+    "bewaren": {"Kwaliteit": "alle", "Beheerder": "alle"},
     "inrichten": {"Kwaliteit": "alle", "Beheerder": "alle"},
     "vestigingen": {"Beheerder": "alle"},
     "instellingen": {"Beheerder": "alle"},

@@ -41,7 +41,8 @@ CREATE TABLE IF NOT EXISTS normen (
     volgorde  INTEGER NOT NULL DEFAULT 0
 );
 
--- Alles wat iemand invult. Een registratie wordt nooit aangepast of verwijderd.
+-- Alles wat iemand invult. Een registratie wordt nooit aangepast, en binnen de bewaartermijn nooit verwijderd.
+-- De triggers die dat afdwingen staan in db.py.
 CREATE TABLE IF NOT EXISTS registraties (
     id              INTEGER PRIMARY KEY,
     uuid            TEXT NOT NULL UNIQUE,       -- gemaakt op het toestel, voorkomt dubbel opslaan
@@ -66,7 +67,9 @@ CREATE TABLE IF NOT EXISTS registraties (
     gemeten_op      TEXT NOT NULL,              -- tijd op het toestel
     ontvangen_op    TEXT NOT NULL,              -- tijd op de server
     offline         INTEGER NOT NULL DEFAULT 0,
-    demo            INTEGER NOT NULL DEFAULT 0
+    demo            INTEGER NOT NULL DEFAULT 0,
+    bron            TEXT NOT NULL DEFAULT 'app', -- app, of papier: later ingevoerd van de papieren noodlijst
+    papier_door     TEXT                        -- naam of paraaf op de papieren lijst
 );
 CREATE INDEX IF NOT EXISTS idx_reg_vestiging_datum ON registraties (vestiging, datum);
 CREATE INDEX IF NOT EXISTS idx_reg_controle ON registraties (controle_van);
@@ -99,6 +102,8 @@ CREATE TABLE IF NOT EXISTS correcties (
     tijd            TEXT NOT NULL,
     demo            INTEGER NOT NULL DEFAULT 0
 );
+CREATE INDEX IF NOT EXISTS idx_corr_registratie ON correcties (registratie_id);
+CREATE INDEX IF NOT EXISTS idx_corr_tijd ON correcties (tijd);
 
 CREATE TABLE IF NOT EXISTS logboek (
     id         INTEGER PRIMARY KEY,
@@ -106,7 +111,8 @@ CREATE TABLE IF NOT EXISTS logboek (
     gebruiker  TEXT NOT NULL,
     actie      TEXT NOT NULL,
     details    TEXT NOT NULL DEFAULT '',
-    ip         TEXT NOT NULL DEFAULT ''
+    ip         TEXT NOT NULL DEFAULT '',
+    hash       TEXT                             -- vingerafdruk van deze regel plus de vorige (keten)
 );
 CREATE INDEX IF NOT EXISTS idx_logboek_tijd ON logboek (tijd);
 

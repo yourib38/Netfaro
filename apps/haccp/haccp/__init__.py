@@ -12,7 +12,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from . import hulp
 from .db import sluit_db
 
-VERSIE = "1.1.0"
+VERSIE = "1.2.0"
 
 
 def _aan(waarde, standaard=False):
@@ -37,6 +37,7 @@ def create_app(testconfig=None):
     app.config.update(
         SECRET_KEY=omgeving.get("HACCP_GEHEIM", ""),
         DATABASE=omgeving.get("HACCP_DATABASE", "/var/lib/haccp/haccp.db"),
+        BACKUP_MAP=omgeving.get("HACCP_BACKUP_MAP", "/var/backups/haccp"),
         ENTRA_TENANT_ID=omgeving.get("ENTRA_TENANT_ID", "").strip(),
         ENTRA_CLIENT_ID=omgeving.get("ENTRA_CLIENT_ID", "").strip(),
         ENTRA_CLIENT_SECRET=omgeving.get("ENTRA_CLIENT_SECRET", "").strip(),
@@ -61,16 +62,18 @@ def create_app(testconfig=None):
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 
-    from . import auth, beheer, registratie, status
+    from . import auth, beheer, onderhoud, papier, registratie, status
     from .demo import registreer_commandos
     from .rechten import csrf_token, eigen_vestiging, ingelogd, mag, mag_alle, werk_vestiging
 
     app.register_blueprint(auth.bp)
     app.register_blueprint(registratie.bp)
     app.register_blueprint(beheer.bp)
+    app.register_blueprint(papier.bp)
     app.register_blueprint(status.bp)
     app.teardown_appcontext(sluit_db)
     registreer_commandos(app)
+    onderhoud.registreer(app)
 
     app.jinja_env.filters.update(
         graden=hulp.graden, getal=hulp.getal_tekst, kortgetal=hulp.kort_getal, tijd=hulp.tijd_tekst, datumtijd=hulp.datum_tijd_tekst,

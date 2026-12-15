@@ -4,7 +4,7 @@ from flask import (Blueprint, current_app, make_response, redirect, render_templ
 
 from .db import db, logboek
 from .hulp import datum_tekst, lokaal, nu, vandaag
-from .logica import Ongeldig, controle_tijden, dagstatus, huidig_moment, open_controles, verwerk
+from .logica import Ongeldig, controle_tijden, dagstatus, deadline, huidig_moment, open_controles, verwerk
 from .rechten import controleer_csrf, ingelogd, login_nodig, mag, mag_alle, werk_vestiging
 
 bp = Blueprint("registratie", __name__)
@@ -41,8 +41,10 @@ def vandaag_scherm():
     vandaag_lijst = db().execute(
         """SELECT * FROM registraties WHERE vestiging = ? AND datum = ? ORDER BY gemeten_op DESC LIMIT 30""",
         (v["code"], vandaag().isoformat())).fetchall()
-    return render_template("vandaag.html", v=v, status=status, moment=huidig_moment(v), controles=controles,
-                           lijst=vandaag_lijst, dag=datum_tekst(vandaag()))
+    moment = huidig_moment(v)
+    klaar_voor = lokaal(deadline(v, vandaag(), moment)).strftime("%H:%M")
+    return render_template("vandaag.html", v=v, status=status, moment=moment, controles=controles,
+                           lijst=vandaag_lijst, dag=datum_tekst(vandaag()), klaar_voor=klaar_voor)
 
 
 @bp.route("/vestiging-kiezen", methods=["GET", "POST"])
@@ -60,9 +62,17 @@ def kies_vestiging():
         if db().execute("SELECT 1 FROM vestigingen WHERE code = ? AND actief = 1", (code,)).fetchone():
             session["werk_vestiging"] = code
             logboek("werkvestiging gekozen", code)
-        return redirect(request.form.get("terug") or url_for("registratie.vandaag"))
+        terug = request.form.get("terug") or ""
+        if not terug.startswith("/") or terug.startswith("//") or terug.startswith("/vestiging-kiezen"):
+            terug = url_for("registratie.vandaag")
+        return redirect(terug)
+    from .beheer import _tegel
     lijst = db().execute("SELECT * FROM vestigingen WHERE actief = 1 ORDER BY soort, code").fetchall()
-    return render_template("kies_vestiging.html", lijst=lijst)
+    status = dagstatus([v["code"] for v in lijst])
+    staat = {code: _tegel(s) for code, s in status.items()}
+    terug = request.args.get("terug") or ""
+    return render_template("kies_vestiging.html", lijst=lijst, staat=staat,
+                           terug=terug if terug.startswith("/") and not terug.startswith("//") else "")
 
 
 @bp.get("/temperatuur")

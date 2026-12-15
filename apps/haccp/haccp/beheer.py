@@ -6,7 +6,7 @@ from datetime import timedelta
 
 from flask import Blueprint, Response, abort, flash, redirect, render_template, request, session, url_for
 
-from .db import STANDAARD_INSTELLINGEN, db, logboek
+from .db import MINIMUM_BEWAARJAREN, TIJD_INSTELLINGEN, db, logboek
 from .hulp import datum_tekst, lees_datum, lees_getal, lokaal, nu_utc, vandaag
 from .logica import dagstatus, escaleer_te_late_controles
 from .rechten import controleer_csrf, controleer_vestiging, mag, mag_alle, recht_nodig, zichtbare_vestigingen
@@ -327,7 +327,7 @@ def grenzen():
             if (minimum, maximum) != (n["minimum"], n["maximum"]):
                 db().execute("UPDATE normen SET minimum=?, maximum=? WHERE sleutel=?", (minimum, maximum, n["sleutel"]))
                 logboek("grens gewijzigd", f"{n['naam']}: {n['minimum']}/{n['maximum']} -> {minimum}/{maximum}", commit=False)
-        for sleutel in STANDAARD_INSTELLINGEN:
+        for sleutel in TIJD_INSTELLINGEN:
             waarde = request.form.get(sleutel, "").strip()
             if waarde.isdigit() and 0 < int(waarde) <= 600:
                 oud = db().execute("SELECT waarde FROM instellingen WHERE sleutel=?", (sleutel,)).fetchone()
@@ -448,7 +448,7 @@ def export_csv():
     buffer = io.StringIO()
     w = csv.writer(buffer, delimiter=";")
     w.writerow(["Vestiging", "Datum", "Tijd", "Moment", "Soort", "Wat", "Temperatuur", "Ondergrens", "Bovengrens",
-                "Uitkomst", "Controlemeting", "Maatregel", "Opmerking", "Ingevuld door", "Offline ingevuld",
+                "Uitkomst", "Controlemeting", "Maatregel", "Opmerking", "Ingevuld door", "Offline ingevuld", "Van papieren lijst",
                 "Correctie", "Afwijking", "Afgehandeld door", "Afhandeling"])
     for r in regs:
         correctie = " | ".join(f"{c['nieuwe_waarde']} ({c['reden']}, {c['gebruiker_naam']})" for c in corr.get(r["id"], []))
@@ -465,7 +465,8 @@ def export_csv():
             "" if r["minimum"] is None else str(r["minimum"]).replace(".", ","),
             "" if r["maximum"] is None else str(r["maximum"]).replace(".", ","),
             r["uitkomst"], "ja" if r["controle_van"] else "", r["maatregel"] or "", r["opmerking"] or "",
-            r["gebruiker_naam"], "ja" if r["offline"] else "", correctie, r["afw_status"] or "",
+            r["gebruiker_naam"], "ja" if r["offline"] else "",
+            f"ja, op papier: {r['papier_door']}" if r["bron"] == "papier" else "", correctie, r["afw_status"] or "",
             r["afgehandeld_naam"] or "", r["afhandeling"] or "",
         ])
     naam = f"haccp-{'alle' if len(codes) > 1 else codes[0].lower()}-{van.isoformat()}-tot-{tot.isoformat()}.csv"
@@ -500,3 +501,86 @@ def logboek_scherm():
         args = [f"%{zoek}%"] * 3
     rijen = db().execute(sql + " ORDER BY id DESC LIMIT 500", args).fetchall()
     return render_template("beheer/logboek.html", rijen=rijen, zoek=zoek)
+
+
+# ---------------------------------------------------------------- wijzigingslog
+
+def _wijzigingen(codes, van, tot):
+    plaats = ",".join("?" for _ in codes)
+    return db().execute(
+        f"""SELECT c.*, r.vestiging, v.naam AS vestiging_naam, r.soort, r.omschrijving, r.gemeten_op, r.datum,
+                   r.moment, r.waarde AS oorspronkelijk, r.gebruiker_naam AS gemeten_door, r.bron, r.papier_door
+            FROM correcties c JOIN registraties r ON r.id = c.registratie_id
+            JOIN vestigingen v ON v.code = r.vestiging
+            WHERE r.vestiging IN ({plaats}) AND substr(c.tijd, 1, 10) BETWEEN ? AND ?
+            ORDER BY c.tijd DESC""", [*codes, (van - timedelta(days=1)).isoformat(), tot.isoformat()]).fetchall()
+
+
+def _wijzigingen_keuze():
+    codes = _codes()
+    gekozen = request.args.get("vestiging") or ""
+    if gekozen:
+        if gekozen not in codes:
+            abort(403)
+        codes = [gekozen]
+    tot = lees_datum(request.args.get("tot"), vandaag())
+    van = lees_datum(request.args.get("van"), tot - timedelta(days=90))
+    if van > tot:
+        van, tot = tot, van
+    return codes, gekozen, van, tot
+
+
+@bp.get("/wijzigingen")
+@recht_nodig("beheer")
+def wijzigingen():
+    """Wie heeft welke meting aangepast, wanneer, van wat naar wat en waarom."""
+    codes, gekozen, van, tot = _wijzigingen_keuze()
+    rijen = [r for r in _wijzigingen(codes, van, tot) if van <= lokaal(r["tijd"]).date() <= tot] if codes else []
+    lijst = db().execute("SELECT code, naam FROM vestigingen ORDER BY soort, code").fetchall()
+    zicht = _codes()
+    return render_template("beheer/wijzigingen.html", rijen=rijen, lijst=[v for v in lijst if v["code"] in zicht],
+                           gekozen=gekozen, van=van, tot=tot, alle=mag_alle("beheer"))
+
+
+@bp.get("/wijzigingen.csv")
+@recht_nodig("beheer")
+def wijzigingen_csv():
+    codes, _gekozen, van, tot = _wijzigingen_keuze()
+    rijen = [r for r in _wijzigingen(codes, van, tot) if van <= lokaal(r["tijd"]).date() <= tot] if codes else []
+    buffer = io.StringIO()
+    w = csv.writer(buffer, delimiter=";")
+    w.writerow(["Gewijzigd op", "Gewijzigd door", "Account", "Vestiging", "Meting van", "Wat", "Gemeten door",
+                "Oorspronkelijke waarde", "Was", "Wordt", "Reden"])
+    for r in rijen:
+        w.writerow([lokaal(r["tijd"]).strftime("%d-%m-%Y %H:%M"), r["gebruiker_naam"], r["gebruiker"], r["vestiging_naam"],
+                    lokaal(r["gemeten_op"]).strftime("%d-%m-%Y %H:%M"), r["omschrijving"] or "",
+                    r["papier_door"] or r["gemeten_door"],
+                    "" if r["oorspronkelijk"] is None else str(r["oorspronkelijk"]).replace(".", ","),
+                    "" if r["oude_waarde"] is None else str(r["oude_waarde"]).replace(".", ","),
+                    "" if r["nieuwe_waarde"] is None else str(r["nieuwe_waarde"]).replace(".", ","), r["reden"]])
+    logboek("export wijzigingslog", f"{', '.join(codes) if len(codes) < 4 else f'{len(codes)} vestigingen'} {van} t/m {tot}")
+    return Response("\ufeff" + buffer.getvalue(), mimetype="text/csv",
+                    headers={"Content-Disposition": f'attachment; filename="haccp-wijzigingen-{van}-tot-{tot}.csv"'})
+
+
+# ---------------------------------------------------------------- bewaren en back-up
+
+@bp.route("/bewaren", methods=["GET", "POST"])
+@recht_nodig("bewaren")
+def bewaren():
+    from .onderhoud import overzicht_bewaren
+    if request.method == "POST":
+        if not mag("instellingen"):
+            abort(403)
+        waarde = (request.form.get("bewaartermijn_jaren") or "").strip()
+        if not waarde.isdigit() or not MINIMUM_BEWAARJAREN <= int(waarde) <= 30:
+            flash(f"De bewaartermijn is minimaal {MINIMUM_BEWAARJAREN} en maximaal 30 jaar.", "fout")
+        else:
+            oud = db().execute("SELECT waarde FROM instellingen WHERE sleutel='bewaartermijn_jaren'").fetchone()
+            if not oud or oud["waarde"] != waarde:
+                db().execute("INSERT OR REPLACE INTO instellingen (sleutel, waarde) VALUES ('bewaartermijn_jaren', ?)", (waarde,))
+                logboek("bewaartermijn gewijzigd", f"{oud['waarde'] if oud else '-'} -> {waarde} jaar", commit=False)
+                db().commit()
+            flash(f"Bewaartermijn: {waarde} jaar.", "goed")
+        return redirect(url_for("beheer.bewaren"))
+    return render_template("beheer/bewaren.html", o=overzicht_bewaren(), minimum=MINIMUM_BEWAARJAREN)
