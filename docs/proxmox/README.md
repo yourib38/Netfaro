@@ -59,6 +59,7 @@ apt update && apt full-upgrade -y
 | 122 | hk-Veaam01 | pve002 | 40 | ja | Veeam Backup & Replication |
 | 124 | hk-vault01 | pve003 | 20 | ja | Vaultwarden |
 | 125 | hk-dc02 | pve002 | 20 | ja | Tweede domeincontroller |
+| 127 | hk-haccp01 | pve003 | 20 | | HACCP-app |
 | 1000 | Test-Win | pve003 | 20 | nee | Testclient Windows 11, voor testen met de testaccounts |
 
 VLAN 30 is untagged: een VM zonder VLAN Tag komt in VLAN 30.
@@ -74,4 +75,4 @@ VLAN 30 is untagged: een VM zonder VLAN Tag komt in VLAN 30.
 - [ ] De tijd van de nodes via de FortiGate laten lopen, zie [tijd en DNS](../tijd-en-dns.md).
 
 ---
-Laatst bijgewerkt: 10 december 2026
+Laatst bijgewerkt: 15 december 2026
