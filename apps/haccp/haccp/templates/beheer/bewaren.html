@@ -1,0 +1,69 @@
+{% extends "basis.html" %}
+{% set breed = true %}
+{% block titel %}Bewaren en back-up{% endblock %}
+{% block inhoud %}
+<div class="paginakop">
+  <h1>Bewaren en back-up</h1>
+  <p>Hoe lang de gegevens blijven staan, en of de back-up van vannacht gelukt is.</p>
+</div>
+
+<div class="kolommen">
+<section class="sectie" aria-labelledby="bewaar-kop">
+  <div class="sectie-kop"><h2 id="bewaar-kop">Bewaartermijn</h2></div>
+  <div class="blad">
+    <dl class="feiten">
+      <div><dt>Bewaartermijn</dt><dd>{{ o.jaren }} jaar<small>minimaal {{ minimum }} jaar</small></dd></div>
+      <div><dt>Alles vanaf deze datum blijft staan</dt><dd>{{ o.grens.strftime('%d-%m-%Y') }}</dd></div>
+      <div><dt>Oudste registratie</dt><dd>{{ o.oudste.strftime('%d-%m-%Y') if o.oudste else '–' }}</dd></div>
+      <div><dt>Registraties</dt><dd>{{ '{:,}'.format(o.registraties).replace(',', '.') }}{% if o.demo %}<small>plus {{ '{:,}'.format(o.demo).replace(',', '.') }} demo</small>{% endif %}</dd></div>
+      <div><dt>Correcties</dt><dd>{{ o.correcties }}</dd></div>
+      <div><dt>Regels in het logboek</dt><dd>{{ '{:,}'.format(o.logboek).replace(',', '.') }}</dd></div>
+    </dl>
+    <div class="rij klein">
+      <p>Registraties, correcties, afwijkingen en het logboek kunnen binnen de bewaartermijn niet worden gewijzigd of verwijderd.
+        De database zelf houdt dat tegen, ook als iemand buiten de app om in de database werkt.
+        Eens per maand ruimt de server op wat ouder is dan de termijn.</p>
+      {% if mag('instellingen') %}
+      <details class="openklap"><summary>Bewaartermijn aanpassen</summary>
+        <form method="post" class="formregel">
+          <input type="hidden" name="csrf" value="{{ csrf() }}">
+          <div class="veld smal"><label for="jaren">Jaren</label>
+            <span class="eenheidveld"><input id="jaren" name="bewaartermijn_jaren" type="text" inputmode="numeric" value="{{ o.jaren }}"><span>jaar</span></span></div>
+          <button class="knop knop-klein">Opslaan</button>
+        </form>
+      </details>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="sectie" aria-labelledby="backup-kop">
+  <div class="sectie-kop"><h2 id="backup-kop">Back-up</h2>
+    {% if o.backup %}<span class="st {{ 'st-klaar' if o.backup.ok else 'st-te-laat' }}">{{ 'In orde' if o.backup.ok else 'Controleren' }}</span>{% endif %}</div>
+  <div class="blad">
+    {% if o.backup %}
+    {% set b = o.backup %}
+    <dl class="feiten">
+      <div><dt>Laatste back-up</dt><dd>{{ b.tijd | datumtijd }}<small>{{ b.leeftijd_uur | round | int }} uur geleden</small></dd></div>
+      <div><dt>Bestand</dt><dd class="klein">{{ b.bestand }}<small>{{ (b.grootte / 1024) | round | int }} kB</small></dd></div>
+      <div><dt>Controle database</dt><dd class="{{ 'groen' if b.integriteit == 'ok' else 'rood' }}">{{ 'Goed' if b.integriteit == 'ok' else b.integriteit }}</dd></div>
+      <div><dt>Keten van het logboek</dt><dd class="{{ 'groen' if b.logboek_keten == 'ok' else 'rood' }}">{{ 'Klopt' if b.logboek_keten == 'ok' else b.logboek_keten }}</dd></div>
+      <div><dt>Back-ups op de server</dt><dd>{{ b.aantal_backups }}<small>de laatste {{ b.bewaar_dagen }} dagen</small></dd></div>
+    </dl>
+    {% if b.leeftijd_uur is not none and b.leeftijd_uur > 26 %}
+    <div class="rij"><p class="rood">De laatste back-up is ouder dan een dag. Meld dit bij ICT.</p></div>
+    {% endif %}
+    {% else %}
+    <p class="leeg">Er is nog geen back-up gemaakt op deze server.</p>
+    {% endif %}
+    <div class="rij klein">
+      <ol class="stappen">
+        <li>Elke nacht om 01:30 maakt de server een kopie van de database en controleert die meteen door hem terug te zetten in een testmap.</li>
+        <li>Daarna neemt Veeam de hele server mee in de back-up, ook buiten het pand.</li>
+        <li>Zabbix ziet het als de back-up niet gelukt is. Dan komt er een ticket in Zammad.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+</div>
+{% endblock %}

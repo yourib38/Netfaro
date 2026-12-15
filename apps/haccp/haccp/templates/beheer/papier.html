@@ -1,0 +1,70 @@
+{% extends "basis.html" %}
+{% from "_macro.html" import icoon %}
+{% set breed = true %}
+{% block titel %}Papieren lijst{% endblock %}
+{% block inhoud %}
+<div class="paginakop">
+  <h1>Papieren lijst</h1>
+  <p>Werkt de app een keer niet, dan vult de winkel de papieren noodlijst in. Daarna voer je die hier in, met de tijden van het papier.</p>
+</div>
+
+<div class="kolommen">
+<section class="sectie" aria-labelledby="invoeren-kop">
+  <div class="sectie-kop"><h2 id="invoeren-kop">Een ingevulde lijst invoeren</h2></div>
+  <form method="get" action="{{ url_for('papier.invoeren') }}" class="blad rij">
+    <div class="veld"><label for="v">Vestiging</label>
+      <select id="v" name="vestiging">
+        {% for x in lijst %}<option value="{{ x.code }}" {% if x.code == eigen_code %}selected{% endif %}>{{ x.naam }}</option>{% endfor %}
+      </select></div>
+    <div class="veld"><label for="datum">Datum op de lijst</label>
+      <input id="datum" name="datum" type="date" value="{{ vandaag_iso }}" min="{{ min_iso }}" max="{{ vandaag_iso }}">
+      <span class="hulptekst">Van de afgelopen 31 dagen.</span></div>
+    <button class="knop">{{ icoon('papier') }}Lijst invoeren</button>
+  </form>
+</section>
+
+<section class="sectie" aria-labelledby="afdrukken-kop">
+  <div class="sectie-kop"><h2 id="afdrukken-kop">Lege lijsten afdrukken</h2></div>
+  <form method="get" action="{{ url_for('papier.lijst') }}" class="blad rij">
+    <p class="klein">Druk de lijst nu al af en leg een stapel in de HACCP-map van de winkel. Als de app niet werkt, kun je niet meer printen.
+      Op de lijst staan de meetpunten, taken en grenzen van die vestiging.</p>
+    <div class="veld"><label for="v2">Vestiging</label>
+      <select id="v2" name="vestiging">
+        {% for x in lijst %}<option value="{{ x.code }}" {% if x.code == eigen_code %}selected{% endif %}>{{ x.naam }}</option>{% endfor %}
+      </select></div>
+    <button class="knop knop-licht">Lijst openen om af te drukken</button>
+  </form>
+</section>
+</div>
+
+<section class="sectie" aria-labelledby="zo-kop">
+  <div class="sectie-kop"><h2 id="zo-kop">Zo werkt de papieren terugval</h2></div>
+  <div class="blad rij">
+    <ol class="stappen">
+      <li>Lukt invullen niet (geen wifi, server stuk, telefoon kapot)? De app bewaart eerst zelf wat je invult en verstuurt het later. Kan zelfs dat niet, pak dan de papieren lijst.</li>
+      <li>Vul de lijst in zoals in de app: tijd, temperatuur en je paraaf. Buiten de grens? Na 30 minuten opnieuw meten en de maatregel opschrijven.</li>
+      <li>Meld bij de filiaalmanager dat er op papier is gewerkt.</li>
+      <li>De filiaalmanager voert de lijst binnen één werkdag hier in. De registraties krijgen de tijden van het papier en het label "papier".</li>
+      <li>Afwijkingen op het papier komen bij Afwijkingen te staan, net als in de app.</li>
+      <li>Leg het papier daarna in de HACCP-map. Kwaliteit bepaalt hoe lang het papier bewaard blijft.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="sectie" aria-labelledby="recent-kop">
+  <div class="sectie-kop"><h2 id="recent-kop">Laatst ingevoerd</h2></div>
+  <table class="tabel stapel">
+    <thead><tr><th scope="col">Vestiging</th><th scope="col">Datum op de lijst</th><th scope="col">Op papier ingevuld door</th><th scope="col">Ingevoerd door</th><th scope="col" class="nummer">Registraties</th></tr></thead>
+    <tbody>
+    {% for r in recent %}
+      <tr><td><a href="{{ url_for('beheer.vestiging', code=r.vestiging, datum=r.datum) }}">{{ r.naam }}</a></td>
+        <td data-kop="Datum">{{ r.datum | datum(true) }}</td><td data-kop="Op papier">{{ r.papier_door }}</td>
+        <td data-kop="Ingevoerd">{{ r.door }}<span class="detail">{{ r.ingevoerd | datumtijd }}</span></td>
+        <td data-kop="Aantal" class="nummer">{{ r.aantal }}</td></tr>
+    {% else %}
+      <tr><td colspan="5" class="leeg">Er is nog geen papieren lijst ingevoerd.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

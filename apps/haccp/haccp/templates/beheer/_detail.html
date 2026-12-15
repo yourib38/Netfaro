@@ -104,19 +104,20 @@
 
 <section class="sectie" aria-labelledby="alles-kop">
   <h2 id="alles-kop">Alles van deze dag</h2>
-  <p class="zacht klein">Een registratie kan niet worden aangepast. Een correctie komt ernaast te staan, de oude waarde blijft zichtbaar.</p>
+  <p class="zacht klein">Een registratie kan niet worden aangepast. Een correctie komt ernaast te staan, de oude waarde blijft zichtbaar.
+    Alle correcties staan in het <a href="{{ url_for('beheer.wijzigingen', vestiging=v.code) }}">wijzigingslog</a>.</p>
   <table class="tabel stapel">
     <thead><tr><th scope="col">Tijd</th><th scope="col">Wat</th><th scope="col">Waarde</th><th scope="col">Door</th><th scope="col"><span class="verborgen">Correctie</span></th></tr></thead>
     <tbody>
     {% for r in d.regs %}
       <tr id="r{{ r.id }}">
-        <td class="getal">{{ r.gemeten_op | tijd }}{% if r.offline %}<span class="detail">offline</span>{% endif %}</td>
+        <td class="getal">{{ r.gemeten_op | tijd }}{% if r.offline %}<span class="detail">offline</span>{% endif %}{% if r.bron == 'papier' %}<span class="detail"><span class="label label-papier">papier</span></span>{% endif %}</td>
         <td data-kop="Wat">{{ r.omschrijving }} {{ uitkomst(r) }}
           {% if r.maatregel %}<span class="detail">Maatregel: {{ r.maatregel }}</span>{% endif %}
           {% for c in correcties.get(r.id, []) %}<span class="detail">Gecorrigeerd door {{ c.gebruiker_naam }} op {{ c.tijd | datumtijd }}: {{ c.oude_waarde | graden }} wordt {{ c.nieuwe_waarde | graden }} ({{ c.reden }})</span>{% endfor %}
         </td>
         <td data-kop="Waarde">{% if r.waarde is not none %}{{ waarde(r) }}{% endif %}</td>
-        <td data-kop="Door" class="zacht">{{ r.gebruiker_naam }}</td>
+        <td data-kop="Door" class="zacht">{% if r.bron == 'papier' %}{{ r.papier_door }}<span class="detail">ingevoerd door {{ r.gebruiker_naam }}</span>{% else %}{{ r.gebruiker_naam }}{% endif %}</td>
         <td>
           {% if d.mag_corrigeren and r.waarde is not none %}
           <details class="openklap"><summary>Correctie</summary>

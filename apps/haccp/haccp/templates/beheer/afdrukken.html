@@ -28,7 +28,7 @@
           {% if r.maatregel %}<span class="detail">Maatregel: {{ r.maatregel }}</span>{% endif %}
           {% if r.afhandeling %}<span class="detail">Afgehandeld door {{ r.afgehandeld_naam }}: {{ r.afhandeling }}</span>{% endif %}
         </td>
-        <td>{{ r.gebruiker_naam }}{% if r.offline %}<span class="detail">offline ingevuld</span>{% endif %}</td>
+        <td>{% if r.bron == 'papier' %}{{ r.papier_door }}<span class="detail">papieren lijst, ingevoerd door {{ r.gebruiker_naam }}</span>{% else %}{{ r.gebruiker_naam }}{% endif %}{% if r.offline %}<span class="detail">offline ingevuld</span>{% endif %}</td>
       </tr>
     {% endfor %}
     </tbody>

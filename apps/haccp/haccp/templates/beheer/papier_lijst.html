@@ -1,0 +1,72 @@
+{% extends "basis.html" %}
+{% set breed = true %}
+{% block titel %}Noodlijst {{ v.naam }}{% endblock %}
+{% block inhoud %}
+<div class="kopregel geen-print">
+  <a class="terug" href="{{ url_for('papier.overzicht') }}">‹ Papieren lijst</a>
+  <button type="button" class="knop" data-afdrukken>Afdrukken</button>
+</div>
+
+<article class="papierlijst">
+  <header class="pl-kop">
+    <img src="{{ url_for('static', filename='logo/logo-donker.svg') }}" alt="Kernvers" width="150" height="22">
+    <div>
+      <h1>HACCP-noodlijst</h1>
+      <p>Alleen gebruiken als de app niet werkt. Voer de lijst binnen één werkdag in de app in.</p>
+    </div>
+    <dl>
+      <div><dt>Vestiging</dt><dd>{{ v.naam }} ({{ v.code }})</dd></div>
+      <div><dt>Datum</dt><dd class="invul"></dd></div>
+    </dl>
+  </header>
+
+  <h2>Temperaturen</h2>
+  <table class="pl-tabel">
+    <thead>
+      <tr><th rowspan="2">Meetpunt</th><th rowspan="2">Grens</th><th colspan="3">Opening (open {{ v.opening }})</th><th colspan="3">Sluiting (dicht {{ v.sluiting }})</th></tr>
+      <tr><th>Tijd</th><th>°C</th><th>Paraaf</th><th>Tijd</th><th>°C</th><th>Paraaf</th></tr>
+    </thead>
+    <tbody>
+    {% for p in punten %}
+      <tr><td><b>{{ p.naam }}</b></td><td>{{ grens(p.minimum, p.maximum) }}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h3>Buiten de grens? Meet na 30 minuten opnieuw en schrijf op wat je hebt gedaan</h3>
+  <table class="pl-tabel">
+    <thead><tr><th>Meetpunt</th><th>Opening of sluiting</th><th>Opnieuw om</th><th>°C</th><th class="breed">Maatregel</th><th>Paraaf</th></tr></thead>
+    <tbody>{% for _ in range(3) %}<tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>{% endfor %}</tbody>
+  </table>
+
+  <h2>Schoonmaak</h2>
+  <table class="pl-tabel">
+    <thead><tr><th class="breed">Taak</th><th>Moment</th><th>Gedaan</th><th>Tijd</th><th>Paraaf</th></tr></thead>
+    <tbody>
+    {% for t in taken %}<tr><td>{{ t.taak }}</td><td>{{ t.moment | capitalize }}</td><td class="vakje"><span></span></td><td></td><td></td></tr>{% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Ontvangst goederen</h2>
+  <p class="pl-uitleg">Grenzen: {% for n in normen_ontvangst %}{{ n.naam.split(' (')[0] | lower }}: {{ grens(n.minimum, n.maximum) if n.minimum is not none or n.maximum is not none else 'geen temperatuur' }}{{ ', ' if not loop.last }}{% endfor %}.
+    Te warm? Meet een tweede product uit dezelfde levering.</p>
+  <table class="pl-tabel">
+    <thead><tr><th>Tijd</th><th class="breed">Leverancier en product</th><th>Soort</th><th>°C</th><th>Verpakking in orde</th><th>Datum in orde</th><th>2e product °C</th><th class="breed">Maatregel</th><th>Paraaf</th></tr></thead>
+    <tbody>{% for _ in range(3) %}<tr><td></td><td></td><td></td><td></td><td>ja / nee</td><td>ja / nee</td><td></td><td></td><td></td></tr>{% endfor %}</tbody>
+  </table>
+
+  <h2>Kerntemperatuur</h2>
+  <p class="pl-uitleg">Grenzen: {% for n in normen_kern %}{{ n.naam.split(' (')[0] | lower }}: {{ grens(n.minimum, n.maximum) }}{{ ', ' if not loop.last }}{% endfor %}.
+    Te laag? Verhit verder en meet opnieuw.</p>
+  <table class="pl-tabel">
+    <thead><tr><th>Tijd</th><th class="breed">Product</th><th>Bereiden, opwarmen of warmhouden</th><th>°C</th><th>Opnieuw om</th><th>°C</th><th class="breed">Maatregel</th><th>Paraaf</th></tr></thead>
+    <tbody>{% for _ in range(3) %}<tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>{% endfor %}</tbody>
+  </table>
+
+  <footer class="pl-voet">
+    <div><span>Paraaf en naam</span><span class="invul"></span></div>
+    <div><span>In de app ingevoerd op</span><span class="invul"></span></div>
+    <div><span>Door (filiaalmanager)</span><span class="invul"></span></div>
+  </footer>
+</article>
+{% endblock %}

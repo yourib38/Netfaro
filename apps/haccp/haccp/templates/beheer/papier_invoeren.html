@@ -1,0 +1,151 @@
+{% extends "basis.html" %}
+{% set breed = true %}
+{% block titel %}Papieren lijst invoeren{% endblock %}
+{% macro fout(k) -%}{% if fouten.get(k) %}<span class="regelfout">{{ fouten[k] }}</span>{% endif %}{%- endmacro %}
+{% block inhoud %}
+<a class="terug" href="{{ url_for('papier.overzicht') }}">‹ Papieren lijst</a>
+<div class="paginakop">
+  <h1>Papieren lijst invoeren</h1>
+  <p>{{ v.naam }}, {{ dag_tekst }}. Neem over wat op het papier staat, met de tijden van het papier. Lege regels tellen niet mee.</p>
+</div>
+
+{% if algemeen %}<div class="melding melding-fout" role="alert"><p>{{ algemeen }}</p></div>{% endif %}
+
+<form method="post" novalidate>
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  <input type="hidden" name="vestiging" value="{{ v.code }}">
+  <input type="hidden" name="datum" value="{{ dag.isoformat() }}">
+
+  <div class="blad rij">
+    <div class="veld">
+      <label for="papier_door">Op papier ingevuld door</label>
+      <input id="papier_door" name="papier_door" type="text" maxlength="120" value="{{ f.get('papier_door', '') }}"
+             placeholder="De namen of parafen op de lijst, bijvoorbeeld Sanne en Mo">
+    </div>
+    <p class="klein zacht">Jij staat erbij als degene die de lijst heeft ingevoerd.</p>
+  </div>
+
+  <section class="sectie" aria-labelledby="t-kop">
+    <div class="sectie-kop"><h2 id="t-kop">Temperaturen</h2></div>
+    <div class="tabel-scroll">
+    <table class="papier-tabel">
+      <thead><tr><th scope="col">Meetpunt</th><th scope="col">Moment</th><th scope="col">Tijd</th><th scope="col">°C</th>
+        <th scope="col">Opnieuw gemeten om</th><th scope="col">°C</th><th scope="col">Maatregel</th></tr></thead>
+      <tbody>
+      {% for p in punten %}
+        {% for moment in ('opening', 'sluiting') %}
+        {% set k = 't-' ~ p.id ~ '-' ~ moment %}
+        {% set al = temps.get((p.id, moment)) %}
+        <tr class="{{ 'heeft-fout' if fouten.get(k) }}">
+          <td>{% if loop.first %}<b>{{ p.naam }}</b><br><span class="al">{{ grens(p.minimum, p.maximum) }}</span>{% endif %}</td>
+          <td>{{ moment | capitalize }}</td>
+          {% if al %}
+          <td colspan="5" class="al">Staat al in de app: {{ al.waarde | graden }} om {{ al.gemeten_op | tijd }}, {{ al.papier_door or al.gebruiker_naam }}{{ fout(k) }}</td>
+          {% else %}
+          <td><input type="time" name="{{ k }}-tijd" value="{{ f.get(k ~ '-tijd', '') }}" aria-label="{{ p.naam }}, {{ moment }}: tijd"></td>
+          <td><input class="graden" type="text" inputmode="decimal" name="{{ k }}-waarde" value="{{ f.get(k ~ '-waarde', '') }}" aria-label="{{ p.naam }}, {{ moment }}: temperatuur">{{ fout(k) }}</td>
+          <td><input type="time" name="{{ k }}-ctijd" value="{{ f.get(k ~ '-ctijd', '') }}" aria-label="{{ p.naam }}, {{ moment }}: tijd controlemeting"></td>
+          <td><input class="graden" type="text" inputmode="decimal" name="{{ k }}-cwaarde" value="{{ f.get(k ~ '-cwaarde', '') }}" aria-label="{{ p.naam }}, {{ moment }}: controlemeting"></td>
+          <td><input type="text" name="{{ k }}-maatregel" maxlength="500" value="{{ f.get(k ~ '-maatregel', '') }}" aria-label="{{ p.naam }}, {{ moment }}: maatregel"></td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      {% else %}
+        <tr><td colspan="7" class="leeg">Deze vestiging heeft geen meetpunten.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <p class="klein zacht">Opnieuw gemeten en maatregel vul je alleen in als de eerste meting buiten de grens was.</p>
+  </section>
+
+  <section class="sectie" aria-labelledby="s-kop">
+    <div class="sectie-kop"><h2 id="s-kop">Schoonmaak</h2></div>
+    <div class="tabel-scroll">
+    <table class="papier-tabel">
+      <thead><tr><th scope="col">Taak</th><th scope="col">Moment</th><th scope="col">Gedaan</th><th scope="col">Tijd</th></tr></thead>
+      <tbody>
+      {% for t in taken %}
+        {% set k = 's-' ~ t.id %}
+        {% set al = taken_gedaan.get(t.id) %}
+        <tr class="{{ 'heeft-fout' if fouten.get(k) }}">
+          <td>{{ t.taak }}{{ fout(k) }}</td>
+          <td>{{ t.moment | capitalize }}</td>
+          {% if al %}
+          <td colspan="2" class="al">Staat al in de app: om {{ al.gemeten_op | tijd }}, {{ al.papier_door or al.gebruiker_naam }}{{ fout(k) }}</td>
+          {% else %}
+          <td><input type="checkbox" name="{{ k }}-gedaan" value="ja" {% if f.get(k ~ '-gedaan') %}checked{% endif %} aria-label="{{ t.taak }}: gedaan"></td>
+          <td><input type="time" name="{{ k }}-tijd" value="{{ f.get(k ~ '-tijd', '') }}" aria-label="{{ t.taak }}: tijd"></td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  {% set al_ontvangst = overig | selectattr('soort', 'eq', 'ontvangst') | list %}
+  <section class="sectie" aria-labelledby="o-kop">
+    <div class="sectie-kop"><h2 id="o-kop">Ontvangst goederen</h2></div>
+    {% if al_ontvangst %}<p class="klein zacht">Staat al in de app: {% for r in al_ontvangst %}{{ r.gemeten_op | tijd }} {{ r.omschrijving }}{{ '; ' if not loop.last }}{% endfor %}.</p>{% endif %}
+    <div class="tabel-scroll">
+    <table class="papier-tabel">
+      <thead><tr><th scope="col">Tijd</th><th scope="col">Leverancier en product</th><th scope="col">Soort</th><th scope="col">°C</th>
+        <th scope="col">Verpakking in orde</th><th scope="col">Datum in orde</th><th scope="col">2e product °C</th><th scope="col">Maatregel</th></tr></thead>
+      <tbody>
+      {% for i in range(1, ontvangst_regels + 1) %}
+        {% set k = 'o-' ~ i %}
+        <tr class="{{ 'heeft-fout' if fouten.get(k) }}">
+          <td><input type="time" name="{{ k }}-tijd" value="{{ f.get(k ~ '-tijd', '') }}" aria-label="Levering {{ i }}: tijd"></td>
+          <td><input type="text" name="{{ k }}-omschrijving" maxlength="200" value="{{ f.get(k ~ '-omschrijving', '') }}" aria-label="Levering {{ i }}: leverancier en product">{{ fout(k) }}</td>
+          <td><select name="{{ k }}-norm" aria-label="Levering {{ i }}: soort product"><option value=""></option>
+            {% for n in normen_ontvangst %}<option value="{{ n.sleutel }}" {% if f.get(k ~ '-norm') == n.sleutel %}selected{% endif %}>{{ n.naam }}</option>{% endfor %}</select></td>
+          <td><input class="graden" type="text" inputmode="decimal" name="{{ k }}-waarde" value="{{ f.get(k ~ '-waarde', '') }}" aria-label="Levering {{ i }}: temperatuur"></td>
+          {% for veld, tekst in [('verpakking', 'verpakking'), ('datum', 'houdbaarheidsdatum')] %}
+          <td><select name="{{ k }}-{{ veld }}" aria-label="Levering {{ i }}: {{ tekst }} in orde"><option value=""></option>
+            <option value="ja" {% if f.get(k ~ '-' ~ veld) == 'ja' %}selected{% endif %}>Ja</option>
+            <option value="nee" {% if f.get(k ~ '-' ~ veld) == 'nee' %}selected{% endif %}>Nee</option></select></td>
+          {% endfor %}
+          <td><input class="graden" type="text" inputmode="decimal" name="{{ k }}-cwaarde" value="{{ f.get(k ~ '-cwaarde', '') }}" aria-label="Levering {{ i }}: tweede product"></td>
+          <td><input type="text" name="{{ k }}-maatregel" maxlength="500" value="{{ f.get(k ~ '-maatregel', '') }}" aria-label="Levering {{ i }}: maatregel"></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  {% set al_kern = overig | selectattr('soort', 'eq', 'kern') | list %}
+  <section class="sectie" aria-labelledby="k-kop">
+    <div class="sectie-kop"><h2 id="k-kop">Kerntemperatuur</h2></div>
+    {% if al_kern %}<p class="klein zacht">Staat al in de app: {% for r in al_kern %}{{ r.gemeten_op | tijd }} {{ r.omschrijving }}{{ '; ' if not loop.last }}{% endfor %}.</p>{% endif %}
+    <div class="tabel-scroll">
+    <table class="papier-tabel">
+      <thead><tr><th scope="col">Tijd</th><th scope="col">Product</th><th scope="col">Wat deed je</th><th scope="col">°C</th>
+        <th scope="col">Opnieuw gemeten om</th><th scope="col">°C</th><th scope="col">Maatregel</th></tr></thead>
+      <tbody>
+      {% for i in range(1, kern_regels + 1) %}
+        {% set k = 'k-' ~ i %}
+        <tr class="{{ 'heeft-fout' if fouten.get(k) }}">
+          <td><input type="time" name="{{ k }}-tijd" value="{{ f.get(k ~ '-tijd', '') }}" aria-label="Kerntemperatuur {{ i }}: tijd"></td>
+          <td><input type="text" name="{{ k }}-omschrijving" maxlength="200" value="{{ f.get(k ~ '-omschrijving', '') }}" aria-label="Kerntemperatuur {{ i }}: product">{{ fout(k) }}</td>
+          <td><select name="{{ k }}-norm" aria-label="Kerntemperatuur {{ i }}: wat deed je"><option value=""></option>
+            {% for n in normen_kern %}<option value="{{ n.sleutel }}" {% if f.get(k ~ '-norm') == n.sleutel %}selected{% endif %}>{{ n.naam }}</option>{% endfor %}</select></td>
+          <td><input class="graden" type="text" inputmode="decimal" name="{{ k }}-waarde" value="{{ f.get(k ~ '-waarde', '') }}" aria-label="Kerntemperatuur {{ i }}: temperatuur"></td>
+          <td><input type="time" name="{{ k }}-ctijd" value="{{ f.get(k ~ '-ctijd', '') }}" aria-label="Kerntemperatuur {{ i }}: tijd controlemeting"></td>
+          <td><input class="graden" type="text" inputmode="decimal" name="{{ k }}-cwaarde" value="{{ f.get(k ~ '-cwaarde', '') }}" aria-label="Kerntemperatuur {{ i }}: controlemeting"></td>
+          <td><input type="text" name="{{ k }}-maatregel" maxlength="500" value="{{ f.get(k ~ '-maatregel', '') }}" aria-label="Kerntemperatuur {{ i }}: maatregel"></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <div class="sectie formregel">
+    <button class="knop">Lijst opslaan</button>
+    <a class="knop knop-licht" href="{{ url_for('papier.overzicht') }}">Annuleren</a>
+  </div>
+  <p class="klein zacht">Na opslaan kun je een regel niet meer wijzigen, alleen corrigeren. Kijk de getallen dus goed na.</p>
+</form>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "basis.html" %}
+{% set breed = true %}
+{% block titel %}Wijzigingslog{% endblock %}
+{% block inhoud %}
+<div class="paginakop">
+  <h1>Wijzigingslog</h1>
+  <p>Wie een meting heeft aangepast, wanneer, van welke waarde naar welke en waarom. De oorspronkelijke meting blijft altijd bewaard.</p>
+</div>
+
+<form method="get" class="formregel blad rij">
+  <div class="veld"><label for="v">Vestiging</label>
+    <select id="v" name="vestiging">
+      {% if alle %}<option value="">Alle vestigingen</option>{% endif %}
+      {% for x in lijst %}<option value="{{ x.code }}" {% if x.code == gekozen %}selected{% endif %}>{{ x.naam }}</option>{% endfor %}
+    </select></div>
+  <div class="veld smal"><label for="van">Gewijzigd vanaf</label><input id="van" name="van" type="date" value="{{ van.isoformat() }}"></div>
+  <div class="veld smal"><label for="tot">Tot en met</label><input id="tot" name="tot" type="date" value="{{ tot.isoformat() }}"></div>
+  <button class="knop knop-klein">Tonen</button>
+  <button class="knop knop-licht knop-klein" formaction="{{ url_for('beheer.wijzigingen_csv') }}">Downloaden voor Excel</button>
+</form>
+
+<section class="sectie">
+  <div class="sectie-kop"><h2>{{ rijen | length }} wijziging{{ '' if rijen | length == 1 else 'en' }}</h2></div>
+  <table class="tabel stapel">
+    <thead><tr><th scope="col">Gewijzigd op</th><th scope="col">Door</th><th scope="col">Vestiging</th><th scope="col">Meting</th>
+      <th scope="col" class="nummer">Was</th><th scope="col" class="nummer">Wordt</th><th scope="col">Reden</th></tr></thead>
+    <tbody>
+    {% for r in rijen %}
+      <tr>
+        <td class="getal">{{ r.tijd | datumtijd }}</td>
+        <td data-kop="Door">{{ r.gebruiker_naam }}<span class="detail">{{ r.gebruiker }}</span></td>
+        <td data-kop="Vestiging">{{ r.vestiging_naam }}</td>
+        <td data-kop="Meting"><a href="{{ url_for('beheer.vestiging', code=r.vestiging, datum=r.datum) }}#r{{ r.registratie_id }}">{{ r.omschrijving }}</a>
+          <span class="detail">Gemeten {{ r.gemeten_op | datumtijd }} door {{ r.papier_door or r.gemeten_door }}{% if r.bron == 'papier' %} (papieren lijst){% endif %}.
+            Oorspronkelijk {{ r.oorspronkelijk | graden }}.</span></td>
+        <td data-kop="Was" class="nummer waarde">{{ r.oude_waarde | graden }}</td>
+        <td data-kop="Wordt" class="nummer waarde">{{ r.nieuwe_waarde | graden }}</td>
+        <td data-kop="Reden">{{ r.reden }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="leeg">In deze periode is geen meting aangepast.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="klein zacht sectie">Een correctie maak je in het overzicht van een vestiging, bij "Alles van deze dag". Een correctie kan zelf niet meer worden aangepast of verwijderd.
+    Elke correctie staat ook in het logboek en gaat naar de logserver.</p>
+</section>
+{% endblock %}
