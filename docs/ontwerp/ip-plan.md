@@ -54,7 +54,7 @@
 |---|---|---|---|
 | 10.1.20.40 | hk-erp01 | 20 | Odoo: kassa en voorraad |
 | 10.1.20.60 | hk-lms01 | 20 | Moodle: training |
-| 10.1.30.40 | hk-log01 | 30 | Logserver (voorstel) |
+| 10.1.30.41 | hk-log01 | 30 | Logserver (voorstel) |
 | 10.101.210.10 | w01-kassa01 | 210 | Kassa winkel 1 |
 
 Zie [training, kassa en HACCP](training-kassa-haccp.md).

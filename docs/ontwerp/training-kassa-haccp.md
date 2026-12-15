@@ -49,7 +49,7 @@ De regelnummers volgen op F25 uit het PoC-document en zijn een voorstel.
 | hk-lms01 | 10.1.20.60/32 |
 | hk-haccp01 | 10.1.20.70/32 |
 | apps (adresgroep) | hk-erp01, hk-lms01, hk-haccp01 |
-| hk-log01 | 10.1.30.40/32 |
+| hk-log01 | 10.1.30.41/32 |
 
 ### Regels
 
