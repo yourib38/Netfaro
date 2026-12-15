@@ -26,7 +26,7 @@
 | hk-vault01 | 124 | pve003 | 10.1.20.50 | Vaultwarden |
 | hk-dc02 | 125 | pve002 | 10.1.20.12 | Tweede domeincontroller (AD DS en DNS) |
 | hk-haccp01 | 127 | pve003 | 10.1.20.70 | HACCP-app (eigen app) |
-| Test-Win | 1000 | pve003 | – | Testclient Windows 11 (alleen om te testen) |
+| Test-Win | 1000 | pve003 | 10.1.20.110 | Testclient Windows 11 (alleen om te testen) |
 
 VM14 en VM22 heten in het cluster anders dan in het ontwerp: `hk-pim01` (ontwerp `hk-zabbix01`) en `hk-Veaam01` (ontwerp `hk-veeam01`). Test-Win valt buiten de afspraak VM-ID = 100 + VM-nummer, omdat het geen VM uit het ontwerp is.
 
