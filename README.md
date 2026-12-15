@@ -13,6 +13,7 @@ Hier staat alles wat Netfaro IT bouwt voor de proof of concept (PoC) van Kernver
 | [docs/ontwerp](docs/ontwerp) | Namen, IP-plan, VLAN's en de keuze voor [training, kassa en HACCP](docs/ontwerp/training-kassa-haccp.md) |
 | [docs/proxmox](docs/proxmox) | Het Proxmox-cluster: opslag (Ceph), HA en onderhoud |
 | [docs/servers](docs/servers) | Per server: instellingen en wat erop draait |
+| [docs/handleidingen](docs/handleidingen) | Handleidingen voor gebruikers, zoals de HACCP-app |
 | [docs/OU](docs/OU) | Active Directory: OU's, groepen en GPO's |
 | [docs/scripts](docs/scripts) | PowerShell-scripts voor AD, GPO's en de fileserver |
 | [docs/vaultwarden](docs/vaultwarden) | Wachtwoordbeheer: installatie, gebruik en apps |
@@ -38,7 +39,8 @@ Hier staat alles wat Netfaro IT bouwt voor de proof of concept (PoC) van Kernver
 | Winkel: netwerk, kassa en winkel-pc | | Nog niet gebouwd |
 | ERP, kassa en voorraad (Odoo) | hk-erp01 | Gepland, zie [hk-erp01](docs/servers/hk-erp01.md) |
 | Training (Moodle) | hk-lms01 | Gepland, zie [hk-lms01](docs/servers/hk-lms01.md) |
-| HACCP-app (eigen app) | hk-haccp01 | App gebouwd, VM nog niet. Zie [hk-haccp01](docs/servers/hk-haccp01.md) |
+| HACCP-app (eigen app) | hk-haccp01 | Draait, inloggen met Entra ID. Zie [hk-haccp01](docs/servers/hk-haccp01.md) |
+| Logserver | hk-log01 | Voorstel, zie [hk-log01](docs/servers/hk-log01.md) |
 | Zammad, FreePBX | | Nog documenteren |
 | FUXA en OpenPLC (fabriek) | | Nog documenteren |
 
@@ -50,4 +52,4 @@ Hier staat alles wat Netfaro IT bouwt voor de proof of concept (PoC) van Kernver
 - Pas je iets aan? Zet de datum onderaan bij "Laatst bijgewerkt".
 
 ---
-Laatst bijgewerkt: 14 december 2026
+Laatst bijgewerkt: 15 december 2026
