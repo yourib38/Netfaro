@@ -49,6 +49,7 @@ De regelnummers volgen op F25 uit het PoC-document en zijn een voorstel.
 | hk-lms01 | 10.1.20.60/32 |
 | hk-haccp01 | 10.1.20.70/32 |
 | apps (adresgroep) | hk-erp01, hk-lms01, hk-haccp01 |
+| hk-log01 | 10.1.30.40/32 |
 
 ### Regels
 
@@ -61,11 +62,14 @@ De regelnummers volgen op F25 uit het PoC-document en zijn een voorstel.
 | F30 | zabbix-naar-apps | hk-pim01 (10.1.30.30) | apps | TCP 10050, HTTPS 443 | hk-fgt01 |
 | F31 | beheer-naar-apps | VLAN 30 (10.1.30.0/24) | apps | SSH 22, HTTPS 443 | hk-fgt01 |
 | F32 | apps-naar-internet | apps | internet (wan1) | HTTP 80, HTTPS 443 | hk-fgt01 |
-| F33 | haccp-naar-faz (nog uit) | hk-haccp01 | hk-faz01 (10.1.30.20) | Syslog UDP 514 | hk-fgt01 |
+| F33 | servers-naar-logserver | VLAN 20 (10.1.20.0/24) | hk-log01 | Syslog TCP 514 | hk-fgt01 |
+| F34 | logserver-naar-dc | hk-log01 | hk-dc01, hk-dc02 | DNS 53, NTP UDP 123 | hk-fgt01 |
+| F35 | logserver-naar-internet | hk-log01 | internet (wan1) | HTTP 80, HTTPS 443 | hk-fgt01 |
 
 - F31 en F32 zijn alleen nodig als er nog geen regel is van beheer naar VLAN 20, of van VLAN 20 naar internet.
 - F32 is voor installeren en updates. Na de bouw kan hij strakker. hk-lms01 en hk-haccp01 hebben hem ook nodig voor het inloggen bij Microsoft.
-- F33 is pas nodig als de FortiAnalyzer een licentie heeft.
+- F33 t/m F35 horen bij de logserver [hk-log01](../servers/hk-log01.md) (15 december 2026). F33 was eerst hk-haccp01 naar de FortiAnalyzer, maar die heeft geen licentie.
+- F35 is alleen voor installeren en updates.
 - De winkel-pc zit in het domein en heeft daarvoor meer poorten nodig dan alleen DNS. Dat hoort bij het bouwen van de winkel.
 
 ### Verder op de FortiGates
@@ -95,4 +99,4 @@ De regelnummers volgen op F25 uit het PoC-document en zijn een voorstel.
 De kassa mag alleen in de PoC met akkoord van Bruggers.
 
 ---
-Laatst bijgewerkt: 14 december 2026
+Laatst bijgewerkt: 15 december 2026
