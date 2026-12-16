@@ -4,7 +4,7 @@ Valt een temperatuur buiten de grens, dan:
 1. vraagt de app om één controlemeting (koeling, vriezer en vitrine na 30 minuten, kern en ontvangst meteen);
 2. is de controlemeting goed, dan is het klaar;
 3. is de controlemeting ook fout, dan is het een afwijking: maatregel verplicht, rood in het beheerpanel
-   en een melding via Zabbix, die in Zammad een ticket maakt;
+   en een melding via PIM+, die in Zammad een ticket maakt;
 4. wordt de controlemeting niet op tijd gedaan, dan wordt het ook een afwijking.
 """
 import json
@@ -354,8 +354,8 @@ def dagstatus(codes, dag=None):
     return uitkomst
 
 
-def status_voor_zabbix():
-    """Wat Zabbix elke minuut leest via /status."""
+def status_voor_monitoring():
+    """Wat PIM+ (hk-pim01) elke minuut leest via /status."""
     escaleer_te_late_controles()
     con = db()
     vestigingen = []

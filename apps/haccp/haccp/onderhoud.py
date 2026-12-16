@@ -90,7 +90,7 @@ def maak_backup(bewaar_dagen=35):
 
 
 def backup_status():
-    """Wat het beheerpanel en Zabbix laten zien over de laatste back-up."""
+    """Wat het beheerpanel en PIM+ laten zien over de laatste back-up."""
     try:
         status = json.loads((backup_map() / BACKUP_BESTAND).read_text(encoding="utf-8"))
     except (OSError, ValueError):
