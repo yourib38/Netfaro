@@ -1,0 +1,4 @@
+# Cron van Moodle op hk-lms01: elke minuut, als www-data.
+# Komt in /etc/cron.d/moodle (installeren.sh). Wat de taken doen, zie je in Moodle:
+# Site administration > Server > Tasks > Task logs.
+* * * * * www-data /usr/bin/php /var/www/moodle/admin/cli/cron.php >/dev/null 2>&1
