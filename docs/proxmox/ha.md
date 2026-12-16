@@ -2,17 +2,23 @@
 
 Valt een node uit, dan start Proxmox de VM's van die node na 2 à 3 minuten op een andere node.
 
-## Zo staat het nu (10 december 2026)
+## Zo staat het nu (16 december 2026)
 
 | VM | Node | Request State |
 |---|---|---|
 | vm:101 (hk-dc01) | pve001 | started |
 | vm:102 (hk-ca01) | pve001 | started |
 | vm:103 (hk-fs01) | pve001 | started |
+| vm:104 (hk-erp01) | pve001 | started |
 | vm:114 (hk-pim01) | pve003 | started |
 | vm:122 (hk-Veaam01) | pve002 | started |
+| vm:123 (hk-repo01) | pve003 | started |
 | vm:124 (hk-vault01) | pve003 | started |
 | vm:125 (hk-dc02) | pve002 | started |
+| vm:127 (hk-haccp01) | pve003 | started |
+| vm:128 (hk-log01) | pve001 | started |
+
+Niet in HA: de Veeam-workers (die zet Veeam zelf aan en uit), hk-faz01, hk-qdevice01 en Test-Win.
 
 Max. Restart en Max. Relocate staan overal op de standaard (1).
 
@@ -63,7 +69,8 @@ Test dit met een VM die in geen enkele regel staat. Een VM met een regel gaat na
 ## Nog doen
 
 - [ ] De regel `winkel` aanmaken zodra de winkel-VM's er zijn.
-- [ ] Nieuwe VM's in HA zetten zodra ze gebouwd zijn: vm:104 (hk-erp01) in `node1`, vm:126 (hk-lms01) in `node2`, vm:127 (hk-haccp01) in `node3`.
+- [ ] vm:104 (hk-erp01) en vm:128 (hk-log01) in de regel `node1` zetten, en vm:123 (hk-repo01) en vm:127 (hk-haccp01) in `node3`. Ze staan al in HA, maar nog in geen node-regel.
+- [ ] vm:126 (hk-lms01) in HA en in `node2` zetten zodra hij gebouwd is.
 
 ---
-Laatst bijgewerkt: 10 december 2026
+Laatst bijgewerkt: 16 december 2026
