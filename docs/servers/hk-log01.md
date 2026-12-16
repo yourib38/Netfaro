@@ -1,8 +1,8 @@
 # hk-log01 – Logserver
 
-> **Voorstel, nog niet gebouwd** (15 december 2026). Naam, VM-nummer en IP-adres zijn een voorstel.
+> **Draait sinds 15 december 2026.** hk-haccp01 stuurt zijn logs al. De andere servers volgen.
 
-Een aparte server die logregels van de andere servers ontvangt en bewaart. Begint met hk-haccp01, daarna de andere Linux-servers en (als Abdul dat wil) de FortiGates.
+Een aparte server die logregels van de andere servers ontvangt en bewaart. Begint met hk-haccp01, daarna de andere Linux-servers, de Windows-servers en de logs van de FortiAnalyzer.
 
 ## Waarom een aparte server
 
@@ -13,7 +13,8 @@ Een aparte server die logregels van de andere servers ontvangt en bewaart. Begin
   - loopt de schijf vol met logs, dan kan AD stoppen;
   - Windows heeft zelf geen syslog-server, dus er moet extra software op de domeincontroller.
 - **Klein en gratis.** Eén Ubuntu-VM met rsyslog. Geen licentie nodig.
-- **Later uit te breiden.** Willen jullie zoeken en dashboards, dan kan Graylog of Wazuh op deze server. De FortiAnalyzer blijft voor de Fortinet-logs als de licentie er is.
+- **Later uit te breiden.** Willen jullie zoeken en dashboards, dan kan Graylog of Wazuh op deze server.
+- **Fortinet:** de FortiGates loggen naar de FortiAnalyzer (hk-faz01, wordt ingericht). Het plan is dat uiteindelijk alle logs ook op hk-log01 terechtkomen.
 
 ## VM
 
@@ -22,10 +23,11 @@ Een aparte server die logregels van de andere servers ontvangt en bewaart. Begin
 | Naam / VM-nummer / VM-ID | hk-log01 / VM28 / 128 |
 | Node | pve001 (in HA) |
 | Besturingssysteem | Ubuntu Server 24.04 LTS |
-| CPU / geheugen / schijf | 2 cores / 2 GB / 60 GB op `ceph-vm` |
-| Netwerk | `vmbr0`, zonder VLAN Tag (VLAN 30, beheer), VirtIO |
+| CPU / geheugen / schijf | 2 sockets × 2 cores / 4 GB / 200 GB op `ceph-vm` |
+| Netwerk | `vmbr0`, zonder VLAN Tag (VLAN 30, beheer), VirtIO, interface `ens18` |
 | Gebruiker | `netfaro` (met sudo) |
-| Qemu Agent en seriële poort | aan, zoals bij hk-haccp01 |
+| Seriële poort | Serial Port 0, voor de xterm.js-console |
+| Qemu Agent | uit |
 
 ## Netwerk
 
@@ -36,10 +38,11 @@ Een aparte server die logregels van de andere servers ontvangt en bewaart. Begin
 | DNS | 10.1.20.10 en 10.1.20.12, zoekdomein `intern.kernvers.nl` |
 | Tijd | 10.1.20.10. Kloppen de tijden niet, dan zijn de logs weinig waard |
 | Ontvangt | TCP 514 en UDP 514 (syslog) |
+| Firewall | Regel 67 `F33-Servers-Syslog` (VLAN 20 naar hk-log01, 514) en regel 68 `F34-Log01-DNS-NTP` op FGT-HQ-01 |
 
 ## Installeren
 
-1. Maak de VM aan met de waarden hierboven en installeer Ubuntu. Stel het vaste IP, DNS en de tijd in.
+1. Maak de VM aan met de waarden hierboven en installeer Ubuntu. Stel het vaste IP, DNS en de tijd in. Controleer in `/etc/netplan/*.yaml` dat bij `routes` staat `via: 10.1.30.1`, niet het subnetmasker.
 2. Maak op hk-dc01 in PowerShell het DNS-record:
    ```powershell
    Add-DnsServerResourceRecordA -ZoneName intern.kernvers.nl -Name hk-log01 -IPv4Address 10.1.30.41
@@ -62,13 +65,28 @@ Een aparte server die logregels van de andere servers ontvangt en bewaart. Begin
    sudo tail /var/log/ontvangen/haccp/$(date +%Y)/$(date +%F).log
    ```
 6. Andere Linux-servers: zet `configs/hk-log01/doorsturen.conf` op dezelfde manier neer (stap 4, met `doorsturen.conf`).
-7. Zet VM 128 in HA en in de Veeam-job. Installeer de Zabbix-agent en laat Zabbix de vrije ruimte op `/var/log` bewaken.
+7. Zet VM 128 in HA (staat erin) en in de Veeam-job. Laat PIM+ de vrije ruimte bewaken via SNMP (`snmpd` op hk-log01).
 
 **Let op:**
 - Zonder firewallregel F33 komen de logs van VLAN 20 niet aan in VLAN 30 (zie [training, kassa en HACCP](../ontwerp/training-kassa-haccp.md#regels)).
+- rsyslog draait op Ubuntu als gebruiker `syslog`, niet als root. Daarom is `syslog` eigenaar van `/var/log/ontvangen`. Is de map van root, dan ontvangt hk-log01 de regels wel, maar schrijft hij niets weg.
 - rsyslog op hk-haccp01 bewaart regels die niet weg kunnen (max. 200 MB) en stuurt ze later. Er gaat dus niets verloren als hk-log01 even uit staat.
-- De FortiGates kunnen ook naar hk-log01 loggen (Log & Report → Log Settings → Send logs to syslog, 10.1.30.41). Dat stelt Abdul in, als hij dat wil.
+- De FortiGates loggen naar de FortiAnalyzer (10.1.30.20). Die wordt nu ingericht.
 - Windows-servers sturen geen syslog. Daar is later NXLog of Windows Event Forwarding voor nodig.
+
+## Testen
+
+1. Op hk-haccp01:
+   ```bash
+   logger -t haccp "test van hk-haccp01"
+   ```
+2. Op hk-log01:
+   ```bash
+   sudo tail /var/log/ontvangen/haccp/$(date +%Y)/$(date +%F).log
+   ```
+3. Zet daarna op hk-log01 rsyslog even uit (`sudo systemctl stop rsyslog`), log in de HACCP-app uit en weer in, en zet rsyslog weer aan (`sudo systemctl start rsyslog`). Binnen een minuut staan de regels er alsnog. Zo zie je dat er niets verloren gaat.
+
+Ook inloggen, uitloggen, een opgeslagen meting en een correctie in de app komen als regel op hk-log01.
 
 ## Waar staat wat
 
@@ -79,7 +97,7 @@ Een aparte server die logregels van de andere servers ontvangt en bewaart. Begin
 
 - Elke nacht om 03:15 pakt `logserver-opruimen` de bestanden van gisteren in (`.log.gz`) en gooit weg wat ouder is dan de termijn.
 - Lezen: `sudo zgrep 'correctie' /var/log/ontvangen/haccp/2026/*.gz`
-- Alleen root en de groep `adm` kunnen de logs lezen. Inloggen op hk-log01 gaat via FortiPAM.
+- Alleen `syslog`, root en de groep `adm` kunnen de logs lezen. Inloggen op hk-log01 gaat via FortiPAM.
 
 ## Bestanden
 
@@ -91,4 +109,4 @@ Een aparte server die logregels van de andere servers ontvangt en bewaart. Begin
 | `doorsturen.conf` | Op de andere Linux-servers: `/etc/rsyslog.d/60-logserver.conf` |
 
 ---
-Laatst bijgewerkt: 15 december 2026
+Laatst bijgewerkt: 16 december 2026

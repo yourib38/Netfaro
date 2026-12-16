@@ -1,6 +1,6 @@
 # hk-erp01 – Odoo voor kassa en voorraad
 
-> **Nog niet gebouwd.** Hieronder staat het plan. Pas de waarden aan als het anders wordt gebouwd.
+> **Odoo draait** (16 december 2026). Hieronder staat hoe het gepland was. Wijkt iets af van wat er gebouwd is, pas het dan aan.
 
 Op deze VM draait Odoo 20 Community met de onderdelen Kassa (Point of Sale) en Voorraad (Inventory). Een verkoop in de winkel haalt meteen voorraad af. Waarom we hiervoor kozen, staat in [training, kassa en HACCP](../ontwerp/training-kassa-haccp.md).
 
@@ -8,12 +8,12 @@ Op deze VM draait Odoo 20 Community met de onderdelen Kassa (Point of Sale) en V
 
 | Instelling | Waarde |
 |---|---|
-| VM-ID / node | 104 / pve001 (in HA, regel `node1`) |
+| VM-ID / node | 104 / pve001 (in HA) |
 | Besturingssysteem | Ubuntu Server 24.04 LTS |
-| CPU / geheugen / schijf | 2 cores / 4 GB / 50 GB op `ceph-vm` (voorstel) |
+| CPU / geheugen / schijf | 2 sockets × 2 cores / 4 GB / 150 GB op `ceph-vm` |
 | Netwerk | `vmbr0`, VLAN Tag 20, VirtIO |
 | Gebruiker | `netfaro` (met sudo) |
-| Qemu Agent | aan |
+| Qemu Agent | uit |
 | Seriële poort | Serial Port 0, voor de xterm.js-console (plakken met Ctrl+Shift+V) |
 
 ## Netwerk
@@ -46,7 +46,7 @@ Op deze VM draait Odoo 20 Community met de onderdelen Kassa (Point of Sale) en V
 4. PostgreSQL 16 en Odoo 20 Community installeren.
 5. nginx ervoor zetten met het certificaat voor `hk-erp01.intern.kernvers.nl`.
 6. In Odoo de onderdelen Kassa en Voorraad installeren. Winkel 1 als locatie aanmaken, producten invoeren en een kassa voor winkel 1 aanmaken.
-7. Zabbix-agent installeren, de VM in HA zetten (regel `node1`) en toevoegen aan de Veeam-job.
+7. De VM in HA zetten (regel `node1`), toevoegen aan de Veeam-job en laten bewaken door PIM+ (SNMP).
 
 ## De kassa: w01-kassa01
 
@@ -61,7 +61,7 @@ Valt de verbinding weg, dan verkoopt de kassa door en stuurt hij de verkopen lat
 
 ## Firewall
 
-Zie [training, kassa en HACCP](../ontwerp/training-kassa-haccp.md#firewall): F26, F27, F28, F30, F31 en F32. Voor de kassa ook F29 (DNS).
+Zie [training, kassa en HACCP](../ontwerp/training-kassa-haccp.md#firewall). Op FGT-HQ-01 staan nu: regel 55 `F26-IT-Apps` (kantoor en wifi naar de apps), 41 `F08-Winkel-Kassa-ERP` (de kassa naar Odoo, HTTPS), 46 `F09-Winkel-HTTPS` en 56 `F29-Winkel-DNS`.
 
 ---
-Laatst bijgewerkt: 10 december 2026
+Laatst bijgewerkt: 16 december 2026

@@ -38,9 +38,9 @@ De vestiging komt uit het veld **Office location** (Kantoor) van het account: `W
 
 1. De app vraagt om één controlemeting. Koeling, vriezer en vitrine na 30 minuten, kern en ontvangst meteen.
 2. Is de controlemeting goed, dan is het klaar.
-3. Is de controlemeting ook fout, dan moet de medewerker een maatregel invullen. Het wordt een afwijking: rood in het beheerpanel en een ticket in Zammad via Zabbix.
+3. Is de controlemeting ook fout, dan moet de medewerker een maatregel invullen. Het wordt een afwijking: rood in het beheerpanel en een ticket in Zammad via PIM+.
 4. Wordt de controlemeting na 60 minuten nog niet gedaan, dan wordt het ook een afwijking.
-5. Een filiaalmanager of Kwaliteit handelt de afwijking af in het beheerpanel. Dan verdwijnt hij uit Zabbix.
+5. Een filiaalmanager of Kwaliteit handelt de afwijking af in het beheerpanel. Dan verdwijnt de melding in PIM+.
 
 Verpakking of houdbaarheidsdatum niet in orde bij ontvangst is meteen een afwijking.
 
@@ -49,7 +49,7 @@ Verpakking of houdbaarheidsdatum niet in orde bij ontvangst is meteen een afwijk
 | Eis | Zo doet de app het |
 |---|---|
 | Bewaartermijn 7 à 8 jaar | Alles blijft 8 jaar staan (instelbaar, nooit minder dan 7). De database weigert eerder wijzigen of verwijderen, ook buiten de app om. Eens per maand ruimt de server op wat ouder is (`haccp-opruimen.timer`). |
-| Back-up | Elke nacht om 01:30 een kopie in `/var/backups/haccp`, meteen gecontroleerd door hem uit te pakken (hersteltest). 35 dagen op de server, daarna Veeam, ook buiten het pand. Zabbix ziet het als de back-up mislukt. |
+| Back-up | Elke nacht om 01:30 een kopie in `/var/backups/haccp`, meteen gecontroleerd door hem uit te pakken (hersteltest). 35 dagen op de server, daarna Veeam, ook buiten het pand. PIM+ ziet het als de back-up mislukt. |
 | Wijzigingslog: wie heeft een meting aangepast | Een meting wordt nooit overschreven. Een correctie komt ernaast, met naam, tijd, oude en nieuwe waarde en reden. Beheer → Wijzigingslog, ook als Excel-bestand. Elke correctie staat ook in het logboek (met een keten van vingerafdrukken) en op de logserver [hk-log01](hk-log01.md). |
 | Papieren terugval weer in de app | De filiaalmanager drukt vooraf noodlijsten af (Beheer → Papieren lijst). Werkt de app niet, dan vult de winkel het papier in. Binnen een werkdag voert de filiaalmanager de lijst in, met de tijden van het papier. Die regels krijgen het label "papier", de naam van wie het invulde en wie het invoerde. Afwijkingen van het papier komen gewoon bij Afwijkingen. |
 
@@ -66,7 +66,7 @@ Verpakking of houdbaarheidsdatum niet in orde bij ontvangst is meteen een afwijk
 | Logs | journald, en via rsyslog naar de logserver hk-log01 |
 | Telefoon | PWA: manifest, iconen en service worker. Geen App Store nodig |
 | Offline | Registraties wachten op het toestel en gaan door als er weer verbinding is |
-| Melding | Zabbix leest `/status` elke minuut (alleen vanaf hk-pim01) |
+| Melding | PIM+ leest `/status` elke minuut (alleen vanaf hk-pim01) |
 | Geheimen | `/etc/haccp/haccp.env`, nooit op GitHub |
 
 | Map op de VM | Wat |
@@ -153,7 +153,7 @@ systemctl list-timers 'haccp-*'
    ```bash
    sudo haccp-beheer demo-data --dagen 14
    ```
-8. Zet VM 127 in HA (regel `node3`) en in de Veeam-job. Installeer de Zabbix-agent.
+8. Zet VM 127 in HA (staat erin) en in de Veeam-job. Laat PIM+ de app bewaken, zie [PIM+](#monitoring-met-pim-hk-pim01).
 9. Stuur de logs naar de logserver, zie [hk-log01](hk-log01.md#installeren).
 
 **Let op:**
@@ -190,34 +190,32 @@ Het secret vervangen (verlopen, of iemand anders heeft het gezien):
 **Let op:**
 - Een groep aan een app-rol koppelen kan alleen met Entra ID P1 of P2. Met Free koppel je personen.
 - MFA komt van Entra ID, niet van FortiToken. Net als bij Moodle.
-- hk-haccp01 moet `login.microsoftonline.com` en `graph.microsoft.com` kunnen bereiken (regel F32). De telefoons en pc's ook.
+- hk-haccp01 moet `login.microsoftonline.com` en `graph.microsoft.com` kunnen bereiken (regel 6, Servers-naar-Internet). De telefoons en pc's ook.
 - Maak geen screenshot van `haccp.env` of van het secret.
 
-## Zabbix (hk-pim01)
+## Monitoring met PIM+ (hk-pim01)
 
-1. Data collection → Hosts → hk-haccp01 → Items → Create item:
-   - Name: `HACCP status`, Type: HTTP agent, Key: `haccp.status`
-   - URL: `https://haccp.intern.kernvers.nl/status`
-   - Type of information: Text, Update interval: `1m`
-2. Discovery rules → Create discovery rule:
-   - Name: `HACCP vestigingen`, Type: Dependent item, Key: `haccp.vestigingen`, Master item: `HACCP status`
-   - Preprocessing: JSONPath `$.vestigingen`
-   - LLD macros: `{#VESTIGING}` = `$.code`, `{#NAAM}` = `$.naam`
-3. Item prototypes → Create item prototype:
-   - Name: `Open afwijkingen {#NAAM}`, Type: Dependent item, Key: `haccp.open[{#VESTIGING}]`, Master item: `HACCP status`
-   - Type of information: Numeric (unsigned)
-   - Preprocessing: JSONPath `$.vestigingen[?(@.code=='{#VESTIGING}')].open.first()`
-4. Trigger prototypes → Create trigger prototype:
-   - Name: `HACCP-afwijking in {#NAAM}`, Severity: High
-   - Expression: `last(/hk-haccp01/haccp.open[{#VESTIGING}])>0`
-5. Items → Create item:
-   - Name: `HACCP back-up gelukt`, Type: Dependent item, Key: `haccp.backup`, Master item: `HACCP status`
-   - Type of information: Numeric (unsigned), Preprocessing: JSONPath `$.backup.ok`
-6. Triggers → Create trigger:
-   - Name: `HACCP-back-up mislukt of ouder dan een dag`, Severity: High
-   - Expression: `last(/hk-haccp01/haccp.backup)=0`
+PIM+ leest elke minuut `https://haccp.intern.kernvers.nl/status`. Alleen hk-pim01 (10.1.30.30) en de server zelf mogen dat (`HACCP_STATUS_IPS` en nginx). Zo ziet het antwoord eruit:
 
-**Let op:** zet het rootcertificaat van Kernvers-CA op hk-pim01, anders weigert Zabbix de HTTPS-verbinding. De bestaande actie van Zabbix naar Zammad maakt het ticket.
+```json
+{
+  "open": 1,
+  "vestigingen": [{"code": "W01", "naam": "Winkel 01", "open": 1, "laatste": "Koelcel: 9,0 °C ..."}],
+  "backup": {"ok": 1, "leeftijd_uur": 8.5, "bestand": "haccp-2026-12-16-0130.db.gz"}
+}
+```
+
+| Wat PIM+ controleert | Melding als | Niveau |
+|---|---|---|
+| `open` per vestiging | groter dan 0 | Error: er is een HACCP-afwijking |
+| `backup.ok` | 0 | Critical: de back-up van vannacht is niet gelukt of ouder dan een dag |
+| De pagina zelf | geen antwoord | Critical: de app is niet bereikbaar |
+
+In PIM+ wordt dit een **PowerShell Script Event Monitor** op hk-pim01. Het script leest `/status` met `Invoke-RestMethod` en geeft een melding per winkel met een open afwijking, en een melding als `backup.ok` 0 is. De melding gaat per mail naar Zammad, en Zammad maakt er een ticket van.
+
+**Let op:**
+- Zet het rootcertificaat van Kernvers-CA op hk-pim01, anders weigert PowerShell de HTTPS-verbinding.
+- PIM+ wordt op dit moment ingericht. Het script en de precieze instellingen komen in [hk-pim01](hk-pim01.md) zodra ze klaar zijn.
 
 ## Op de telefoon zetten
 
@@ -245,14 +243,15 @@ Eigen Android-telefoon:
 
 ## Firewall
 
-| Regel | Waarom |
-|---|---|
-| F26 | Kantoor en medewerkers-wifi naar de app (443) |
-| F27 | Winkel (VLAN 220) naar de app (443) |
-| F30 | Zabbix (hk-pim01) naar de app (10050 en 443) |
-| F31 | Beheer (VLAN 30) naar de app (22 en 443) |
-| F32 | App naar internet (80 en 443): updates en inloggen bij Microsoft |
-| F33 | Servers (VLAN 20) naar de logserver hk-log01 (10.1.30.41), TCP 514 |
+Zo staat het op FGT-HQ-01 (16 december 2026):
+
+| Regel | Naam | Waarom |
+|---|---|---|
+| 55 | F26-IT-Apps | Kantoor en medewerkers-wifi naar de app (HTTPS) |
+| 46 | F09-Winkel-HTTPS | Winkelmedewerkers (VLAN 220) naar de servers (HTTPS) |
+| 20 | F05-Beheer-Servers | Beheer (VLAN 30), ook PIM+, naar de servers |
+| 6 | Servers-naar-Internet | App naar internet: updates en inloggen bij Microsoft |
+| 67 | F33-Servers-Syslog | Servers (VLAN 20) naar de logserver hk-log01, TCP en UDP 514 |
 
 ## Logs
 
@@ -265,4 +264,4 @@ Eigen Android-telefoon:
 | Kopie buiten deze server | Logserver [hk-log01](hk-log01.md), via `deploy/rsyslog-logserver.conf` |
 
 ---
-Laatst bijgewerkt: 15 december 2026
+Laatst bijgewerkt: 16 december 2026

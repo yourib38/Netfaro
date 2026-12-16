@@ -1,8 +1,8 @@
 # hk-lms01 – Moodle voor training
 
-> **Nog niet gebouwd.** Hieronder staat het plan. Pas de waarden aan als het anders wordt gebouwd.
+> **Nog niet gebouwd** (16 december 2026). Hieronder staat het plan. Pas de waarden aan als het anders wordt gebouwd.
 
-Op deze VM draait Moodle. Medewerkers loggen in met hun AD-account en zien welke training ze nog moeten doen. ICT ziet wie klaar is.
+Op deze VM draait Moodle. Medewerkers loggen in met hun Microsoft-account (Entra ID) en zien welke training ze nog moeten doen. ICT ziet wie klaar is.
 
 ## VM
 
@@ -32,43 +32,33 @@ Op deze VM draait Moodle. Medewerkers loggen in met hun AD-account en zien welke
 |---|---|
 | Moodle | 5.3 LTS (beveiligingsupdates tot oktober 2029) |
 | PHP | 8.3 met php-fpm. `max_input_vars = 5000`, extensie `sodium` aan |
-| Database | PostgreSQL 16 |
+| Database | PostgreSQL 17 uit de PGDG-repository. Moodle 5.3 wil 17 of nieuwer, en Ubuntu 24.04 heeft zelf 16 |
 | Webserver | nginx met HTTPS, certificaat van Kernvers-CA |
 | Gegevensmap | `/var/moodledata`, buiten de webmap |
 | Cron | elke minuut, als `www-data` |
 
 Let op: sinds Moodle 5.1 staan de webbestanden in de map `public` in de Moodle-map. nginx moet naar die map wijzen, anders krijg je een lege pagina of een lijst met bestanden.
 
-## Koppeling met AD
+## Inloggen met Entra ID
 
-**Inloggen:** Site administration → Plugins → Authentication → LDAP server.
+Besloten op 10 december 2026: Moodle logt in via Entra ID, niet via LDAPS. Dan is er geen serviceaccount `svc-moodle` nodig, en komt MFA van Entra ID.
 
-| Instelling | Waarde |
+| Wat | Instelling |
 |---|---|
-| Host URL | `ldaps://hk-dc01.intern.kernvers.nl;ldaps://hk-dc02.intern.kernvers.nl` |
-| Version | 3 |
-| User type | MS ActiveDirectory |
-| Contexts | `OU=Gebruikers,OU=Kernvers,DC=intern,DC=kernvers,DC=nl` |
-| Search subcontexts | Yes |
-| Distinguished name | `svc-moodle` (wachtwoord in Vaultwarden) |
-| User attribute | `sAMAccountName` |
+| Plugins | OpenID Connect (`auth_oidc`) en Microsoft 365 Integration (`local_o365`), branch `MOODLE_503_STABLE` |
+| App-registratie | `Moodle Kernvers`, single tenant (nog aanmaken in de tenant Kernvers) |
+| Redirect URI | `https://hk-lms01.intern.kernvers.nl/auth/oidc/` |
+| Graph, delegated | `openid`, `profile`, `email`, `offline_access`, `User.Read` |
+| Graph, application | `User.Read.All`, `Group.Read.All`, `Directory.Read.All`, met admin consent |
+| Gebruikers | Elk uur gesynchroniseerd uit Entra ID |
 
-**Trainingen klaarzetten:** Site administration → Plugins → Enrolments → LDAP enrolments.
+**Trainingen klaarzetten:** Entra-groep `app-training-...` → cohort in Moodle (cohort sync elke 5 minuten, geneste groepen tellen mee) → in de training de inschrijfmethode **Cohort sync**. External unenrol action: *Disable course enrolment*.
 
-| Instelling | Waarde |
-|---|---|
-| Role mapping, Student: context | `OU=Toepassingen,OU=Groepen,OU=Kernvers,DC=intern,DC=kernvers,DC=nl` |
-| Role mapping, Student: member attribute | `member` |
-| Member attribute uses dn | Yes |
-| Object class | `group` |
-| Course ID number | `cn` |
-| Nested groups | Yes, met Member of attribute `memberOf`. De trainingsgroepen bevatten `afd-`groepen, geen losse gebruikers |
-
-Elke training krijgt als Course ID number de naam van zijn AD-groep. Moodle zet de leden van die groep dan zelf in de training.
+**Let op:** MFA voor Moodle komt van Entra ID, niet van FortiToken. Dat wijkt af van het PoC-document.
 
 ## Trainingen in de PoC
 
-| Training | Course ID number | Voor wie | Inhoud |
+| Training | Groep in Entra ID | Voor wie | Inhoud |
 |---|---|---|---|
 | Phishing herkennen | `app-training-phishing` | Iedereen | Nepmail herkennen en melden |
 | Monteurs en leveranciers | `app-training-monteurs` | ICT, receptie, leveranciers | Toestemming via FortiPAM, alleen een laptop van Kernvers, geen USB-sticks in de fabriek |
@@ -83,15 +73,15 @@ Elke training krijgt als Course ID number de naam van zijn AD-groep. Moodle zet 
 1. VM aanmaken met de waarden hierboven en Ubuntu installeren.
 2. Vast IP, DNS en tijd instellen.
 3. Het rootcertificaat van Kernvers-CA in `/usr/local/share/ca-certificates/` zetten en `sudo update-ca-certificates` draaien.
-4. nginx, PHP 8.3 (php-fpm) en PostgreSQL 16 installeren.
+4. nginx, PHP 8.3 (php-fpm) en PostgreSQL 17 (PGDG) installeren.
 5. Moodle 5.3 installeren, met `/var/moodledata` als gegevensmap.
 6. De cron instellen.
-7. LDAP-inloggen en LDAP-inschrijven instellen (zie hierboven), daarna de drie trainingen maken.
-8. Zabbix-agent installeren, de VM in HA zetten (regel `node2`) en toevoegen aan de Veeam-job.
+7. De app-registratie in Entra ID maken, de twee plugins installeren en instellen (zie hierboven), daarna de drie trainingen maken.
+8. De VM in HA zetten (regel `node2`), toevoegen aan de Veeam-job en laten bewaken door PIM+ (SNMP).
 
 ## Firewall
 
-Zie [training, kassa en HACCP](../ontwerp/training-kassa-haccp.md#firewall): F26, F27, F30, F31 en F32.
+Het adresobject `hk-lms01` (10.1.20.60) staat al op FGT-HQ-01, in de groep `apps`. Regel 55 `F26-IT-Apps` laat kantoor en medewerkers-wifi er al bij. Zie ook [netwerk](../netwerk.md#firewallregels).
 
 ---
-Laatst bijgewerkt: 10 december 2026
+Laatst bijgewerkt: 16 december 2026
