@@ -86,7 +86,7 @@ In het PoC-document staat één FortiGate met een VDOM voor OT. Gebouwd zijn twe
 | IP-adres | Naam | VLAN | Wat |
 |---|---|---|---|
 | 10.1.12.10 | hk-pbx01 | 12 | FreePBX |
-| 10.1.20.60 | hk-lms01 | 20 | Moodle: training |
+| 10.1.20.60 | hk-lms01 | 20 | Moodle: training (adres voor medewerkers: training.intern.kernvers.nl) |
 | 10.1.40.22 | hk-worker02 | 40 | Veeam-worker voor pve002 |
 | 10.2.100.20 | fb-fdc01 | 100 | FortiDeceptor |
 | 10.101.210.10 | w01-kassa01 | 210 | Kassa winkel 1 |

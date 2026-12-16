@@ -1,0 +1,133 @@
+// Thema Kernvers: aanpassingen na Boost.
+// Bruine kop met het lichte logo, zoals de HACCP-app. De rest blijft Boost.
+
+@font-face {
+    font-family: "Source Sans 3";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("[[font:theme|source-sans-3-latin-400-normal.woff2]]") format("woff2");
+}
+@font-face {
+    font-family: "Source Sans 3";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("[[font:theme|source-sans-3-latin-600-normal.woff2]]") format("woff2");
+}
+@font-face {
+    font-family: "Source Sans 3";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("[[font:theme|source-sans-3-latin-700-normal.woff2]]") format("woff2");
+}
+
+// ---------------------------------------------------------------- kop
+.navbar.fixed-top {
+    background-color: $korst !important;
+    border-bottom: 0;
+    color: $meel;
+
+    // Kleuren van de knoppen in de kop (primaire navigatie, meldingen, taal, gebruiker).
+    --mds-text-subtle: #{$meel};
+    --mds-text-default: #ffffff;
+    --mds-bg-nav-pill-hover: #{$korst-diep};
+    --mds-bg-nav-pill-pressed: #{$korst-diep};
+    --mds-bg-nav-pill-selected: #{$korst-diep};
+    --mds-bg-interactive-primary-default: #{$graan};
+
+    .navbar-brand .logo {
+        height: 22px;
+    }
+
+    .nav-link,
+    .navbar-toggler,
+    .btn,
+    .icon,
+    .popover-region-toggle,
+    .usermenu .dropdown-toggle,
+    .login a,
+    .editmode-switch-form label,
+    .mds-nav-pill,
+    .mds-nav-pill:visited {
+        color: $meel;
+    }
+
+    .nav-link:hover,
+    .btn:hover,
+    .mds-nav-pill--selected,
+    .mds-nav-pill--selected:visited {
+        color: #ffffff;
+    }
+
+    .navbar-toggler-icon {
+        filter: invert(1);
+    }
+
+    .divider {
+        background-color: rgba(255, 255, 255, .25);
+    }
+
+    // Uitklapmenu's in de kop zijn wit: daar weer donkere tekst.
+    .dropdown-menu {
+        --mds-text-subtle: #{$inkt};
+        --mds-text-default: #{$inkt};
+
+        .dropdown-item,
+        .icon,
+        .mds-nav-pill,
+        .mds-nav-pill:visited {
+            color: $inkt;
+        }
+    }
+
+    .usermenu .avatars .userinitials {
+        background-color: $graan;
+        color: $korst-diep;
+    }
+}
+
+// ---------------------------------------------------------------- inlogscherm
+#page-login-index {
+    background-color: $werkblad;
+
+    #logoimage {
+        max-height: 56px;
+    }
+}
+
+// ---------------------------------------------------------------- inhoud
+a:hover {
+    color: $korst-diep;
+}
+
+// Voltooid-vinkjes en voortgangsbalken in de kleur van Kernvers.
+.progress-bar {
+    background-color: $korst;
+}
+
+// Linkerkant van het inlogscherm: bruin met het logo, geen foto van Moodle.
+body.pagelayout-login #page .login-layout-left {
+    background-image: none !important;
+    background-color: $korst;
+
+    &::after {
+        content: none !important;
+    }
+}
+
+.kernvers-loginpaneel {
+    background-color: transparent;
+    color: $meel;
+    margin-bottom: 0;
+
+    .kernvers-loginpaneel-logo {
+        height: 48px;
+        width: auto;
+    }
+
+    h1 {
+        color: #ffffff;
+    }
+}

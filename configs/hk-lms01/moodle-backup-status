@@ -1,0 +1,34 @@
+#!/bin/sh
+# Is de back-up van Moodle gelukt en niet ouder dan 26 uur?
+# Eerste regel: 1 (goed) of 0 (niet goed). Daarna de details.
+# PIM+ leest dit via SNMP (extend moodle-backup in snmpd.conf). Met de hand: moodle-backup-status
+# Komt in /usr/local/sbin/moodle-backup-status (installeren.sh).
+
+STATUS=/var/lib/moodle-backup/status
+MAX_UUR=26
+
+if [ ! -r "$STATUS" ]; then
+  echo 0
+  echo "Nog geen back-up gemaakt."
+  exit 1
+fi
+
+ok=$(sed -n 's/^ok=//p' "$STATUS")
+tijd=$(sed -n 's/^tijd=//p' "$STATUS")
+uur=$(( ($(date +%s) - ${tijd:-0}) / 3600 ))
+
+if [ "$ok" = "1" ] && [ "$uur" -lt "$MAX_UUR" ]; then
+  echo 1
+  echo "Laatste back-up gelukt, $uur uur geleden."
+  grep -v '^ok=\|^tijd=' "$STATUS"
+  exit 0
+fi
+
+echo 0
+if [ "$ok" = "1" ]; then
+  echo "Laatste back-up is $uur uur oud (meer dan $MAX_UUR)."
+else
+  echo "Laatste back-up is mislukt."
+fi
+grep -v '^ok=\|^tijd=' "$STATUS"
+exit 1

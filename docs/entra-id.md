@@ -33,7 +33,9 @@ De vestiging van een gebruiker staat in het veld **Office location** (bijvoorbee
 | App | Waarvoor | Zie |
 |---|---|---|
 | HACCP Kernvers | Inloggen op de HACCP-app, met app-rollen voor filiaalmanager, kwaliteit en beheerder | [hk-haccp01](servers/hk-haccp01.md#entra-id) |
-| Moodle Kernvers | Nog aanmaken, als Moodle gebouwd wordt | [hk-lms01](servers/hk-lms01.md#inloggen-met-entra-id) |
+| Moodle Kernvers | Nog aanmaken, als Moodle gebouwd wordt. Redirect URI `https://training.intern.kernvers.nl/auth/oidc/` | [hk-lms01](servers/hk-lms01.md#inloggen-met-entra-id) |
+
+Voor de trainingen in Moodle komen er vier groepen: `app-training-phishing`, `app-training-veilig-werken`, `app-training-wachtwoorden` en `app-training-monteurs`. Nog aanmaken.
 
 Secrets staan alleen in Vaultwarden en op de server zelf, nooit in deze repo.
 

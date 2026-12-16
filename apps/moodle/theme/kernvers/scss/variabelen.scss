@@ -1,0 +1,16 @@
+// Thema Kernvers: variabelen die vóór Boost geladen worden.
+// Kleuren uit het logo, dezelfde als in de HACCP-app (apps/haccp/haccp/static/css/haccp.css).
+
+$korst: #573219;        // bruin van de korst: kop, knoppen, links
+$korst-diep: #3d2210;   // donkerder bruin: hover
+$korst-licht: #f3ece6;  // licht bruin: vlakken
+$graan: #e0ad4f;        // geel van de graankorrel: accent
+$meel: #f6ecd9;         // licht: tekst op bruin
+$werkblad: #f0f0ed;     // achtergrond van het inlogscherm
+$inkt: #1d1c1a;         // tekst
+
+$primary: $korst;
+$body-color: $inkt;
+
+// Lettertype Source Sans 3, net als de HACCP-app. De bestanden staan in fonts/.
+$mds-font-family-base: "Source Sans 3";

@@ -1,20 +1,19 @@
 #!/usr/bin/env bash
-# Installeert Moodle 5.3 (training) op hk-lms01, Ubuntu Server 24.04.
+# Installeert Moodle 5.3 (training) op hk-lms01, Ubuntu Server 24.04. Of werkt de installatie bij.
 # Draai vanuit de map configs/hk-lms01:   sudo bash installeren.sh
-# Opnieuw draaien is veilig: database, config.php, gegevens en certificaat blijven staan.
+# Opnieuw draaien is veilig: database, config.php, gegevens, certificaat en instellingen blijven staan.
 # Uitleg en de stappen erna: docs/servers/hk-lms01.md
 set -euo pipefail
 
 # ---------------------------------------------------------------------------
-# Instellingen. Leeg = het script vraagt het als het draait.
-# Wachtwoorden staan hier nooit: het script vraagt het wachtwoord van de beheerder.
-ADRES=""            # adres van Moodle, zonder https://  (bijv. hk-lms01.intern.kernvers.nl)
-EXTRA_NAMEN=""      # extra namen op het certificaat, met een spatie ertussen. Mag leeg blijven.
-SITENAAM=""         # volledige naam van de site
-KORTE_NAAM=""       # korte naam van de site
-BEHEERDER=""        # gebruikersnaam van het beheeraccount in Moodle
-BEHEERDER_MAIL=""   # mailadres van het beheeraccount
-TAAL=""             # en of nl
+# Instellingen (gekozen door Youri, 16 december 2026). Leeg = het script vraagt het.
+# Wachtwoorden staan hier nooit: die vraagt het script.
+ADRES="training.intern.kernvers.nl"   # adres van Moodle voor medewerkers
+SITENAAM="Kernvers Training"
+KORTE_NAAM="Training"
+BEHEERDER="adm-youri"                 # beheeraccount in Moodle
+BEHEERDER_MAIL=""                     # mailadres van het beheeraccount
+TAAL="nl"                             # standaardtaal. Duits en Engels kunnen medewerkers zelf kiezen.
 # ---------------------------------------------------------------------------
 
 # Vast, uit docs/servers/hk-lms01.md
@@ -26,14 +25,19 @@ SERVERNAAM=hk-lms01.intern.kernvers.nl
 MOODLE=/var/www/moodle
 DATA=/var/moodledata
 PLUGINS=/opt/o365-moodle
+TRAININGEN=/opt/kernvers/trainingen
+BACKUPS=/var/backups/moodle
 TLS=/etc/moodle/tls
 TIJDSERVER=10.1.20.10
+PIM=10.1.30.30
 DB=moodle
 DB_GEBRUIKER=moodle
 
 BRON="$(cd "$(dirname "$0")" && pwd)"
-STAPPEN=12
+REPO="$(cd "$BRON/../.." && pwd)"
+STAPPEN=15
 stap() { echo; echo "== $1/$STAPPEN $2"; }
+moodle_php() { sudo -u www-data /usr/bin/php "$@"; }
 
 if [ "$(id -u)" -ne 0 ]; then
   echo "Draai dit met sudo: sudo bash installeren.sh"
@@ -60,6 +64,19 @@ vraag() {
   printf -v "$naam" '%s' "$antwoord"
 }
 
+vraag_geheim() {
+  # vraag_geheim VARIABELE "Vraag": twee keer typen, niet zichtbaar.
+  local naam=$1 tekst=$2 een="" twee=""
+  while true; do
+    read -r -s -p "   $tekst: " een; echo
+    read -r -s -p "   Nog een keer: " twee; echo
+    if [ -z "$een" ]; then echo "   Leeg. Opnieuw."; continue; fi
+    if [ "$een" != "$twee" ]; then echo "   Niet hetzelfde. Opnieuw."; continue; fi
+    break
+  done
+  printf -v "$naam" '%s' "$een"
+}
+
 stap 1 "Controleren"
 if ! curl -sS -o /dev/null --max-time 15 https://github.com; then
   echo "Geen verbinding met internet (github.com). Controleer IP, gateway, DNS en regel 6 op FGT-HQ-01."
@@ -67,47 +84,76 @@ if ! curl -sS -o /dev/null --max-time 15 https://github.com; then
 fi
 echo "   Internet werkt."
 
-stap 2 "Instellingen"
-WW=""
+stap 2 "Vragen (daarna loopt het script zonder vragen door)"
 if [ -f "$MOODLE/config.php" ]; then
   ADRES=$(sed -n "s|^\$CFG->wwwroot *= *'https://\([^']*\)';|\1|p" "$MOODLE/config.php")
   echo "   Moodle heeft al een config.php. Adres: https://$ADRES"
 fi
-[ -n "$ADRES" ] || vraag ADRES "Adres van Moodle, zonder https:// (bijv. $SERVERNAAM)"
+[ -n "$ADRES" ] || vraag ADRES "Adres van Moodle, zonder https://"
 ADRES=${ADRES#https://}; ADRES=${ADRES%/}
+
+WW=""
 if ! geinstalleerd; then
   [ -n "$SITENAAM" ]       || vraag SITENAAM "Volledige naam van de site"
   [ -n "$KORTE_NAAM" ]     || vraag KORTE_NAAM "Korte naam van de site"
   [ -n "$BEHEERDER" ]      || vraag BEHEERDER "Gebruikersnaam van de Moodle-beheerder"
-  [ -n "$BEHEERDER_MAIL" ] || vraag BEHEERDER_MAIL "Mailadres van de Moodle-beheerder"
-  while [ "$TAAL" != "en" ] && [ "$TAAL" != "nl" ]; do
-    read -r -p "Taal van de site (en of nl): " TAAL
-  done
+  [ -n "$BEHEERDER_MAIL" ] || vraag BEHEERDER_MAIL "Mailadres van de Moodle-beheerder ($BEHEERDER)"
   BEHEERDER=$(echo "$BEHEERDER" | tr '[:upper:]' '[:lower:]')
   echo
-  echo "   Adres:        https://$ADRES"
-  [ -z "$EXTRA_NAMEN" ] || echo "   Extra namen:  $EXTRA_NAMEN"
-  echo "   Site:         $SITENAAM ($KORTE_NAAM)"
-  echo "   Beheerder:    $BEHEERDER, $BEHEERDER_MAIL"
-  echo "   Taal:         $TAAL"
+  echo "   Adres:      https://$ADRES (en https://$SERVERNAAM)"
+  echo "   Site:       $SITENAAM ($KORTE_NAAM)"
+  echo "   Beheerder:  $BEHEERDER, $BEHEERDER_MAIL"
+  echo "   Taal:       $TAAL (Duits en Engels ook te kiezen)"
   read -r -p "Klopt dit? (j/n): " ok
   [ "$ok" = "j" ] || { echo "Gestopt. Er is nog niets veranderd."; exit 1; }
   echo
-  echo "   Wachtwoord van de beheerder. Minimaal 8 tekens, met een hoofdletter,"
-  echo "   een kleine letter, een cijfer en een leesteken. Zet het daarna in Vaultwarden."
+  echo "   Wachtwoord van $BEHEERDER. Minimaal 8 tekens, met een hoofdletter, een kleine letter,"
+  echo "   een cijfer en een leesteken. Zet het daarna in Vaultwarden."
   while true; do
-    read -r -s -p "   Wachtwoord: " WW; echo
-    read -r -s -p "   Nog een keer: " WW2; echo
-    if [ "$WW" != "$WW2" ]; then echo "   Niet hetzelfde. Opnieuw."; continue; fi
+    vraag_geheim WW "Wachtwoord"
     if [ ${#WW} -lt 8 ] || ! [[ $WW =~ [A-Z] ]] || ! [[ $WW =~ [a-z] ]] || ! [[ $WW =~ [0-9] ]] || ! [[ $WW =~ [^A-Za-z0-9] ]]; then
       echo "   Te zwak. Opnieuw."; continue
     fi
     break
   done
-  unset WW2
 fi
 
-stap 3 "Schijf, tijd en taal van de server"
+# SNMP voor PIM+: alleen vragen als het nog niet is ingesteld.
+SNMP_VERSIE=""
+if [ ! -f /etc/snmp/snmpd.conf.d/toegang.conf ]; then
+  echo
+  echo "   SNMP voor PIM+ (hk-pim01). Vraag de instellingen aan wie PIM+ inricht."
+  while [ "$SNMP_VERSIE" != "2c" ] && [ "$SNMP_VERSIE" != "3" ] && [ "$SNMP_VERSIE" != "later" ]; do
+    read -r -p "   SNMP-versie (2c, 3, of 'later'): " SNMP_VERSIE
+  done
+  if [ "$SNMP_VERSIE" = "2c" ]; then
+    vraag_geheim SNMP_COMMUNITY "Community"
+  elif [ "$SNMP_VERSIE" = "3" ]; then
+    vraag SNMP_GEBRUIKER "   SNMPv3-gebruiker"
+    echo "   Wachtwoorden: minimaal 8 tekens. Verificatie SHA, versleuteling AES."
+    vraag_geheim SNMP_AUTH "Wachtwoord voor verificatie (SHA)"
+    vraag_geheim SNMP_PRIV "Wachtwoord voor versleuteling (AES)"
+  fi
+fi
+
+# Mail: alleen vragen als er nog geen SMTP-server is ingesteld.
+SMTP_SERVER=""
+if ! geinstalleerd || [ -z "$(moodle_php "$MOODLE/admin/cli/cfg.php" --name=smtphosts 2>/dev/null)" ]; then
+  echo
+  echo "   Mail uit Moodle (nieuwe trainingen en herinneringen). Er moet een SMTP-server zijn."
+  read -r -p "   SMTP-server met poort, bijv. mail.voorbeeld.nl:587 (Enter = later): " SMTP_SERVER
+  if [ -n "$SMTP_SERVER" ]; then
+    SMTP_BEVEILIGING=""
+    while [ "$SMTP_BEVEILIGING" != "tls" ] && [ "$SMTP_BEVEILIGING" != "ssl" ]; do
+      read -r -p "   Beveiliging: tls (STARTTLS, meestal poort 587) of ssl (meestal poort 465): " SMTP_BEVEILIGING
+    done
+    vraag SMTP_GEBRUIKER "   Gebruikersnaam voor de SMTP-server"
+    vraag_geheim SMTP_WW "Wachtwoord voor de SMTP-server"
+    vraag SMTP_AFZENDER "   Afzender van de mail (bijv. training@...)"
+  fi
+fi
+
+stap 3 "Schijf, tijd en talen van de server"
 if vgs ubuntu-vg >/dev/null 2>&1; then
   vrij=$(vgs --noheadings --units g --nosuffix -o vg_free ubuntu-vg | tr -d ' ' | cut -d. -f1)
   if [ "${vrij:-0}" -ge 1 ]; then
@@ -119,13 +165,13 @@ timedatectl set-timezone Europe/Amsterdam
 install -d /etc/systemd/timesyncd.conf.d
 printf '[Time]\nNTP=%s\n' "$TIJDSERVER" > /etc/systemd/timesyncd.conf.d/kernvers.conf
 systemctl restart systemd-timesyncd
-locale-gen en_US.UTF-8 nl_NL.UTF-8 >/dev/null
+locale-gen en_US.UTF-8 nl_NL.UTF-8 de_DE.UTF-8 >/dev/null
 echo "   Tijdzone Europe/Amsterdam, tijd van $TIJDSERVER."
 
 stap 4 "Pakketten"
 apt-get update -qq
 DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
-  nginx git unzip curl rsync composer qemu-guest-agent postgresql-common \
+  nginx git unzip curl rsync composer qemu-guest-agent postgresql-common snmpd \
   php$PHP_VERSIE-fpm php$PHP_VERSIE-cli php$PHP_VERSIE-pgsql php$PHP_VERSIE-curl php$PHP_VERSIE-gd \
   php$PHP_VERSIE-intl php$PHP_VERSIE-mbstring php$PHP_VERSIE-xml php$PHP_VERSIE-zip php$PHP_VERSIE-soap \
   php$PHP_VERSIE-opcache >/dev/null
@@ -147,15 +193,22 @@ echo "   $(grep -o "release *= *'[^']*'" "$MOODLE/public/version.php")"
 # Sinds Moodle 5.1 komen de onderdelen van derden (map vendor) via Composer.
 (cd "$MOODLE" && COMPOSER_ALLOW_SUPERUSER=1 composer install -q --no-dev --classmap-authoritative --no-interaction)
 
-stap 7 "Plugins voor Entra ID: auth_oidc en local_o365 ($PLUGIN_BRANCH)"
+stap 7 "Plugins: Entra ID (auth_oidc, local_o365) en Kernvers (thema, meldingen)"
 if [ ! -d "$PLUGINS/.git" ]; then
   git clone -q --depth 1 --branch "$PLUGIN_BRANCH" https://github.com/microsoft/o365-moodle.git "$PLUGINS"
+else
+  git -C "$PLUGINS" pull -q --ff-only || echo "   Plugins van Microsoft bijwerken lukte niet, de oude versie blijft staan."
 fi
 rsync -a --delete --exclude .git "$PLUGINS/auth/oidc/" "$MOODLE/public/auth/oidc/"
 rsync -a --delete --exclude .git "$PLUGINS/local/o365/" "$MOODLE/public/local/o365/"
-chown -R root:root "$MOODLE"
-chmod -R u=rwX,go=rX "$MOODLE"
+rsync -a --delete "$REPO/apps/moodle/theme/kernvers/" "$MOODLE/public/theme/kernvers/"
+rsync -a --delete "$REPO/apps/moodle/local/kernvers/" "$MOODLE/public/local/kernvers/"
+install -d -m 755 /opt/kernvers
+rsync -a --delete "$REPO/apps/moodle/trainingen/" "$TRAININGEN/"
+chown -R root:root "$MOODLE" /opt/kernvers
+chmod -R u=rwX,go=rX "$MOODLE" /opt/kernvers
 echo "   auth_oidc $(grep -o "release = '[^']*'" "$MOODLE/public/auth/oidc/version.php"), local_o365 $(grep -o "release = '[^']*'" "$MOODLE/public/local/o365/version.php")"
+echo "   theme_kernvers $(grep -o "release *= *'[^']*'" "$MOODLE/public/theme/kernvers/version.php"), local_kernvers $(grep -o "release *= *'[^']*'" "$MOODLE/public/local/kernvers/version.php")"
 
 stap 8 "Database en config.php"
 install -d -o www-data -g www-data -m 2770 "$DATA"
@@ -227,12 +280,12 @@ install -m 644 "$BRON/php-moodle.ini" /etc/php/$PHP_VERSIE/fpm/conf.d/90-moodle.
 # De controle bij installeren en bijwerken draait op de opdrachtregel, en wil dit ook daar zien.
 printf '; Moodle (installeren.sh)\nmax_input_vars = 5000\n' > /etc/php/$PHP_VERSIE/cli/conf.d/90-moodle.ini
 systemctl enable -q php$PHP_VERSIE-fpm
+# Herstarten leegt ook de cache van PHP (OPcache), zodat nieuwe code meteen telt.
 systemctl restart php$PHP_VERSIE-fpm
 
 stap 10 "Certificaat en nginx"
 NAMEN="$ADRES"
 [ "$SERVERNAAM" = "$ADRES" ] || NAMEN="$NAMEN $SERVERNAAM"
-for n in $EXTRA_NAMEN; do NAMEN="$NAMEN $n"; done
 install -d -m 755 /etc/moodle
 install -d -m 700 "$TLS"
 if [ ! -f "$TLS/moodle.key" ]; then
@@ -254,35 +307,96 @@ nginx -t -q
 systemctl enable -q nginx
 systemctl reload nginx 2>/dev/null || systemctl restart nginx
 
-stap 11 "Moodle installeren"
+stap 11 "Moodle installeren of bijwerken"
 if geinstalleerd; then
-  echo "   Moodle is al geïnstalleerd, deze stap wordt overgeslagen."
+  echo "   Moodle staat er al. Nieuwe of bijgewerkte plugins worden geïnstalleerd."
+  moodle_php "$MOODLE/admin/cli/upgrade.php" --non-interactive >/tmp/moodle-bijwerken.log 2>&1 \
+    || { echo "   Bijwerken mislukt. Kijk in /tmp/moodle-bijwerken.log"; exit 1; }
 else
   echo "   Dit duurt een paar minuten."
-  sudo -u www-data /usr/bin/php "$MOODLE/admin/cli/install_database.php" \
+  # Eerst met een willekeurig wachtwoord: wat op de opdrachtregel staat, is even te zien met ps.
+  # Het echte wachtwoord gaat daarna via stdin (geheim.php).
+  moodle_php "$MOODLE/admin/cli/install_database.php" \
     --agree-license --lang="$TAAL" \
     --fullname="$SITENAAM" --shortname="$KORTE_NAAM" \
-    --adminuser="$BEHEERDER" --adminpass="$WW" --adminemail="$BEHEERDER_MAIL" >/tmp/moodle-installatie.log 2>&1 \
+    --adminuser="$BEHEERDER" --adminpass="Tijdelijk-$(openssl rand -hex 12)!" --adminemail="$BEHEERDER_MAIL" \
+    >/tmp/moodle-installatie.log 2>&1 \
     || { echo "   Installeren mislukt. Kijk in /tmp/moodle-installatie.log"; exit 1; }
+  printf '%s' "$WW" | moodle_php "$MOODLE/public/local/kernvers/cli/geheim.php" --gebruiker="$BEHEERDER"
   unset WW
-  sudo -u www-data /usr/bin/php "$MOODLE/admin/cli/cfg.php" --name=timezone --set=Europe/Amsterdam
-  echo "   Klaar. Log: /tmp/moodle-installatie.log"
+  echo "   Geïnstalleerd. Log: /tmp/moodle-installatie.log"
 fi
 
-stap 12 "Cron, logserver en controle"
+stap 12 "Moodle instellen: talen, thema, mail, back-up van cursussen"
+install -d -o root -g www-data -m 750 "$BACKUPS"
+install -d -o www-data -g www-data -m 2750 "$BACKUPS/cursussen"
+if [ -n "$SMTP_SERVER" ]; then
+  moodle_php "$MOODLE/admin/cli/cfg.php" --name=smtphosts --set="$SMTP_SERVER"
+  moodle_php "$MOODLE/admin/cli/cfg.php" --name=smtpsecure --set="$SMTP_BEVEILIGING"
+  moodle_php "$MOODLE/admin/cli/cfg.php" --name=smtpauthtype --set=LOGIN
+  moodle_php "$MOODLE/admin/cli/cfg.php" --name=smtpuser --set="$SMTP_GEBRUIKER"
+  moodle_php "$MOODLE/admin/cli/cfg.php" --name=noreplyaddress --set="$SMTP_AFZENDER"
+  printf '%s' "$SMTP_WW" | moodle_php "$MOODLE/public/local/kernvers/cli/geheim.php" --instelling=smtppass
+  unset SMTP_WW
+fi
+moodle_php "$MOODLE/public/local/kernvers/cli/inrichten.php"
+
+stap 13 "Trainingen"
+moodle_php "$MOODLE/public/local/kernvers/cli/trainingen.php" --map="$TRAININGEN"
+
+stap 14 "Cron, back-up, SNMP en logserver"
 install -m 644 "$BRON/moodle-cron" /etc/cron.d/moodle
+install -m 755 "$BRON/moodle-backup" /usr/local/sbin/moodle-backup
+install -m 755 "$BRON/moodle-backup-status" /usr/local/sbin/moodle-backup-status
+install -m 644 "$BRON/moodle-backup.service" "$BRON/moodle-backup.timer" /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable -q --now moodle-backup.timer
+if [ ! -f /var/lib/moodle-backup/status ]; then
+  echo "   Eerste back-up maken."
+  systemctl start moodle-backup.service || echo "   Eerste back-up mislukt. Kijk in: sudo journalctl -u moodle-backup -n 30"
+fi
+
+[ -f /etc/snmp/snmpd.conf.kernvers-origineel ] || cp /etc/snmp/snmpd.conf /etc/snmp/snmpd.conf.kernvers-origineel
+install -m 640 -o root -g Debian-snmp "$BRON/snmpd.conf" /etc/snmp/snmpd.conf
+install -d -m 755 /etc/snmp/snmpd.conf.d
+if [ "$SNMP_VERSIE" = "2c" ]; then
+  umask 077
+  printf '# Gemaakt door installeren.sh. Alleen hk-pim01 en de server zelf.\nrocommunity %s %s -V alles\nrocommunity %s 127.0.0.1 -V alles\n' \
+    "$SNMP_COMMUNITY" "$PIM" "$SNMP_COMMUNITY" > /etc/snmp/snmpd.conf.d/toegang.conf
+  umask 022
+  unset SNMP_COMMUNITY
+elif [ "$SNMP_VERSIE" = "3" ]; then
+  systemctl stop snmpd
+  umask 077
+  # snmpd zet deze regel bij het starten om in een versleuteld account en haalt hem dan weg.
+  printf 'createUser %s SHA "%s" AES "%s"\n' "$SNMP_GEBRUIKER" "$SNMP_AUTH" "$SNMP_PRIV" >> /var/lib/snmp/snmpd.conf
+  chown Debian-snmp:Debian-snmp /var/lib/snmp/snmpd.conf
+  printf '# Gemaakt door installeren.sh.\nrouser %s priv -V alles\n' "$SNMP_GEBRUIKER" > /etc/snmp/snmpd.conf.d/toegang.conf
+  umask 022
+  unset SNMP_AUTH SNMP_PRIV
+fi
+[ ! -f /etc/snmp/snmpd.conf.d/toegang.conf ] || { chown root:Debian-snmp /etc/snmp/snmpd.conf.d/toegang.conf; chmod 640 /etc/snmp/snmpd.conf.d/toegang.conf; }
+systemctl enable -q snmpd
+systemctl restart snmpd
+if [ -f /etc/snmp/snmpd.conf.d/toegang.conf ]; then
+  echo "   SNMP staat aan voor PIM+ ($PIM)."
+else
+  echo "   SNMP: nog geen toegang ingesteld. Draai dit script opnieuw als je de gegevens hebt."
+fi
+
 install -m 644 "$BRON/../hk-log01/doorsturen.conf" /etc/rsyslog.d/60-logserver.conf
 systemctl restart rsyslog
 logger -t moodle "hk-lms01: Moodle geïnstalleerd of bijgewerkt"
-sudo -u www-data /usr/bin/php "$MOODLE/admin/cli/cron.php" --keep-alive=0 >/dev/null 2>&1 || true
 
+stap 15 "Controle"
+moodle_php "$MOODLE/admin/cli/cron.php" --keep-alive=0 >/dev/null 2>&1 || true
 code=$(curl -sk --noproxy "*" -o /dev/null -w "%{http_code}" --resolve "$ADRES:443:127.0.0.1" "https://$ADRES/login/index.php" || true)
 echo
 if [ "$code" = "200" ]; then
   echo "Klaar. Moodle draait: https://$ADRES"
   echo
   echo "Nog doen (zie docs/servers/hk-lms01.md):"
-  echo "  1. DNS-record op hk-dc01."
+  echo "  1. DNS-records op hk-dc01 (hk-lms01 en training)."
   echo "  2. Certificaat: de aanvraag staat in /tmp/hk-lms01.csr. Laat die ondertekenen op hk-ca01"
   echo "     en zet hem neer met: sudo bash certificaat.sh"
   echo "  3. Entra ID koppelen."

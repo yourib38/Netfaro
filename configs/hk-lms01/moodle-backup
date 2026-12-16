@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# Back-up van Moodle op hk-lms01: de database en de gegevensmap, met een hersteltest.
+# Draait elke nacht via moodle-backup.timer (en na het opstarten als de server 's nachts uit stond).
+# Komt in /usr/local/sbin/moodle-backup (installeren.sh). Met de hand: sudo moodle-backup
+#
+# Naast deze back-up:
+# - maakt Moodle elke nacht van elke cursus een back-up (.mbz) in /var/backups/moodle/cursussen;
+# - neemt Veeam de hele VM mee.
+set -euo pipefail
+
+MAP=/var/backups/moodle
+DATA=/var/moodledata
+DB=moodle
+TEST_DB=moodle_hersteltest
+BEWAAR_DAGEN=35
+STATUS=/var/lib/moodle-backup/status
+
+nu=$(date +%F-%H%M)
+dump="$MAP/moodle-db-$nu.dump"
+tarbestand="$MAP/moodledata-$nu.tar.gz"
+umask 077
+install -d -m 755 /var/lib/moodle-backup
+
+schrijf_status() {
+  { echo "ok=$1"; echo "tijd=$(date +%s)"; echo "datum=$(date '+%F %T')"; shift; for regel in "$@"; do echo "$regel"; done; } > "$STATUS.nieuw"
+  chmod 644 "$STATUS.nieuw"
+  mv "$STATUS.nieuw" "$STATUS"
+}
+
+mislukt() {
+  schrijf_status 0 "fout=$1"
+  logger -t moodle-backup "MISLUKT: $1"
+  echo "Back-up mislukt: $1" >&2
+  sudo -u postgres dropdb --if-exists "$TEST_DB" 2>/dev/null || true
+  exit 1
+}
+
+if [ "$(id -u)" -ne 0 ]; then
+  echo "Draai dit met sudo: sudo moodle-backup"
+  exit 1
+fi
+
+# 1. Database. pg_dump maakt een kopie die klopt, ook terwijl Moodle gewoon draait.
+sudo -u postgres pg_dump -Fc -d "$DB" > "$dump" || mislukt "pg_dump"
+
+# 2. Gegevensmap (geüploade bestanden en taalpakketten). Cache en tijdelijke bestanden niet.
+tar -C /var -czf "$tarbestand" \
+  --exclude=moodledata/cache --exclude=moodledata/localcache \
+  --exclude=moodledata/temp --exclude=moodledata/sessions --exclude=moodledata/lock \
+  moodledata || mislukt "tar van $DATA"
+
+# 3. Hersteltest: de database terugzetten in een aparte testdatabase en kijken of hij compleet is.
+sudo -u postgres dropdb --if-exists "$TEST_DB" 2>/dev/null
+sudo -u postgres createdb -T template0 -E UTF8 "$TEST_DB" || mislukt "createdb $TEST_DB"
+sudo -u postgres pg_restore --no-owner --no-privileges -d "$TEST_DB" < "$dump" 2>/tmp/moodle-hersteltest.log || true
+cursussen=$(sudo -u postgres psql -d "$TEST_DB" -tAc "SELECT count(*) FROM mdl_course" 2>/dev/null || echo 0)
+gebruikers=$(sudo -u postgres psql -d "$TEST_DB" -tAc "SELECT count(*) FROM mdl_user" 2>/dev/null || echo 0)
+origineel=$(sudo -u postgres psql -d "$DB" -tAc "SELECT count(*) FROM mdl_course")
+sudo -u postgres dropdb --if-exists "$TEST_DB" 2>/dev/null
+[ "${cursussen:-0}" -ge 1 ] && [ "$cursussen" -eq "$origineel" ] \
+  || mislukt "hersteltest: $cursussen cursussen teruggezet, $origineel verwacht (zie /tmp/moodle-hersteltest.log)"
+tar -tzf "$tarbestand" >/dev/null || mislukt "hersteltest: $tarbestand is niet te lezen"
+
+# 4. Oude back-ups weg.
+find "$MAP" -maxdepth 1 \( -name 'moodle-db-*.dump' -o -name 'moodledata-*.tar.gz' \) -mtime +"$BEWAAR_DAGEN" -delete
+
+grootte=$(du -sh "$dump" "$tarbestand" | awk '{print $1}' | paste -sd/)
+schrijf_status 1 "database=$(basename "$dump")" "gegevens=$(basename "$tarbestand")" \
+  "cursussen=$cursussen" "gebruikers=$gebruikers" "grootte=$grootte"
+logger -t moodle-backup "gelukt: $(basename "$dump"), $(basename "$tarbestand"), hersteltest $cursussen cursussen, $gebruikers gebruikers"
+echo "Back-up gelukt: $dump en $tarbestand ($grootte). Hersteltest: $cursussen cursussen, $gebruikers gebruikers."

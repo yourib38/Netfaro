@@ -1,0 +1,17 @@
+{
+  "korte_naam": "training-wachtwoorden",
+  "naam": "Sterke wachtwoorden en inloggen met een tweede stap",
+  "groep": "app-training-wachtwoorden",
+  "minuten": 10,
+  "samenvatting": "<p>Hoe maak je een wachtwoord dat sterk is en dat je toch onthoudt? Waarom gebruik je de wachtwoordkluis van Kernvers? En wat doe je met de tweede stap bij het inloggen (MFA)? Twee korte lessen en een toets van 8 vragen. Duurt ongeveer 10 minuten.</p>",
+  "lessen": [
+    {"titel": "Les 1: Een sterk wachtwoord", "bestand": "les-1.html"},
+    {"titel": "Les 2: De tweede stap (MFA)", "bestand": "les-2.html"}
+  ],
+  "toets": {
+    "titel": "Toets: wachtwoorden en MFA",
+    "uitleg": "<p>8 vragen. Je hebt de training gehaald als je er 7 goed hebt. Je mag de toets zo vaak doen als je wilt.</p>",
+    "bestand": "toets.gift",
+    "nodig_goed": 7
+  }
+}

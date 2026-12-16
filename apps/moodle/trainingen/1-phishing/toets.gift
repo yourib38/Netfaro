@@ -1,0 +1,59 @@
+::Phishing 1::Je krijgt een mail van "Microsoft 365". Je wachtwoord verloopt vandaag, en met de knop "Wachtwoord behouden" kun je dat voorkomen. Wat doe je? {
+=Niet klikken en de mail melden bij de ICT-servicedesk#Goed. Een knop om je wachtwoord te "behouden" bestaat niet.
+~Op de knop klikken, anders kan ik straks niet meer werken#Juist die haast is bedoeld om je te laten klikken.
+~Antwoorden en vragen of de mail echt is#Een antwoord laat de oplichter weten dat jouw adres werkt.
+~De mail doorsturen naar collega's om ze te waarschuwen#Dan loopt de volgende ook het risico. Meld het bij ICT.
+}
+
+::Phishing 2::Waar zie je echt van wie een mail komt? {
+=Aan het mailadres achter de naam#Goed. De naam kan iedereen invullen, het adres niet.
+~Aan de naam die bovenaan staat#Die naam kan iedereen invullen.
+~Aan het logo in de mail#Een logo is zo gekopieerd.
+~Aan de handtekening onderaan#Een handtekening is zo nagemaakt.
+}
+
+::Phishing 3::Hoe zie je waar een link echt naartoe gaat, zonder te klikken? {
+=Met de muis op de link gaan staan en linksonder het adres lezen#Goed. Op je telefoon houd je de link lang ingedrukt.
+~De link kopiëren en in een nieuw tabblad openen#Dan open je de link toch.
+~Klikken en de pagina meteen weer sluiten#Eén klik kan al genoeg zijn.
+~Dat kan niet#Dat kan wel: ga met de muis op de link staan.
+}
+
+::Phishing 4::Een vaste leverancier mailt dat hij een nieuw rekeningnummer heeft. De factuur moet vandaag nog betaald worden. Wat doe je? {
+=De leverancier bellen op het nummer dat we al van hem hadden#Goed. Zo controleer je het via een tweede weg.
+~Het telefoonnummer uit de mail bellen#Dat nummer kan van de oplichter zijn.
+~Het nieuwe rekeningnummer meteen aanpassen, want het is een vaste leverancier#Dit is precies het trucje: een bekende naam en haast.
+~Op de mail antwoorden en om bevestiging vragen#Dan krijg je de bevestiging van de oplichter zelf.
+}
+
+::Phishing 5::Je telefoon vraagt of je een inlog wilt goedkeuren, maar je bent op dat moment niet aan het inloggen. Wat doe je? {
+=Afwijzen en melden bij de ICT-servicedesk#Goed. Iemand anders probeert in te loggen met jouw wachtwoord.
+~Goedkeuren, het is vast een update#Dan laat je de oplichter binnen.
+~Wegklikken en later goedkeuren#Nooit goedkeuren als je het niet zelf deed.
+~Goedkeuren en daarna je wachtwoord wijzigen#Na het goedkeuren is de oplichter al binnen.
+}
+
+::Phishing 6::Een mail zonder taalfouten is te vertrouwen. {F#Niet waar. Oplichters gebruiken vertaalprogramma's en AI. Een nepmail kan foutloos Nederlands zijn.#Klopt, het is niet waar. Ook foutloze mails kunnen nep zijn.}
+
+::Phishing 7::ICT vraagt soms per mail of telefoon om je wachtwoord, bijvoorbeeld bij onderhoud. {F#Niet waar. ICT vraagt nooit om je wachtwoord of een code.#Klopt, het is niet waar. ICT vraagt nooit om je wachtwoord of een code.}
+
+::Phishing 8::Welke bijlage is het meest verdacht? {
+=Een .html- of .zip-bestand dat je niet verwachtte#Goed. Onverwacht en een bestandstype dat vaak misbruikt wordt.
+~Een pdf van een collega die je zelf had gevraagd#Die verwachtte je. Toch goed om te blijven opletten.
+~Een foto die je zelf hebt opgevraagd#Die verwachtte je.
+~Een uitnodiging voor het werkoverleg in je agenda#Een gewone uitnodiging, tenzij hij je naar een inlogpagina stuurt.
+}
+
+::Phishing 9::Je hebt op een link geklikt en je wachtwoord ingevuld. Wat doe je als eerste? {
+=Het meteen melden bij de ICT-servicedesk en je wachtwoord wijzigen#Goed. Hoe sneller, hoe kleiner de schade. Je krijgt geen straf.
+~Niets, het is toch al gebeurd#Juist nu is snel melden belangrijk.
+~Wachten tot er iets vreemds gebeurt#Dan heeft de oplichter al tijd gehad.
+~De computer uitzetten en morgen verder kijken#Meld het meteen. ICT kan je account beschermen.
+}
+
+::Phishing 10::Iemand belt "namens de helpdesk" en vraagt om de code uit je app om "een probleem op te lossen". Wat doe je? {
+=Ophangen en zelf het bekende nummer van ICT bellen#Goed. Echte ICT vraagt nooit om je code.
+~De code geven als hij je naam en afdeling weet#Die gegevens zijn makkelijk te vinden.
+~De code geven, want de helpdesk mag dat#ICT vraagt nooit om je code.
+~Vragen of hij de vraag per mail wil sturen#Ook per mail geef je nooit een code.
+}

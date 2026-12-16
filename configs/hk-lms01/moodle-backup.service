@@ -1,0 +1,7 @@
+[Unit]
+Description=Back-up van Moodle: database en gegevensmap, met hersteltest
+After=postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/moodle-backup

@@ -1,0 +1,50 @@
+::Monteurs 1::Waardoor lag een productielijn van Kernvers in maart 31 uur stil? {
+=Door malware op de laptop van een servicemonteur#Goed.
+~Door een stroomstoring#Nee, het was malware op de laptop van een monteur.
+~Door een fout in een machine#Nee, het was malware op de laptop van een monteur.
+~Door een phishingmail op kantoor#Nee, het was malware op de laptop van een monteur.
+}
+
+::Monteurs 2::Een vaste monteur staat onverwacht aan de balie. Hij komt "even" een machine bijwerken. Er is geen afspraak. Wat doe je? {
+=Hem niet binnenlaten voordat Kernvers toestemming heeft gegeven#Goed. Ook een vaste monteur heeft elke keer toestemming nodig.
+~Binnenlaten, het is een vaste monteur#Ook een vaste monteur heeft elke keer toestemming nodig.
+~Binnenlaten als hij belooft snel klaar te zijn#Haast is geen reden om de regels over te slaan.
+~Hem zelf de weg naar de machine laten zoeken#Een monteur loopt nooit alleen rond.
+}
+
+::Monteurs 3::Hoe werkt een monteur op afstand aan een machine van Kernvers? {
+=Alleen via FortiPAM#Goed. FortiPAM houdt bij wie wanneer waar inlogt.
+~Met een eigen programma voor schermovername#Dat mag niet. Alleen via FortiPAM.
+~Via de gastenwifi#De gastenwifi komt niet bij de machines.
+~Via een kabel rechtstreeks in de machine#Dat mag niet. Alleen via FortiPAM.
+}
+
+::Monteurs 4::Een monteur wil een update van de fabrikant met een USB-stick in een machine zetten. Mag dat? {F#Nee. Er gaan geen USB-sticks in de fabriek. Een bestand voor een machine regel je eerst met ICT.#Klopt. Geen USB-sticks in de fabriek.}
+
+::Monteurs 5::Wanneer mag een monteur zijn eigen laptop gebruiken? {
+=Alleen als er speciale software nodig is en ICT toestemming geeft#Goed. Liefst werkt hij op een laptop van Kernvers.
+~Altijd, het is zijn eigen gereedschap#Liefst een laptop van Kernvers. Een eigen laptop alleen met toestemming van ICT.
+~Als hij zegt dat er een virusscanner op staat#Dat kan Kernvers niet controleren.
+~Als hij hem op de gastenwifi aansluit#Het gaat om de laptop zelf, niet alleen om het netwerk.
+}
+
+::Monteurs 6::Waar mag de aparte aansluiting voor leveranciers in de fabriek bij? {
+=Alleen bij FortiPAM#Goed. Nergens anders.
+~Bij alle machines#Nee, alleen bij FortiPAM.
+~Bij internet en de machines#Nee, alleen bij FortiPAM.
+~Bij de computers van kantoor#Nee, alleen bij FortiPAM.
+}
+
+::Monteurs 7::Een monteur houdt zich niet aan de regels. Wat doe je? {
+=Het werk stoppen en ICT bellen#Goed. Zo voorkom je dat de fabriek weer stil komt te liggen.
+~Laten gaan, hij is bijna klaar#Een paar minuten is genoeg voor malware.
+~Het achteraf in een mail aan ICT zetten#Dan is het al gebeurd. Stop het werk en bel.
+~Niets, het is zijn verantwoordelijkheid#Het is de fabriek van Kernvers.
+}
+
+::Monteurs 8::Wat gebeurt er na het bezoek van een monteur? {
+=De pas gaat terug en de toegang gaat weer dicht#Goed.
+~De toegang blijft open voor de volgende keer#Toegang staat alleen open als er toestemming is.
+~De monteur houdt zijn pas voor het volgende bezoek#De pas gaat terug.
+~Niets, de monteur meldt zich zelf af#Kernvers zorgt dat de pas terug is en de toegang dicht.
+}

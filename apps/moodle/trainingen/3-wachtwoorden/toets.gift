@@ -1,0 +1,45 @@
+::Wachtwoord 1::Welk wachtwoord is het sterkst? {
+=tegel paraplu oven fluit#Goed. Lang en vier woorden die niet bij elkaar horen.
+~Kernvers2026!#Bedrijfsnaam en jaartal worden als eerste geprobeerd.
+~P@ssw0rd#Kort en heel bekend, ondanks de rare tekens.
+~Jansen1985#Een naam en een jaartal zijn makkelijk te raden.
+}
+
+::Wachtwoord 2::Mag je je wachtwoord van Kernvers ook gebruiken voor een webwinkel? {F#Nee. Lekt de webwinkel je wachtwoord, dan proberen criminelen het ook bij Kernvers.#Klopt. Elk account krijgt een eigen wachtwoord.}
+
+::Wachtwoord 3::Hoe onthoud je al die verschillende wachtwoorden? {
+=Met de wachtwoordkluis van Kernvers#Goed. Jij onthoudt één wachtzin, de kluis de rest.
+~Op een briefje onder het toetsenbord#Daar kijkt iedereen als eerste.
+~In een Excel-bestand op het bureaublad#Wie in je computer komt, heeft dan alles.
+~Overal hetzelfde wachtwoord#Dan is één lek genoeg voor al je accounts.
+}
+
+::Wachtwoord 4::Een collega moet "even snel" iets opzoeken en vraagt je wachtwoord. Wat doe je? {
+=Je wachtwoord niet geven#Goed. Je wachtwoord is persoonlijk. Als het nodig is, regelt ICT toegang voor je collega.
+~Geven, het is maar even#Daarna weet je niet meer wie wat met je account deed.
+~Geven en daarna je wachtwoord wijzigen#Geef het gewoon niet.
+~Zelf inloggen en je collega achter je computer laten#Dan werkt je collega op jouw naam.
+}
+
+::Wachtwoord 5::Wat is MFA? {
+=Een tweede stap bij het inloggen, naast je wachtwoord#Goed. Bijvoorbeeld een melding of code op je telefoon.
+~Een extra lang wachtwoord#Nee, het is een tweede stap.
+~Een programma dat virussen zoekt#Dat is een virusscanner.
+~Inloggen zonder wachtwoord#Nee, het komt bovenop je wachtwoord.
+}
+
+::Wachtwoord 6::Je krijgt midden in de nacht vijf meldingen om een inlog goed te keuren. Wat doe je? {
+=Allemaal afwijzen, je wachtwoord wijzigen en het melden#Goed. Iemand probeert binnen te komen met jouw wachtwoord.
+~Eén keer goedkeuren, dan houdt het op#Dan is de aanvaller binnen. Daar hoopt hij op.
+~De app van je telefoon verwijderen#Meld het, dan helpt ICT je.
+~Niets doen en morgen kijken#Wijzig je wachtwoord en meld het meteen.
+}
+
+::Wachtwoord 7::Iemand die zegt dat hij van ICT is, vraagt om de code uit je app. Je mag die geven. {F#Niet waar. Geef een code nooit aan iemand anders. ICT vraagt er nooit om.#Klopt, het is niet waar. ICT vraagt nooit om je code.}
+
+::Wachtwoord 8::Je denkt dat een collega je wachtwoord heeft gezien. Wat doe je? {
+=Je wachtwoord meteen wijzigen#Goed. En meld het als je denkt dat er iets mee is gebeurd.
+~Niets, het is een collega#Ook dan is het verstandig om het te wijzigen.
+~Het wachtwoord wijzigen bij de volgende update#Doe het meteen.
+~Je collega vragen het te vergeten#Wijzig het, dan weet je het zeker.
+}

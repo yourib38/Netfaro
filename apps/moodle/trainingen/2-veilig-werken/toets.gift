@@ -1,0 +1,50 @@
+::Veilig 1::Je vindt op de parkeerplaats een USB-stick met het etiket "Salarissen 2026". Wat doe je? {
+=Niet insteken en inleveren bij ICT#Goed. Zulke sticks worden expres neergelegd.
+~Even insteken om te zien van wie hij is#Juist dat is de bedoeling van de oplichter.
+~Insteken op een computer in de kantine, dan is het niet jouw computer#Ook die computer zit op het netwerk van Kernvers.
+~Weggooien in de prullenbak#Beter inleveren bij ICT, dan weet ICT dat er sticks rondgaan.
+}
+
+::Veilig 2::Een leverancier geeft je op een beurs een USB-stick met een productfolder. Wat doe je? {
+=Niet zelf insteken en het aan ICT vragen#Goed. Ook een cadeau-stick kan besmet zijn, ook zonder dat de leverancier het weet.
+~Insteken, het is een bekende leverancier#Ook bij een bekende leverancier kan een stick besmet zijn.
+~Insteken op een machine in de fabriek, daar is het minst gevaarlijk#In de fabriek is het juist het gevaarlijkst.
+~De folder openen en de stick daarna formatteren#Insteken is al genoeg voor malware.
+}
+
+::Veilig 3::Mag je je telefoon opladen via de USB-poort van een bedieningsscherm in de fabriek? {F#Nee. In de fabriek gaat er niets in de machines, schermen of computers, ook geen telefoon.#Klopt. Gebruik een stopcontact.}
+
+::Veilig 4::Je loopt even weg van je computer om koffie te halen. Wat doe je? {
+=Je computer op slot zetten met Windows-toets + L#Goed. Ook als het maar even is.
+~Niets, je bent zo terug#Een minuut is genoeg voor iemand anders.
+~Je scherm uitzetten#Dan is je computer nog niet op slot.
+~Een collega vragen om op te letten#Op slot zetten is sneller en veiliger.
+}
+
+::Veilig 5::Je wilt een bestand met een collega delen. Wat is de goede manier? {
+=Via de gedeelde mappen van Kernvers (schijf S\:)#Goed.
+~Via een USB-stick#Gebruik geen USB-sticks voor bestanden.
+~Naar je privémail sturen en daar doorsturen#Werkbestanden horen niet in je privémail.
+~Via een gratis website voor het versturen van bestanden#Dan staan bestanden van Kernvers op een vreemde server.
+}
+
+::Veilig 6::Iemand zonder pas loopt vlak achter je aan en vraagt of je de deur even open wilt houden. Wat doe je? {
+=De deur niet openhouden en de weg naar de receptie wijzen#Goed. Ook als iemand vriendelijk is of de handen vol heeft.
+~De deur openhouden, dat is beleefd#Zo komt een onbekende zonder controle binnen.
+~De deur openhouden als hij een werkkleding aanheeft#Werkkleding is makkelijk na te maken.
+~Je eigen pas lenen#Je pas is persoonlijk.
+}
+
+::Veilig 7::Je computer vraagt om opnieuw op te starten voor updates. Wat doe je? {
+=Zo snel als het kan opnieuw opstarten#Goed. Updates dichten gaten waar aanvallers doorheen komen.
+~Uitstellen tot het weekend#Zo lang blijft het gat open.
+~De updates uitzetten, ze maken de computer traag#Zet updates nooit uit.
+~Negeren, de computer doet het nog#Zonder updates blijft het gat open.
+}
+
+::Veilig 8::Je bent je toegangspas kwijt, maar je denkt dat hij thuis ligt. Wat doe je? {
+=Het meteen melden#Goed. Ligt hij thuis, dan is er niets aan de hand. Ligt hij ergens anders, dan kan hij geblokkeerd worden.
+~Eerst een week thuis zoeken#Dan kan iemand anders een week met jouw pas naar binnen.
+~Niets, iemand anders kan er toch niets mee#Met een pas kom je het gebouw in.
+~Een collega vragen om je binnen te laten tot hij terug is#Meld het, dan krijg je zo nodig een tijdelijke pas.
+}

@@ -1,0 +1,17 @@
+{
+  "korte_naam": "training-monteurs",
+  "naam": "Monteurs en leveranciers",
+  "groep": "app-training-monteurs",
+  "minuten": 10,
+  "samenvatting": "<p>Voor ICT, de receptie en iedereen die monteurs of leveranciers ontvangt. Wat er in maart gebeurde, en de regels voor monteurs: toestemming, toegang via FortiPAM, een laptop van Kernvers en geen USB-sticks in de fabriek. Twee korte lessen en een toets van 8 vragen. Duurt ongeveer 10 minuten.</p>",
+  "lessen": [
+    {"titel": "Les 1: Wat er in maart gebeurde", "bestand": "les-1.html"},
+    {"titel": "Les 2: De regels voor monteurs en leveranciers", "bestand": "les-2.html"}
+  ],
+  "toets": {
+    "titel": "Toets: monteurs en leveranciers",
+    "uitleg": "<p>8 vragen. Je hebt de training gehaald als je er 7 goed hebt. Je mag de toets zo vaak doen als je wilt.</p>",
+    "bestand": "toets.gift",
+    "nodig_goed": 7
+  }
+}

@@ -10,7 +10,7 @@ Hier staat alles wat Netfaro IT bouwt voor de proof of concept (PoC) van Kernver
 
 | Map of bestand | Inhoud |
 |---|---|
-| [docs/ontwerp](docs/ontwerp) | Namen, IP-plan, VLAN's en de keuze voor [training, kassa en HACCP](docs/ontwerp/training-kassa-haccp.md) |
+| [docs/ontwerp](docs/ontwerp) | Namen, IP-plan, VLAN's, [alle VM's met IP-adres en besturingssysteem](docs/ontwerp/vm-overzicht.md) en de keuze voor [training, kassa en HACCP](docs/ontwerp/training-kassa-haccp.md) |
 | [docs/netwerk.md](docs/netwerk.md) | De FortiGates van IT en OT: interfaces, switches, wifi, VPN en firewallregels |
 | [docs/proxmox](docs/proxmox) | Het IT-cluster (Ceph, HA, onderhoud, gebruikers) en het [OT-cluster](docs/proxmox/ot-cluster.md) |
 | [docs/veeam](docs/veeam) | Back-up met Veeam, en de kopie naar de PBS van school |
@@ -24,6 +24,7 @@ Hier staat alles wat Netfaro IT bouwt voor de proof of concept (PoC) van Kernver
 | [docs/problemen-en-oplossingen.md](docs/problemen-en-oplossingen.md) | Wat er misging tijdens het bouwen, en hoe we het oplosten |
 | [configs](configs) | Configuratiebestanden, zonder wachtwoorden |
 | [apps/haccp](apps/haccp) | De HACCP-app: onze eigen app voor Kernvers |
+| [apps/moodle](apps/moodle) | Moodle: het thema van Kernvers, de meldingen en de trainingen |
 
 ## Stand van de bouw
 
@@ -50,7 +51,7 @@ Bijgewerkt op 16 december 2026.
 | HACCP-app (eigen app) | hk-haccp01 | Draait, versie 1.2.0, inloggen met Entra ID. Zie [hk-haccp01](docs/servers/hk-haccp01.md) |
 | Logserver | hk-log01 | Draait, ontvangt van hk-haccp01. Zie [hk-log01](docs/servers/hk-log01.md) |
 | FUXA en OpenPLC (fabriek) | ot-fuxa01, ot-plc01, ot-plc02 | Draait op het OT-cluster |
-| Training (Moodle) | hk-lms01 | Wordt gebouwd. Installatiescript in [configs/hk-lms01](configs/hk-lms01), zie [hk-lms01](docs/servers/hk-lms01.md) |
+| Training (Moodle) | hk-lms01 | Wordt gebouwd: https://training.intern.kernvers.nl. Script in [configs/hk-lms01](configs/hk-lms01), thema, meldingen en trainingen in [apps/moodle](apps/moodle). Zie [hk-lms01](docs/servers/hk-lms01.md) |
 | Winkel: netwerk, kassa en winkel-pc | | Nog niet gebouwd. Tunnels, VXLAN en regels staan al op FGT-HQ-01 |
 | Zammad, FreePBX | | Nog niet gebouwd |
 

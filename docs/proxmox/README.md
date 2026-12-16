@@ -88,6 +88,8 @@ apt update && apt full-upgrade -y
 | 128 | hk-log01 | pve001 | 30 | ja | Logserver |
 | 1000 | Test-Win | pve003 | 20 | nee | Testclient Windows 11, voor testen met de testaccounts |
 
+Besturingssysteem, grootte en IP-adres per VM: zie het [VM-overzicht](../ontwerp/vm-overzicht.md).
+
 VLAN 30 is untagged: een VM zonder VLAN Tag komt in VLAN 30.
 
 Alle schijven staan op `ceph-vm`. Ceph had op 16 december 408 GB aan gegevens, en gebruikt daarvoor 1,1 TB van de 12 TB ruwe ruimte (alles staat drie keer).

@@ -1,0 +1,17 @@
+{
+  "korte_naam": "training-veilig-werken",
+  "naam": "Veilig werken: USB-sticks en andere basisregels",
+  "groep": "app-training-veilig-werken",
+  "minuten": 10,
+  "samenvatting": "<p>De basisregels voor iedereen bij Kernvers: geen onbekende USB-sticks, je computer op slot als je wegloopt, en wat je doet met bezoekers en met een verloren telefoon of pas. Twee korte lessen en een toets van 8 vragen. Duurt ongeveer 10 minuten.</p>",
+  "lessen": [
+    {"titel": "Les 1: USB-sticks en andere apparaten", "bestand": "les-1.html"},
+    {"titel": "Les 2: Je werkplek en het gebouw", "bestand": "les-2.html"}
+  ],
+  "toets": {
+    "titel": "Toets: veilig werken",
+    "uitleg": "<p>8 vragen. Je hebt de training gehaald als je er 7 goed hebt. Je mag de toets zo vaak doen als je wilt.</p>",
+    "bestand": "toets.gift",
+    "nodig_goed": 7
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "korte_naam": "training-phishing",
+  "naam": "Phishing en nepmail herkennen",
+  "groep": "app-training-phishing",
+  "minuten": 15,
+  "samenvatting": "<p>Hoe herken je een nepmail, een nep-sms of een nep-telefoontje? En wat doe je als je twijfelt, of als je toch hebt geklikt? Drie korte lessen en een toets van 10 vragen. Duurt ongeveer 15 minuten.</p>",
+  "lessen": [
+    {"titel": "Les 1: Wat is phishing?", "bestand": "les-1.html"},
+    {"titel": "Les 2: Zo herken je een nepmail", "bestand": "les-2.html"},
+    {"titel": "Les 3: Twijfel? Zo doe je het", "bestand": "les-3.html"}
+  ],
+  "toets": {
+    "titel": "Toets: phishing herkennen",
+    "uitleg": "<p>10 vragen. Je hebt de training gehaald als je er 8 goed hebt. Je mag de toets zo vaak doen als je wilt.</p>",
+    "bestand": "toets.gift",
+    "nodig_goed": 8
+  }
+}
