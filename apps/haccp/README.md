@@ -1,6 +1,6 @@
 # HACCP-app voor Kernvers
 
-De eigen app van Netfaro IT (FR07). Medewerkers in de winkels en de fabriek registreren hierin temperaturen, schoonmaak, ontvangst van goederen en kerntemperaturen. Installeren, bijwerken, Entra ID, Zabbix en telefoons: zie [hk-haccp01](../../docs/servers/hk-haccp01.md). Handleidingen: [winkel](../../docs/handleidingen/haccp-medewerker.md) en [beheer](../../docs/handleidingen/haccp-beheerder.md).
+De eigen app van Netfaro IT (FR07). Medewerkers in de winkels en de fabriek registreren hierin temperaturen, schoonmaak, ontvangst van goederen en kerntemperaturen. Installeren, bijwerken, Entra ID, PIM+ en telefoons: zie [hk-haccp01](../../docs/servers/hk-haccp01.md). Handleidingen: [winkel](../../docs/handleidingen/haccp-medewerker.md) en [beheer](../../docs/handleidingen/haccp-beheerder.md).
 
 Versie 1.2.0 (15 december 2026): bewaartermijn van 8 jaar, nachtelijke back-up met hersteltest, wijzigingslog, papieren noodlijst invoeren, nieuw uiterlijk en testaccounts standaard uit.
 
