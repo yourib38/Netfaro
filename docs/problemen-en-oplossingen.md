@@ -10,6 +10,7 @@ Wat er misging tijdens het bouwen, en hoe we het oplosten. Kom je iets nieuws te
 | Wipe Disk lukt niet op de Ceph-schijven | Er staat nog LVM op van een oude installatie of een oude OSD | `vgs`, dan `vgchange -an <naam>` en `vgremove -f <naam>`. Nooit op de VG `pve`, want daar draait Proxmox zelf op |
 | De gewenste storage staat niet in de lijst bij een nieuwe VM | De pool `ceph-vm` bestond nog niet | Ceph → Pools → Create `ceph-vm` met Add as Storage aan |
 | `A dependency job for qemu-guest-agent.service failed` | Qemu Agent staat uit in Proxmox | VM → Options → QEMU Guest Agent aan, daarna Reboot via Proxmox |
+| Geen ping over de 10G-poorten, terwijl het IP-adres goed staat | De wijziging stond nog op "Pending" | Per node: System → Network → **Apply Configuration** |
 
 ## Netwerk, DNS en tijd
 
@@ -28,6 +29,23 @@ Wat er misging tijdens het bouwen, en hoe we het oplosten. Kom je iets nieuws te
 | Plakken werkt niet in de console | noVNC kan niet plakken | Linux: seriële console met xterm.js. Windows: Remote Desktop |
 | xterm.js blijft leeg | Er draait nog geen inlogscherm op de seriële poort | `sudo systemctl enable --now serial-getty@ttyS0.service` |
 | serial-getty start niet | `tty50` getypt in plaats van `ttyS0` | Hoofdletter S en het cijfer 0 |
+
+## Logserver (hk-log01)
+
+| Probleem | Oorzaak | Oplossing |
+|---|---|---|
+| `git clone`: `Could not resolve host`, en `ping 8.8.8.8`: `Network is unreachable` | In netplan stond bij de route het subnetmasker als gateway: `via: "255.255.255.0"` | `sudo sed -i 's/via: "255.255.255.0"/via: "10.1.30.1"/' /etc/netplan/*.yaml`, daarna `sudo netplan apply` |
+| `nc -zv 10.1.30.41 514` vanaf hk-haccp01 blijft hangen | De FortiGate liet syslog van VLAN 20 naar VLAN 30 nog niet door | Regels F33 en F34 op FGT-HQ-01 (regel 67 en 68) |
+| `nc` naar poort 514 geeft `Connection refused` | Er luisterde nog niets: de installer was nog niet gedraaid | `sudo bash installeren.sh` in `configs/hk-log01` |
+| De regels komen binnen, maar er verschijnt geen logbestand | rsyslog draait op Ubuntu als gebruiker `syslog`. De map `/var/log/ontvangen` was van root | `sudo chown -R syslog:adm /var/log/ontvangen`, in `50-ontvangen.conf` `fileOwner="syslog"`, dan `sudo systemctl restart rsyslog`. Staat nu in `installeren.sh` |
+
+## HACCP-app en Entra ID
+
+| Probleem | Oorzaak | Oplossing |
+|---|---|---|
+| `AADSTS7000215` bij inloggen met Microsoft | In `haccp.env` stond het Secret ID in plaats van de Value | In Entra ID een nieuw secret maken en de **Value** kopiëren. Die zie je maar één keer |
+| Het secret komt niet goed in `haccp.env` met `read` | De prompttekst werd vervangen door het secret, waardoor `read` mislukte | Met `sudo nano /etc/haccp/haccp.env` de regel `ENTRA_CLIENT_SECRET=` aanpassen |
+| Plakken in de xterm.js-console werkt niet met Ctrl+V | xterm.js gebruikt een andere toets | Ctrl+Shift+V |
 
 ## Vaultwarden
 
@@ -65,4 +83,4 @@ Wat er misging tijdens het bouwen, en hoe we het oplosten. Kom je iets nieuws te
 | Schijf S: verschijnt niet na `gpupdate /force` | Netwerkschijven worden alleen bij het inloggen gezet | `Y` bij de vraag om af te melden, en opnieuw inloggen. Controleren met `gpresult /r` |
 
 ---
-Laatst bijgewerkt: 10 december 2026
+Laatst bijgewerkt: 16 december 2026
