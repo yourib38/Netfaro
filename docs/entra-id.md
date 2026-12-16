@@ -48,7 +48,7 @@ Lotte en Jeroen zitten ook in de monteursgroep: de receptie ontvangt monteurs en
 | App | Waarvoor | Zie |
 |---|---|---|
 | HACCP Kernvers | Inloggen op de HACCP-app, met app-rollen voor filiaalmanager, kwaliteit en beheerder | [hk-haccp01](servers/hk-haccp01.md#entra-id) |
-| Moodle Kernvers | Inloggen op Moodle en de sync van gebruikers en groepen (aangemaakt 16 december 2026, admin consent gegeven). Redirect URI `https://training.intern.kernvers.nl/auth/oidc/`. Het secret wordt gemaakt bij het koppelen van Moodle | [hk-lms01](servers/hk-lms01.md#inloggen-met-entra-id) |
+| Moodle Kernvers | Inloggen op Moodle en de sync van gebruikers en groepen (aangemaakt 16 december 2026, admin consent gegeven). Redirect URI `https://training.intern.kernvers.nl/auth/oidc/`. Client secret `Moodle hk-lms01` gemaakt op 16 december 2026, geldig 24 maanden. Moodle is gekoppeld | [hk-lms01](servers/hk-lms01.md#inloggen-met-entra-id) |
 
 ## Groepen
 
