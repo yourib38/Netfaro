@@ -51,7 +51,7 @@ Bijgewerkt op 16 december 2026.
 | HACCP-app (eigen app) | hk-haccp01 | Draait, versie 1.2.0, inloggen met Entra ID. Zie [hk-haccp01](docs/servers/hk-haccp01.md) |
 | Logserver | hk-log01 | Draait, ontvangt van hk-haccp01. Zie [hk-log01](docs/servers/hk-log01.md) |
 | FUXA en OpenPLC (fabriek) | ot-fuxa01, ot-plc01, ot-plc02 | Draait op het OT-cluster |
-| Training (Moodle) | hk-lms01 | Geïnstalleerd (16 december 2026), nog zonder DNS, certificaat en Entra-koppeling: https://training.intern.kernvers.nl. Script in [configs/hk-lms01](configs/hk-lms01), thema, meldingen en trainingen in [apps/moodle](apps/moodle). Zie [hk-lms01](docs/servers/hk-lms01.md) |
+| Training (Moodle) | hk-lms01 | Geïnstalleerd (16 december 2026) met DNS en certificaat, nog zonder Entra-koppeling: https://training.intern.kernvers.nl. Script in [configs/hk-lms01](configs/hk-lms01), thema, meldingen en trainingen in [apps/moodle](apps/moodle). Zie [hk-lms01](docs/servers/hk-lms01.md) |
 | Winkel: netwerk, kassa en winkel-pc | | Nog niet gebouwd. Tunnels, VXLAN en regels staan al op FGT-HQ-01 |
 | Zammad, FreePBX | | Nog niet gebouwd |
 
