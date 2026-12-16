@@ -14,7 +14,9 @@ apt-get update -qq
 DEBIAN_FRONTEND=noninteractive apt-get install -y -qq rsyslog >/dev/null
 
 echo "== 2/4 Map voor de ontvangen logs"
-install -d -o root -g adm -m 750 /var/log/ontvangen
+# rsyslog draait als gebruiker syslog, dus syslog moet in deze map kunnen schrijven.
+install -d -o syslog -g adm -m 750 /var/log/ontvangen
+chown -R syslog:adm /var/log/ontvangen
 
 echo "== 3/4 Ontvangen op poort 514"
 install -m 644 50-ontvangen.conf /etc/rsyslog.d/50-ontvangen.conf
