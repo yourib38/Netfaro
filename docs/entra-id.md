@@ -28,6 +28,21 @@ Het domein bevat nog "netfaro", omdat het bij het aanmaken van de tenant zo is g
 
 De vestiging van een gebruiker staat in het veld **Office location** (bijvoorbeeld `W01` of `FAB`). De HACCP-app leest dat veld.
 
+### Testmedewerkers voor Moodle
+
+Nep-medewerkers met echte namen, zodat de PoC er echt uitziet. Aangemaakt op 16 december 2026 met een automatisch wachtwoord. Wil je met een van hen inloggen, reset dan eerst het wachtwoord in Entra (gebruiker openen, **Reset password**).
+
+| Naam | Account | Functie | Afdeling | Office location | Groepen |
+|---|---|---|---|---|---|
+| Sanne de Vries | `sanne.devries@kernvers.netfaro.nl` | Verkoopmedewerker | Winkels | W01 | iedereen |
+| Mark Jansen | `mark.jansen@kernvers.netfaro.nl` | Filiaalmanager | Winkels | W01 | iedereen |
+| Fatima El Amrani | `fatima.elamrani@kernvers.netfaro.nl` | HR-medewerker | HR | Hoofdkantoor | iedereen |
+| Bas van Dijk | `bas.vandijk@kernvers.netfaro.nl` | Medewerker kwaliteit | Kwaliteit | Fabriek | iedereen |
+| Lotte Bakker | `lotte.bakker@kernvers.netfaro.nl` | Receptioniste | Facilitair | Fabriek | iedereen, monteurs |
+| Jeroen Smit | `jeroen.smit@kernvers.netfaro.nl` | Teamleider technische dienst | Technische dienst | Fabriek | iedereen, monteurs |
+
+Lotte en Jeroen zitten ook in de monteursgroep: de receptie ontvangt monteurs en de technische dienst begeleidt ze in de fabriek.
+
 ## App-registraties
 
 | App | Waarvoor | Zie |
@@ -42,7 +57,7 @@ De vestiging van een gebruiker staat in het veld **Office location** (bijvoorbee
 | `app-training-iedereen` | Security, Assigned | Moodle: trainingen phishing, veilig werken en wachtwoorden |
 | `app-training-monteurs` | Security, Assigned | Moodle: training monteurs en leveranciers |
 
-Aangemaakt op 16 december 2026, nog zonder leden. Beheerders in Moodle: AdminKernvers (`AdminBrood@kernvers.netfaro.nl`) en Netfaro IT (gastaccount `info@netfaro.nl`).
+Aangemaakt op 16 december 2026. `app-training-iedereen` heeft 6 leden, `app-training-monteurs` 2 (zie de testmedewerkers hierboven). Wie in een groep zit, wordt in Moodle automatisch ingeschreven voor de trainingen van die groep. Beheerders in Moodle: AdminKernvers (`AdminBrood@kernvers.netfaro.nl`) en Netfaro IT (gastaccount `info@netfaro.nl`).
 
 Secrets staan alleen in Vaultwarden en op de server zelf, nooit in deze repo.
 
