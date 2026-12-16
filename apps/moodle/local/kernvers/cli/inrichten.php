@@ -81,6 +81,27 @@ cli_writeln('   Mail: ' . ($mailaan ? "aan, via $CFG->smtphosts" : 'uit (nog gee
 // Volledige namen van trainingen in het kruimelpad, niet de korte namen.
 zet('navshowfullcoursenames', 1);
 
+// Beheerders. Naast het nood-account (adm-youri) zijn dit accounts uit Entra ID. Die bestaan in Moodle pas
+// na de eerste keer inloggen of de gebruikerssync. Draai dit script daarna opnieuw (installeren.sh doet dat ook).
+// Een account telt als het de gebruikersnaam heeft, of (bij inloggen met Microsoft) het mailadres.
+$beheerders = [
+    'adminbrood@kernvers.netfaro.nl',                     // AdminKernvers
+    'info_netfaro.nl#ext#@infonetfaro.onmicrosoft.com',   // Netfaro IT (gastaccount in de tenant)
+    'info@netfaro.nl',                                    // Netfaro IT, als Moodle het mailadres als naam gebruikt
+];
+$admins = array_filter(explode(',', $CFG->siteadmins));
+[$innaam, $parnaam] = $DB->get_in_or_equal($beheerders, SQL_PARAMS_NAMED, 'naam');
+[$inmail, $parmail] = $DB->get_in_or_equal($beheerders, SQL_PARAMS_NAMED, 'mail');
+$sql = "SELECT id, username FROM {user}
+         WHERE deleted = 0 AND (LOWER(username) $innaam OR (auth = 'oidc' AND LOWER(email) $inmail))";
+foreach ($DB->get_records_sql($sql, $parnaam + $parmail) as $u) {
+    if (!in_array($u->id, $admins)) {
+        $admins[] = $u->id;
+        cli_writeln("   Beheerder gemaakt: $u->username");
+    }
+}
+zet('siteadmins', implode(',', array_unique($admins)));
+
 // Herinneringen voor trainingen: na 7 dagen, en daarna elke 7 dagen.
 if (get_config('local_kernvers', 'herinneringdagen') === false) {
     zet('herinneringdagen', 7, 'local_kernvers');

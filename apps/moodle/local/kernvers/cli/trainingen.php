@@ -71,7 +71,7 @@ foreach ($mappen as $jsonbestand) {
             'contextid' => context_system::instance()->id,
             'name' => $t->groep,
             'idnumber' => $t->groep,
-            'description' => 'Wie in de groep ' . $t->groep . ' in Entra ID zit, doet de training "' . $t->naam . '".',
+            'description' => 'Wie in de groep ' . $t->groep . ' in Entra ID zit, krijgt de trainingen van deze groep.',
             'descriptionformat' => FORMAT_PLAIN,
         ];
         $cohort->id = cohort_add_cohort($cohort);

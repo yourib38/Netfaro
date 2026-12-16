@@ -35,7 +35,7 @@ De vestiging van een gebruiker staat in het veld **Office location** (bijvoorbee
 | HACCP Kernvers | Inloggen op de HACCP-app, met app-rollen voor filiaalmanager, kwaliteit en beheerder | [hk-haccp01](servers/hk-haccp01.md#entra-id) |
 | Moodle Kernvers | Nog aanmaken, als Moodle gebouwd wordt. Redirect URI `https://training.intern.kernvers.nl/auth/oidc/` | [hk-lms01](servers/hk-lms01.md#inloggen-met-entra-id) |
 
-Voor de trainingen in Moodle komen er vier groepen: `app-training-phishing`, `app-training-veilig-werken`, `app-training-wachtwoorden` en `app-training-monteurs`. Nog aanmaken.
+Voor de trainingen in Moodle komen er twee groepen: `app-training-iedereen` en `app-training-monteurs`. Nog aanmaken. Beheerders in Moodle: AdminKernvers (`AdminBrood@kernvers.netfaro.nl`) en Netfaro IT (gastaccount `info@netfaro.nl`).
 
 Secrets staan alleen in Vaultwarden en op de server zelf, nooit in deze repo.
 

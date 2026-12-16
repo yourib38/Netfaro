@@ -98,9 +98,9 @@ Sinds Moodle 5.1 staan de webbestanden in de map `public` in de Moodle-map. ngin
 
 | Training | Groep in Entra ID (= cohort in Moodle) | Voor wie | Lessen | Toets |
 |---|---|---|---|---|
-| Phishing en nepmail herkennen | `app-training-phishing` | Iedereen | Wat is phishing, zo herken je een nepmail (met voorbeelden), wat doe je bij twijfel | 10 vragen, 8 goed |
-| Veilig werken: USB-sticks en andere basisregels | `app-training-veilig-werken` | Iedereen | USB-sticks en andere apparaten, je werkplek en het gebouw | 8 vragen, 7 goed |
-| Sterke wachtwoorden en inloggen met een tweede stap | `app-training-wachtwoorden` | Iedereen | Wachtzinnen en de wachtwoordkluis, MFA | 8 vragen, 7 goed |
+| Phishing en nepmail herkennen | `app-training-iedereen` | Iedereen | Wat is phishing, zo herken je een nepmail (met voorbeelden), wat doe je bij twijfel | 10 vragen, 8 goed |
+| Veilig werken: USB-sticks en andere basisregels | `app-training-iedereen` | Iedereen | USB-sticks en andere apparaten, je werkplek en het gebouw | 8 vragen, 7 goed |
+| Sterke wachtwoorden en inloggen met een tweede stap | `app-training-iedereen` | Iedereen | Wachtzinnen en de wachtwoordkluis, MFA | 8 vragen, 7 goed |
 | Monteurs en leveranciers | `app-training-monteurs` | ICT, receptie, wie monteurs ontvangt | Wat er in maart gebeurde, de regels (toestemming, FortiPAM, laptop van Kernvers, geen USB-sticks) | 8 vragen, 7 goed |
 
 - Een training is klaar als de toets gehaald is. De toets mag zo vaak als nodig. Na het inleveren zie je per vraag wat goed was en waarom.
@@ -119,15 +119,27 @@ Besloten op 10 december 2026: Moodle logt in via Entra ID, niet via LDAPS. Dan i
 | Graph, delegated | `openid`, `profile`, `email`, `offline_access`, `User.Read` |
 | Graph, application | `User.Read.All`, `Group.Read.All`, `Directory.Read.All`, met admin consent |
 | Gebruikers | Elk uur gesynchroniseerd uit Entra ID |
-| Groepen | `app-training-phishing`, `app-training-veilig-werken`, `app-training-wachtwoorden`, `app-training-monteurs` (nog aanmaken in Entra ID) |
+| Groepen | `app-training-iedereen` (phishing, veilig werken, wachtwoorden) en `app-training-monteurs` (nog aanmaken in Entra ID). Gekozen door Youri op 16 december 2026: 2 groepen in plaats van 1 per training |
 
-**Trainingen klaarzetten:** het script maakt per training een cohort met de naam van de groep, en schrijft dat cohort in. In `local_o365` koppel je de groep in Entra ID aan dat cohort (cohort sync elke 5 minuten, geneste groepen tellen mee). Wie uit de groep gaat, wordt uitgeschakeld in de training (*Disable course enrolment*): zijn voortgang blijft bewaard.
+**Trainingen klaarzetten:** het script maakt per groep een cohort met de naam van de groep, en schrijft dat cohort in bij de trainingen van die groep. In `local_o365` koppel je de groep in Entra ID aan dat cohort (cohort sync elke 5 minuten, geneste groepen tellen mee). Wie uit de groep gaat, wordt uitgeschakeld in de training (*Disable course enrolment*): zijn voortgang blijft bewaard.
+
+**Beheerders in Moodle** (Youri, 16 december 2026):
+
+| Account | Wat |
+|---|---|
+| AdminKernvers, `AdminBrood@kernvers.netfaro.nl` | Beheerder, logt in met Microsoft |
+| Netfaro IT, `info_netfaro.nl#EXT#@infonetfaro.onmicrosoft.com` | Beheerder, logt in met Microsoft (gastaccount in de tenant) |
+| `adm-youri` | Nood-account met een eigen wachtwoord (Vaultwarden), voor als inloggen met Microsoft niet werkt |
+
+De twee Microsoft-accounts bestaan in Moodle pas na de eerste keer inloggen of na de gebruikerssync. `inrichten.php` maakt ze dan beheerder: draai `installeren.sh` daarna nog een keer. Een gastaccount heeft een `#` in de naam, en dat staat Moodle standaard niet toe als gebruikersnaam. Daarom kijkt het script ook naar het mailadres (`info@netfaro.nl`).
 
 **Let op:** MFA voor Moodle komt van Entra ID, niet van FortiToken. Dat wijkt af van het PoC-document.
 
 ## Mail
 
-Moodle stuurt mail via een SMTP-server. Er is in de PoC geen eigen mailserver.
+Moodle stuurt mail via een SMTP-server. Er is in de PoC geen eigen mailserver, en er komt er ook geen bij.
+
+**Gekozen (Youri, 16 december 2026):** een mailbox bij de hosting van netfaro.nl (DirectAdmin), zoals `training@netfaro.nl`. Moodle verstuurt via de mailserver van die hosting (SMTP, poort 587 met STARTTLS). De mail komt alleen aan als de gebruikers in Entra ID een echt mailadres hebben (veld Email).
 
 - Het script vraagt de SMTP-server, gebruikersnaam, wachtwoord en afzender. Het wachtwoord gaat via stdin naar Moodle en komt niet op GitHub.
 - Zonder SMTP-server staat mail in Moodle uit. Anders geeft Moodle een foutmelding, bijvoorbeeld na het inleveren van een toets. De meldingen in Moodle zelf werken wel.
@@ -264,7 +276,7 @@ Maak eerst een back-up: `sudo moodle-backup`.
 | 6 `Servers-naar-Internet` | Installeren en updates (GitHub, PGDG, Packagist, moodle.org) en inloggen bij Microsoft | Ja |
 | 20 `F05-Beheer-Servers` | Beheer en PIM+ (SNMP, UDP 161) | Ja, controleren of SNMP erin zit |
 | 67 `F33-Servers-Syslog` | Logs naar hk-log01 | Ja |
-| Nieuw | hk-lms01 naar de SMTP-server (TCP 587 of 465) | Nee, als er een SMTP-server buiten het netwerk komt |
+| Nieuw | hk-lms01 naar de mailserver van de hosting van netfaro.nl (TCP 587) | Nee |
 
 ## Wie doet wat
 
@@ -272,7 +284,7 @@ Maak eerst een back-up: `sudo moodle-backup`.
 |---|---|
 | Youri | VM, Ubuntu, `installeren.sh`, certificaat, Entra ID |
 | Een domeinbeheerder | De DNS-records op hk-dc01 |
-| Abdul (firewall) | Regel voor mail (SMTP) zodra bekend is welke server. Controleren dat regel 20 SNMP toelaat van hk-pim01 naar hk-lms01 |
+| Abdul (firewall) | Regel van hk-lms01 naar de mailserver van netfaro.nl, TCP 587. Controleren dat regel 20 SNMP toelaat van hk-pim01 naar hk-lms01 |
 | Jesse (PIM+) | hk-lms01 toevoegen in PIM+, met de OID's hierboven. De SNMP-instellingen doorgeven aan Youri |
 | Iemand met `root` op Proxmox | VM 126 in HA en in de regel `node2` |
 | Wie Veeam beheert | Controleren dat VM 126 in de job van het IT-cluster staat |

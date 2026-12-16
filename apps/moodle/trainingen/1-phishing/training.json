@@ -1,7 +1,7 @@
 {
   "korte_naam": "training-phishing",
   "naam": "Phishing en nepmail herkennen",
-  "groep": "app-training-phishing",
+  "groep": "app-training-iedereen",
   "minuten": 15,
   "samenvatting": "<p>Hoe herken je een nepmail, een nep-sms of een nep-telefoontje? En wat doe je als je twijfelt, of als je toch hebt geklikt? Drie korte lessen en een toets van 10 vragen. Duurt ongeveer 15 minuten.</p>",
   "lessen": [

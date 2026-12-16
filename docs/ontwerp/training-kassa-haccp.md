@@ -33,6 +33,8 @@ IT-apparaten staan in Zammad (hk-zammad01, FR26). Daar verandert niets aan.
 
 De leden van de `app-`groepen zijn een voorstel.
 
+Gewijzigd op 16 december 2026: Moodle logt in via Entra ID. De groepen voor de trainingen staan daarom in Entra ID, niet in AD: `app-training-iedereen` en `app-training-monteurs`. Zie [hk-lms01](../servers/hk-lms01.md#trainingen).
+
 De HACCP-app logt in via Entra ID (14 december 2026). Daarom zijn `svc-haccp`, `app-haccp` en `app-haccp-kwaliteit` vervallen. De rollen zijn app-rollen in Entra ID en de vestiging komt uit het veld Kantoor. Zie [hk-haccp01](../servers/hk-haccp01.md).
 
 Certificaten: van `Kernvers-CA` (sjabloon WebServer), op de volledige naam, bijvoorbeeld `hk-lms01.intern.kernvers.nl`. De drie servers moeten het rootcertificaat van Kernvers-CA vertrouwen, anders werkt LDAPS niet.
