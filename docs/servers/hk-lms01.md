@@ -206,12 +206,11 @@ De SNMP-versie (2c of 3) en de community of het SNMPv3-account vraagt het script
 
 | Vraag | Waarom |
 |---|---|
-| Mailadres van `adm-youri` | Het beheeraccount in Moodle |
 | Wachtwoord van `adm-youri` (twee keer) | Minimaal 8 tekens met hoofdletter, kleine letter, cijfer en leesteken. Zet het in Vaultwarden |
 | SNMP-versie, en de community of het SNMPv3-account | Voor PIM+. `later` kan ook |
 | SMTP-server, beveiliging, gebruikersnaam, wachtwoord en afzender | Voor de mail. Enter = later |
 
-Het adres, de naam van de site (Kernvers Training / Training), de beheerder (`adm-youri`) en de taal (Nederlands) staan bovenin `installeren.sh`.
+Het adres, de naam van de site (Kernvers Training / Training), de beheerder (`adm-youri`, mailadres `youri.bochoven@infonetfaro.onmicrosoft.com`) en de taal (Nederlands) staan bovenin `installeren.sh`.
 
 **Let op:**
 - Ubuntu gebruikt bij het installeren maar een deel van de schijf. Het script vergroot dat zelf.

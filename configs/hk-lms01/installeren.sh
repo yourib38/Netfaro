@@ -12,7 +12,7 @@ ADRES="training.intern.kernvers.nl"   # adres van Moodle voor medewerkers
 SITENAAM="Kernvers Training"
 KORTE_NAAM="Training"
 BEHEERDER="adm-youri"                 # beheeraccount in Moodle
-BEHEERDER_MAIL=""                     # mailadres van het beheeraccount
+BEHEERDER_MAIL="youri.bochoven@infonetfaro.onmicrosoft.com"  # mailadres van het beheeraccount
 TAAL="nl"                             # standaardtaal. Duits en Engels kunnen medewerkers zelf kiezen.
 # ---------------------------------------------------------------------------
 
