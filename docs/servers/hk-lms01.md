@@ -114,12 +114,12 @@ Besloten op 10 december 2026: Moodle logt in via Entra ID, niet via LDAPS. Dan i
 | Wat | Instelling |
 |---|---|
 | Plugins | OpenID Connect (`auth_oidc`) en Microsoft 365 Integration (`local_o365`), versie 5.3.2, branch `MOODLE_503_STABLE`. Het script zet ze neer |
-| App-registratie | `Moodle Kernvers`, single tenant (nog aanmaken in de tenant Kernvers) |
+| App-registratie | `Moodle Kernvers`, single tenant. Aangemaakt op 16 december 2026, admin consent gegeven. Het client secret maak je bij het koppelen, en zet je meteen in Moodle (Site administration → Plugins → Authentication → OpenID Connect) |
 | Redirect URI | `https://training.intern.kernvers.nl/auth/oidc/` |
 | Graph, delegated | `openid`, `profile`, `email`, `offline_access`, `User.Read` |
 | Graph, application | `User.Read.All`, `Group.Read.All`, `Directory.Read.All`, met admin consent |
 | Gebruikers | Elk uur gesynchroniseerd uit Entra ID |
-| Groepen | `app-training-iedereen` (phishing, veilig werken, wachtwoorden) en `app-training-monteurs` (nog aanmaken in Entra ID). Gekozen door Youri op 16 december 2026: 2 groepen in plaats van 1 per training |
+| Groepen | `app-training-iedereen` (phishing, veilig werken, wachtwoorden) en `app-training-monteurs`. Aangemaakt in Entra ID op 16 december 2026, nog zonder leden |
 
 **Trainingen klaarzetten:** het script maakt per groep een cohort met de naam van de groep, en schrijft dat cohort in bij de trainingen van die groep. In `local_o365` koppel je de groep in Entra ID aan dat cohort (cohort sync elke 5 minuten, geneste groepen tellen mee). Wie uit de groep gaat, wordt uitgeschakeld in de training (*Disable course enrolment*): zijn voortgang blijft bewaard.
 
