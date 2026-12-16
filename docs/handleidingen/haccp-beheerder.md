@@ -51,12 +51,12 @@ Een medewerker krijgt geen rol. Iedereen met een winkel bij Office location kan 
 
 ![Afwijkingen](afbeeldingen/b2-afwijkingen.png)
 
-Een afwijking ontstaat als ook de controlemeting fout is, als de controlemeting te laat is, of als bij ontvangst de verpakking of datum niet klopt. Zabbix maakt dan een ticket in Zammad.
+Een afwijking ontstaat als ook de controlemeting fout is, als de controlemeting te laat is, of als bij ontvangst de verpakking of datum niet klopt. PIM+ geeft dan een melding, en Zammad maakt er een ticket van.
 
 1. Ga naar **Beheer** → **Afwijkingen**.
 2. Lees de afwijking en de maatregel van de winkel.
 3. Klik op **Afhandelen** en schrijf op hoe het is opgelost. Bijvoorbeeld: "Monteur is geweest, thermostaat vervangen".
-4. Klik op **Afwijking afhandelen**. De melding in Zabbix verdwijnt binnen een minuut.
+4. Klik op **Afwijking afhandelen**. De melding in PIM+ verdwijnt binnen een minuut.
 
 ## Een meting corrigeren
 
@@ -148,7 +148,7 @@ In de export staan ook controlemetingen, maatregelen, correcties, wat van papier
 
 - **Bewaartermijn:** 8 jaar, minimaal 7 (eis van Kernvers). Registraties, correcties, afwijkingen en het logboek kunnen in die tijd niet worden gewijzigd of verwijderd. De database houdt dat zelf tegen. Eens per maand ruimt de server op wat ouder is.
 - **Back-up:** elke nacht om 01:30. De server controleert de back-up meteen door hem uit te pakken en na te lopen. Veeam neemt de hele server daarna mee, ook naar buiten het pand.
-- **Zabbix:** staat de back-up niet op "In orde", dan komt er een ticket in Zammad.
+- **PIM+:** staat de back-up niet op "In orde", dan komt er een ticket in Zammad.
 
 Alleen de Beheerder kan de bewaartermijn aanpassen.
 
@@ -207,4 +207,4 @@ Onder **Beheer** → **Logboek** (alleen Beheerder) staat wie wanneer heeft inge
 | "Geen verbinding" blijft staan | Controleer de wifi. Wat is ingevuld, wacht op de telefoon en gaat vanzelf door. |
 
 ---
-Laatst bijgewerkt: 15 december 2026
+Laatst bijgewerkt: 16 december 2026
