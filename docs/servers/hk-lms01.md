@@ -1,6 +1,6 @@
 # hk-lms01 – Moodle voor training
 
-> **Wordt gebouwd** (16 december 2026). Het installatiescript staat in [configs/hk-lms01](../../configs/hk-lms01), het thema, de meldingen en de trainingen in [apps/moodle](../../apps/moodle). Pas de waarden aan als het anders wordt gebouwd.
+> **Geïnstalleerd** op 16 december 2026 met `installeren.sh` (commit 769d302). Moodle draait, de 4 trainingen staan erin en de eerste back-up is gelukt. Nog open: DNS-records, certificaat van hk-ca01, Entra ID koppelen (client secret), SMTP en SNMP (bij de vragen `later` gekozen). Het installatiescript staat in [configs/hk-lms01](../../configs/hk-lms01), het thema, de meldingen en de trainingen in [apps/moodle](../../apps/moodle).
 
 Op deze VM draait Moodle. Medewerkers loggen in met hun Microsoft-account (Entra ID), zien welke training ze nog moeten doen en krijgen een melding bij een nieuwe training en een herinnering als ze hem nog niet af hebben. ICT ziet wie klaar is.
 
@@ -15,11 +15,11 @@ Op deze VM draait Moodle. Medewerkers loggen in met hun Microsoft-account (Entra
 |---|---|
 | VM-ID / node | 126 / pve002 (in HA, regel `node2`) |
 | Besturingssysteem | Ubuntu Server 24.04 LTS |
-| CPU / geheugen / schijf | 2 cores / 4 GB / 50 GB op `ceph-vm` (voorstel) |
+| CPU / geheugen / schijf | 2 sockets × 2 cores / 4 GB / 100 GB op `ceph-vm` |
 | Netwerk | `vmbr0`, VLAN Tag 20, VirtIO |
 | Gebruiker | `netfaro` (met sudo) |
 | Qemu Agent | aan |
-| Seriële poort | Serial Port 0, voor de xterm.js-console (plakken met Ctrl+Shift+V) |
+| Seriële poort | Serial Port 0, voor de xterm.js-console (plakken met Ctrl+Shift+V). Toegevoegd, maar werkt pas na een herstart van de VM vanuit Proxmox. Tot dan: de noVNC-console |
 
 ### VM aanmaken in Proxmox
 
