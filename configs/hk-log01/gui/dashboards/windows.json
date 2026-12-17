@@ -570,8 +570,7 @@
       "uid": "loki-kernvers"
      },
      "expr": "topk(10, sum by (account) (count_over_time({soort=\"windows\", apparaat=~\"$apparaat\"} |= `EventID=4625:` | regexp `Logon Failed:.*?Account Name:(#011)+(?P<account>[^#]+)` [$__range])))",
-     "queryType": "instant",
-     "legendFormat": "{{account}}"
+     "queryType": "instant"
     }
    ],
    "fieldConfig": {
@@ -598,7 +597,7 @@
     "maxVizHeight": 26,
     "reduceOptions": {
      "calcs": [],
-     "fields": "/^Value$/",
+     "fields": "",
      "values": true
     }
    },

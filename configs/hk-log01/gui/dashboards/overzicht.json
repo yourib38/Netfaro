@@ -689,8 +689,7 @@
       "uid": "loki-kernvers"
      },
      "expr": "sum by (apparaat) (count_over_time({locatie=\"hoofdkantoor\"} != \"-- MARK --\" [1h]))",
-     "queryType": "instant",
-     "legendFormat": "{{apparaat}}"
+     "queryType": "instant"
     }
    ],
    "fieldConfig": {
@@ -722,7 +721,7 @@
     "maxVizHeight": 26,
     "reduceOptions": {
      "calcs": [],
-     "fields": "/^Value$/",
+     "fields": "",
      "values": true
     }
    },
@@ -775,8 +774,7 @@
       "uid": "loki-kernvers"
      },
      "expr": "sum by (apparaat) (count_over_time({locatie=\"fabriek\"} != \"-- MARK --\" [1h]))",
-     "queryType": "instant",
-     "legendFormat": "{{apparaat}}"
+     "queryType": "instant"
     }
    ],
    "fieldConfig": {
@@ -808,7 +806,7 @@
     "maxVizHeight": 26,
     "reduceOptions": {
      "calcs": [],
-     "fields": "/^Value$/",
+     "fields": "",
      "values": true
     }
    },
@@ -861,8 +859,7 @@
       "uid": "loki-kernvers"
      },
      "expr": "sum by (apparaat) (count_over_time({locatie=\"winkel-w01\"} != \"-- MARK --\" [1h]))",
-     "queryType": "instant",
-     "legendFormat": "{{apparaat}}"
+     "queryType": "instant"
     }
    ],
    "fieldConfig": {
@@ -894,7 +891,7 @@
     "maxVizHeight": 26,
     "reduceOptions": {
      "calcs": [],
-     "fields": "/^Value$/",
+     "fields": "",
      "values": true
     }
    },
@@ -1098,8 +1095,7 @@
       "uid": "loki-kernvers"
      },
      "expr": "sum by (apparaat) (count_over_time({locatie=~\".+\"}[24h])) unless sum by (apparaat) (count_over_time({locatie=~\".+\"}[15m]))",
-     "queryType": "instant",
-     "legendFormat": "{{apparaat}}"
+     "queryType": "instant"
     }
    ],
    "fieldConfig": {
@@ -1126,7 +1122,7 @@
     "maxVizHeight": 26,
     "reduceOptions": {
      "calcs": [],
-     "fields": "/^Value$/",
+     "fields": "",
      "values": true
     }
    },
@@ -1179,8 +1175,7 @@
       "uid": "loki-kernvers"
      },
      "expr": "sum by (apparaat) (count_over_time({locatie=\"onbekend\"}[24h]))",
-     "queryType": "instant",
-     "legendFormat": "{{apparaat}}"
+     "queryType": "instant"
     }
    ],
    "fieldConfig": {
@@ -1207,7 +1202,7 @@
     "maxVizHeight": 26,
     "reduceOptions": {
      "calcs": [],
-     "fields": "/^Value$/",
+     "fields": "",
      "values": true
     }
    },

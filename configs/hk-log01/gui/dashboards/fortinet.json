@@ -455,8 +455,7 @@
       "uid": "loki-kernvers"
      },
      "expr": "topk(10, sum by (bron) (count_over_time({soort=\"fortinet\", apparaat=~\"$apparaat\"} |= `action=\"deny\"` | regexp `srcip=(?P<bron>[0-9a-fA-F.:]+)` [$__range])))",
-     "queryType": "instant",
-     "legendFormat": "{{bron}}"
+     "queryType": "instant"
     }
    ],
    "fieldConfig": {
@@ -483,7 +482,7 @@
     "maxVizHeight": 26,
     "reduceOptions": {
      "calcs": [],
-     "fields": "/^Value$/",
+     "fields": "",
      "values": true
     }
    },
@@ -536,8 +535,7 @@
       "uid": "loki-kernvers"
      },
      "expr": "topk(10, sum by (bestemming) (count_over_time({soort=\"fortinet\", apparaat=~\"$apparaat\"} |= `action=\"deny\"` | regexp `dstip=(?P<bestemming>[0-9a-fA-F.:]+)` [$__range])))",
-     "queryType": "instant",
-     "legendFormat": "{{bestemming}}"
+     "queryType": "instant"
     }
    ],
    "fieldConfig": {
@@ -564,7 +562,7 @@
     "maxVizHeight": 26,
     "reduceOptions": {
      "calcs": [],
-     "fields": "/^Value$/",
+     "fields": "",
      "values": true
     }
    },
@@ -617,8 +615,7 @@
       "uid": "loki-kernvers"
      },
      "expr": "sum by (apparaat) (count_over_time({soort=\"fortinet\", apparaat=~\"$apparaat\"} != \"-- MARK --\" [$__range]))",
-     "queryType": "instant",
-     "legendFormat": "{{apparaat}}"
+     "queryType": "instant"
     }
    ],
    "fieldConfig": {
@@ -645,7 +642,7 @@
     "maxVizHeight": 26,
     "reduceOptions": {
      "calcs": [],
-     "fields": "/^Value$/",
+     "fields": "",
      "values": true
     }
    },
