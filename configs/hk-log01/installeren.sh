@@ -30,6 +30,10 @@ rsyslogd -N1 -f /etc/rsyslog.conf >/dev/null
 systemctl enable -q rsyslog
 systemctl restart rsyslog
 
+# De logserver logt ook zijn eigen regels (inloggen, sudo) in zijn eigen map: hoofdkantoor/linux/hk-log01.
+sed 's/target="10.1.30.41"/target="127.0.0.1"/' doorsturen.conf > /etc/rsyslog.d/60-logserver.conf
+systemctl restart rsyslog
+
 echo "== 4/4 Elke nacht inpakken en opruimen"
 install -m 755 logserver-opruimen /usr/local/sbin/logserver-opruimen
 install -m 644 logserver-opruimen.service logserver-opruimen.timer /etc/systemd/system/

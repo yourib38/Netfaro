@@ -20,6 +20,7 @@
     { "index": "10.1.20.70",    "value": "hoofdkantoor/linux/hk-haccp01" },
     { "index": "10.1.30.40",    "value": "hoofdkantoor/linux/hk-qdevice01" },
     { "index": "10.1.40.11",    "value": "hoofdkantoor/linux/hk-repo01" },
+    { "index": "127.0.0.1",     "value": "hoofdkantoor/linux/hk-log01" },
 
     { "index": "10.2.120.1",    "value": "fabriek/fortinet/fgt-ot-01" },
     { "index": "10.255.0.2",    "value": "fabriek/fortinet/fgt-ot-01" },
