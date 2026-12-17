@@ -122,7 +122,7 @@ Op **https://logs.intern.kernvers.nl** staan alle logs in een webpagina. Alleen 
 
 | Onderdeel | Wat het doet |
 |---|---|
-| Grafana | De GUI: dashboards en zoeken. Inloggen met Microsoft (Entra ID), app-registratie "Logserver Kernvers" |
+| Grafana | De GUI: dashboards en zoeken. Inloggen met Microsoft (Entra ID), app-registratie "Logserver Kernvers" (client-ID `cddab0f8-53f9-4e06-b96c-77bf82f13314`, toewijzing verplicht) |
 | Loki | Zoekmachine achter de GUI. Logs 1 jaar doorzoekbaar (`/var/lib/loki`) |
 | Alloy | Leest de mappen in `/var/log/ontvangen` en zet ze in Loki. De mappen blijven de echte bron |
 | nginx | HTTPS met een certificaat van Kernvers-CA, alleen voor 10.1.30.0/24 |

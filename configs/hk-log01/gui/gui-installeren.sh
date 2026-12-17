@@ -48,7 +48,7 @@ else
 fi
 install -m 640 -o root -g grafana grafana.ini /etc/grafana/grafana.ini
 if [ -n "$CID" ]; then
-  sed -i "s/^client_id = NOG-INVULLEN$/client_id = $CID/" /etc/grafana/grafana.ini
+  sed -i "/^\[auth.azuread\]/,/^\[/ s/^client_id = .*/client_id = $CID/" /etc/grafana/grafana.ini
   sed -i "/^\[auth.azuread\]/,/^\[/ s/^enabled = false$/enabled = $AAN/" /etc/grafana/grafana.ini
 fi
 if [ ! -s /etc/grafana/noodbeheer.wachtwoord ]; then

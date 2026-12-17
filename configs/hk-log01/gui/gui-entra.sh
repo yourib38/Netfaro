@@ -7,7 +7,9 @@ set -euo pipefail
 if [ "$(id -u)" -ne 0 ]; then echo "Draai dit met sudo: sudo bash gui-entra.sh"; exit 1; fi
 INI=/etc/grafana/grafana.ini
 
-read -r -p "Client-ID van de app-registratie (Application (client) ID): " CID
+CID_NU=$(awk '/^\[auth.azuread\]/{s=1} s && /^client_id = /{print $3; exit}' "$INI")
+read -r -p "Client-ID van de app-registratie [Enter = $CID_NU]: " CID
+CID=${CID:-$CID_NU}
 if ! [[ "$CID" =~ ^[0-9a-fA-F-]{36}$ ]]; then echo "Dat is geen geldig client-ID."; exit 1; fi
 read -r -s -p "Client secret (Value, je ziet niets terwijl je typt of plakt): " GEHEIM; echo
 if [ ${#GEHEIM} -lt 20 ]; then echo "Dat geheim is te kort. Gebruik de Value, niet de Secret ID."; exit 1; fi
