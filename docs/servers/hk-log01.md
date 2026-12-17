@@ -1,8 +1,8 @@
 # hk-log01 – Logserver
 
-> **Draait sinds 15 december 2026.** hk-haccp01 stuurt zijn logs al. De andere servers volgen.
+> **Draait sinds 15 december 2026.** hk-haccp01 stuurt zijn logs al. Vanaf 17 december komt het hele netwerk erop: FortiGates, Proxmox-nodes, Linux- en Windows-servers.
 
-Een aparte server die logregels van de andere servers ontvangt en bewaart. Begint met hk-haccp01, daarna de andere Linux-servers, de Windows-servers en de logs van de FortiAnalyzer.
+Een aparte server die de logregels van het hele netwerk ontvangt en bewaart, netjes per soort apparaat in een eigen map.
 
 ## Waarom een aparte server
 
@@ -14,7 +14,7 @@ Een aparte server die logregels van de andere servers ontvangt en bewaart. Begin
   - Windows heeft zelf geen syslog-server, dus er moet extra software op de domeincontroller.
 - **Klein en gratis.** Eén Ubuntu-VM met rsyslog. Geen licentie nodig.
 - **Later uit te breiden.** Willen jullie zoeken en dashboards, dan kan Graylog of Wazuh op deze server.
-- **Fortinet:** de FortiGates loggen naar de FortiAnalyzer (hk-faz01, wordt ingericht). Het plan is dat uiteindelijk alle logs ook op hk-log01 terechtkomen.
+- **Fortinet:** de FortiAnalyzer heeft geen licentie. Daarom sturen de FortiGates en FortiPAM hun logs zelf naar hk-log01 (syslog).
 
 ## VM
 
@@ -71,8 +71,8 @@ Een aparte server die logregels van de andere servers ontvangt en bewaart. Begin
 - Zonder firewallregel F33 komen de logs van VLAN 20 niet aan in VLAN 30 (zie [training, kassa en HACCP](../ontwerp/training-kassa-haccp.md#regels)).
 - rsyslog draait op Ubuntu als gebruiker `syslog`, niet als root. Daarom is `syslog` eigenaar van `/var/log/ontvangen`. Is de map van root, dan ontvangt hk-log01 de regels wel, maar schrijft hij niets weg.
 - rsyslog op hk-haccp01 bewaart regels die niet weg kunnen (max. 200 MB) en stuurt ze later. Er gaat dus niets verloren als hk-log01 even uit staat.
-- De FortiGates loggen naar de FortiAnalyzer (10.1.30.20). Die wordt nu ingericht.
-- Windows-servers sturen geen syslog. Daar is later NXLog of Windows Event Forwarding voor nodig.
+- De map hangt af van het IP-adres van de afzender, via `apparaten.json`. Een apparaat dat er niet in staat, komt in `onbekend/<ip-adres>`.
+- Windows heeft zelf geen syslog. Daarom draait op de Windows-servers NXLog Community Edition met `configs/hk-log01/nxlog.conf`.
 
 ## Testen
 
@@ -92,8 +92,15 @@ Ook inloggen, uitloggen, een opgeslagen meting en een correctie in de app komen 
 
 | Map | Wat | Hoe lang |
 |---|---|---|
-| `/var/log/ontvangen/<server>/<datum>.log` | Alles van die server, per dag | 1 jaar |
+| `/var/log/ontvangen/fortinet/<apparaat>/<datum>.log` | FortiGates (FGT-HQ-01, FGT-OT-01, winkel) en FortiPAM | 1 jaar |
+| `/var/log/ontvangen/proxmox/<node>/<datum>.log` | pve001 t/m pve005 | 1 jaar |
+| `/var/log/ontvangen/windows/<server>/<datum>.log` | Windows-servers (via NXLog) | 1 jaar |
+| `/var/log/ontvangen/linux/<server>/<datum>.log` | Linux-servers | 1 jaar |
+| `/var/log/ontvangen/fabriek/<server>/<datum>.log` | FUXA. De productielijnen (PLC's) sturen niets naar IT | 1 jaar |
+| `/var/log/ontvangen/onbekend/<ip-adres>/<datum>.log` | Afzender staat niet in `apparaten.json` | 1 jaar |
 | `/var/log/ontvangen/haccp/<jaar>/<datum>.log` | Het logboek van de HACCP-app (correcties, registraties, inloggen, back-ups) | 8 jaar |
+
+Nieuw apparaat: zet een regel in `/etc/rsyslog.d/apparaten.json` (IP-adres en map) en doe `sudo systemctl restart rsyslog`.
 
 - Elke nacht om 03:15 pakt `logserver-opruimen` de bestanden van gisteren in (`.log.gz`) en gooit weg wat ouder is dan de termijn.
 - Lezen: `sudo zgrep 'correctie' /var/log/ontvangen/haccp/2026/*.gz`
@@ -104,9 +111,11 @@ Ook inloggen, uitloggen, een opgeslagen meting en een correctie in de app komen 
 | Bestand in `configs/hk-log01` | Komt op hk-log01 in |
 |---|---|
 | `50-ontvangen.conf` | `/etc/rsyslog.d/50-ontvangen.conf` |
+| `apparaten.json` | `/etc/rsyslog.d/apparaten.json` (welk IP-adres in welke map) |
 | `logserver-opruimen` | `/usr/local/sbin/logserver-opruimen` |
 | `logserver-opruimen.service` en `.timer` | `/etc/systemd/system/` |
-| `doorsturen.conf` | Op de andere Linux-servers: `/etc/rsyslog.d/60-logserver.conf` |
+| `doorsturen.conf` | Op de Linux-servers en Proxmox-nodes: `/etc/rsyslog.d/60-logserver.conf` |
+| `nxlog.conf` | Op de Windows-servers: `C:\Program Files\nxlog\conf\nxlog.conf` |
 
 ---
-Laatst bijgewerkt: 16 december 2026
+Laatst bijgewerkt: 17 december 2026
