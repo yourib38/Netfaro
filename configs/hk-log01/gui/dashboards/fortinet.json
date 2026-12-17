@@ -478,15 +478,40 @@
     "showUnfilled": true,
     "valueMode": "text",
     "namePlacement": "left",
-    "sizing": "auto",
+    "sizing": "manual",
+    "minVizHeight": 16,
+    "maxVizHeight": 26,
     "reduceOptions": {
-     "calcs": [
-      "lastNotNull"
-     ],
-     "fields": "",
-     "values": false
+     "calcs": [],
+     "fields": "/^Value$/",
+     "values": true
     }
    },
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      }
+     }
+    },
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "Value",
+        "desc": true
+       }
+      ]
+     }
+    }
+   ],
    "id": 6,
    "gridPos": {
     "x": 0,
@@ -534,15 +559,40 @@
     "showUnfilled": true,
     "valueMode": "text",
     "namePlacement": "left",
-    "sizing": "auto",
+    "sizing": "manual",
+    "minVizHeight": 16,
+    "maxVizHeight": 26,
     "reduceOptions": {
-     "calcs": [
-      "lastNotNull"
-     ],
-     "fields": "",
-     "values": false
+     "calcs": [],
+     "fields": "/^Value$/",
+     "values": true
     }
    },
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      }
+     }
+    },
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "Value",
+        "desc": true
+       }
+      ]
+     }
+    }
+   ],
    "id": 7,
    "gridPos": {
     "x": 8,
@@ -590,15 +640,40 @@
     "showUnfilled": true,
     "valueMode": "text",
     "namePlacement": "left",
-    "sizing": "auto",
+    "sizing": "manual",
+    "minVizHeight": 16,
+    "maxVizHeight": 26,
     "reduceOptions": {
-     "calcs": [
-      "lastNotNull"
-     ],
-     "fields": "",
-     "values": false
+     "calcs": [],
+     "fields": "/^Value$/",
+     "values": true
     }
    },
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      }
+     }
+    },
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "Value",
+        "desc": true
+       }
+      ]
+     }
+    }
+   ],
    "id": 8,
    "gridPos": {
     "x": 16,

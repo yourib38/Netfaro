@@ -705,7 +705,7 @@
      "links": [
       {
        "title": "Logs bekijken",
-       "url": "/d/kernvers-zoeken/logs-zoeken?var-locatie=hoofdkantoor&var-apparaat=${__field.labels.apparaat}&${__url_time_range}"
+       "url": "/d/kernvers-zoeken/logs-zoeken?var-locatie=hoofdkantoor&var-apparaat=${__data.fields.apparaat}&${__url_time_range}"
       }
      ]
     },
@@ -717,15 +717,40 @@
     "showUnfilled": true,
     "valueMode": "text",
     "namePlacement": "left",
-    "sizing": "auto",
+    "sizing": "manual",
+    "minVizHeight": 16,
+    "maxVizHeight": 26,
     "reduceOptions": {
-     "calcs": [
-      "lastNotNull"
-     ],
-     "fields": "",
-     "values": false
+     "calcs": [],
+     "fields": "/^Value$/",
+     "values": true
     }
    },
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      }
+     }
+    },
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "Value",
+        "desc": true
+       }
+      ]
+     }
+    }
+   ],
    "id": 14,
    "gridPos": {
     "x": 0,
@@ -766,7 +791,7 @@
      "links": [
       {
        "title": "Logs bekijken",
-       "url": "/d/kernvers-zoeken/logs-zoeken?var-locatie=fabriek&var-apparaat=${__field.labels.apparaat}&${__url_time_range}"
+       "url": "/d/kernvers-zoeken/logs-zoeken?var-locatie=fabriek&var-apparaat=${__data.fields.apparaat}&${__url_time_range}"
       }
      ]
     },
@@ -778,15 +803,40 @@
     "showUnfilled": true,
     "valueMode": "text",
     "namePlacement": "left",
-    "sizing": "auto",
+    "sizing": "manual",
+    "minVizHeight": 16,
+    "maxVizHeight": 26,
     "reduceOptions": {
-     "calcs": [
-      "lastNotNull"
-     ],
-     "fields": "",
-     "values": false
+     "calcs": [],
+     "fields": "/^Value$/",
+     "values": true
     }
    },
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      }
+     }
+    },
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "Value",
+        "desc": true
+       }
+      ]
+     }
+    }
+   ],
    "id": 15,
    "gridPos": {
     "x": 8,
@@ -827,7 +877,7 @@
      "links": [
       {
        "title": "Logs bekijken",
-       "url": "/d/kernvers-zoeken/logs-zoeken?var-locatie=winkel-w01&var-apparaat=${__field.labels.apparaat}&${__url_time_range}"
+       "url": "/d/kernvers-zoeken/logs-zoeken?var-locatie=winkel-w01&var-apparaat=${__data.fields.apparaat}&${__url_time_range}"
       }
      ]
     },
@@ -839,15 +889,40 @@
     "showUnfilled": true,
     "valueMode": "text",
     "namePlacement": "left",
-    "sizing": "auto",
+    "sizing": "manual",
+    "minVizHeight": 16,
+    "maxVizHeight": 26,
     "reduceOptions": {
-     "calcs": [
-      "lastNotNull"
-     ],
-     "fields": "",
-     "values": false
+     "calcs": [],
+     "fields": "/^Value$/",
+     "values": true
     }
    },
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      }
+     }
+    },
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "Value",
+        "desc": true
+       }
+      ]
+     }
+    }
+   ],
    "id": 16,
    "gridPos": {
     "x": 16,
@@ -1022,9 +1097,9 @@
       "type": "loki",
       "uid": "loki-kernvers"
      },
-     "expr": "sum by (locatie, apparaat) (count_over_time({locatie=~\".+\"}[24h])) unless sum by (locatie, apparaat) (count_over_time({locatie=~\".+\"}[15m]))",
+     "expr": "sum by (apparaat) (count_over_time({locatie=~\".+\"}[24h])) unless sum by (apparaat) (count_over_time({locatie=~\".+\"}[15m]))",
      "queryType": "instant",
-     "legendFormat": "{{locatie}} / {{apparaat}}"
+     "legendFormat": "{{apparaat}}"
     }
    ],
    "fieldConfig": {
@@ -1046,15 +1121,40 @@
     "showUnfilled": true,
     "valueMode": "text",
     "namePlacement": "left",
-    "sizing": "auto",
+    "sizing": "manual",
+    "minVizHeight": 16,
+    "maxVizHeight": 26,
     "reduceOptions": {
-     "calcs": [
-      "lastNotNull"
-     ],
-     "fields": "",
-     "values": false
+     "calcs": [],
+     "fields": "/^Value$/",
+     "values": true
     }
    },
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      }
+     }
+    },
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "Value",
+        "desc": true
+       }
+      ]
+     }
+    }
+   ],
    "id": 19,
    "gridPos": {
     "x": 0,
@@ -1102,15 +1202,40 @@
     "showUnfilled": true,
     "valueMode": "text",
     "namePlacement": "left",
-    "sizing": "auto",
+    "sizing": "manual",
+    "minVizHeight": 16,
+    "maxVizHeight": 26,
     "reduceOptions": {
-     "calcs": [
-      "lastNotNull"
-     ],
-     "fields": "",
-     "values": false
+     "calcs": [],
+     "fields": "/^Value$/",
+     "values": true
     }
    },
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      }
+     }
+    },
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "Value",
+        "desc": true
+       }
+      ]
+     }
+    }
+   ],
    "id": 20,
    "gridPos": {
     "x": 8,
