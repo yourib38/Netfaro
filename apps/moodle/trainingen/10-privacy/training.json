@@ -1,0 +1,26 @@
+{
+  "korte_naam": "training-privacy",
+  "naam": "Privacy: klant- en personeelsgegevens",
+  "groepen": [
+    "app-training-kantoor",
+    "app-training-winkels"
+  ],
+  "minuten": 10,
+  "samenvatting": "<p>Wat zijn persoonsgegevens, hoe ga je er bij Kernvers mee om, en wat doe je als er iets misgaat? 2 korte lessen en een toets van 8 vragen. Duurt ongeveer 10 minuten.</p>",
+  "lessen": [
+    {
+      "titel": "Les 1: Wat zijn persoonsgegevens?",
+      "bestand": "les-1.html"
+    },
+    {
+      "titel": "Les 2: Zo ga je ermee om",
+      "bestand": "les-2.html"
+    }
+  ],
+  "toets": {
+    "titel": "Toets: privacy",
+    "uitleg": "<p>8 vragen. Je hebt de training gehaald als je er 7 goed hebt. Je mag de toets zo vaak doen als je wilt.</p>",
+    "bestand": "toets.gift",
+    "nodig_goed": 7
+  }
+}

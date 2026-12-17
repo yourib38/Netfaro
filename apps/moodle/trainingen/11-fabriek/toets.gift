@@ -1,0 +1,50 @@
+::Fabriek 1::Waarom heeft de fabriek een eigen netwerk? {
+=Zodat malware van het kantoor of van een laptop niet bij de machines kan komen#Goed.
+~Omdat het internet in de fabriek sneller moet zijn#Daar gaat het niet om.
+~Zodat medewerkers in de fabriek geen mail kunnen lezen#Daar gaat het niet om.
+~Omdat de machines geen internet nodig hebben#Dat is niet de reden.
+}
+
+::Fabriek 2::Staat de machine stil, dan mag je je telefoon opladen via de USB-poort van het bedieningsscherm. {F#Nee. Er gaat niets in de machines of schermen, ook niet als ze stilstaan.#Klopt. Gebruik een stopcontact.}
+
+::Fabriek 3::De netwerkkabel van een scanner zit los. Ernaast zit een vrij netwerkpunt. Wat doe je? {
+=Niet zelf insteken en het melden bij de technische dienst#Goed.
+~De kabel in het vrije punt steken#Een verkeerd netwerkpunt kan het netwerk verbinden met iets wat er niet hoort.
+~De kabel eruit trekken en meenemen#Meld het, dan lost de technische dienst het op.
+~Een eigen kabel halen#Sluit geen eigen kabels aan.
+}
+
+::Fabriek 4::Een collega wil op de bedieningscomputer van de lijn muziek luisteren via YouTube. Mag dat? {
+=Nee, die computer is alleen voor de machine#Goed.
+~Ja, als het geluid zacht staat#Het gaat om de veiligheid van de machine, niet om het geluid.
+~Ja, als de lijn stilstaat#Ook dan niet.
+~Ja, YouTube is veilig#Elke website is een risico voor de machine.
+}
+
+::Fabriek 5::Mag het wachtwoord van een bedieningsscherm op een briefje bij het scherm hangen? {
+=Nee#Goed. Dan kan iedereen inloggen.
+~Ja, dat is handig voor de volgende ploeg#Iedere ploeg logt in met een eigen account als dat kan.
+~Ja, als het briefje achter het scherm hangt#Ook dan niet.
+~Alleen in de nachtploeg#Ook dan niet.
+}
+
+::Fabriek 6::Op een bedieningsscherm verschijnt een venster dat de bestanden versleuteld zijn. Wat doe je? {
+=De machine stoppen als dat veilig kan, en de ploegleider, technische dienst en servicedesk bellen#Goed.
+~Het scherm herstarten#Dan verdwijnen sporen.
+~Het venster wegklikken en doorwerken#Dit is ernstig. Meld het meteen.
+~Wachten tot de volgende ploeg#Meld het meteen.
+}
+
+::Fabriek 7::Wat doe je bij de wissel van ploeg op een bedieningsscherm? {
+=Uitloggen, zodat de volgende met een eigen account inlogt#Goed.
+~Ingelogd laten, dat is sneller#Dan werkt de volgende ploeg op jouw naam.
+~Het scherm uitzetten#Uitloggen is genoeg, en uitzetten kan de machine storen.
+~Je wachtwoord aan de volgende geven#Nooit je wachtwoord delen.
+}
+
+::Fabriek 8::Wat is OT? {
+=De computers en besturingen die de machines aansturen#Goed.
+~De software voor mail en tekstverwerking#Dat is gewone IT.
+~De wifi voor gasten#Dat is iets anders.
+~Het rooster van de ploegen#Dat is iets anders.
+}

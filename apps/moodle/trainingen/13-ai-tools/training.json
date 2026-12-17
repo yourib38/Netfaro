@@ -1,0 +1,23 @@
+{
+  "korte_naam": "training-ai-tools",
+  "naam": "AI-tools zoals ChatGPT",
+  "groep": "app-training-iedereen",
+  "minuten": 8,
+  "samenvatting": "<p>AI-tools zijn handig, maar wat je erin typt, ben je kwijt. Wat mag je er wel en niet in zetten, en waarom controleer je altijd wat eruit komt? 2 korte lessen en een toets van 6 vragen. Duurt ongeveer 8 minuten.</p>",
+  "lessen": [
+    {
+      "titel": "Les 1: Wat gebeurt er met wat je intypt?",
+      "bestand": "les-1.html"
+    },
+    {
+      "titel": "Les 2: Wat mag wel en wat niet?",
+      "bestand": "les-2.html"
+    }
+  ],
+  "toets": {
+    "titel": "Toets: AI-tools",
+    "uitleg": "<p>6 vragen. Je hebt de training gehaald als je er 5 goed hebt. Je mag de toets zo vaak doen als je wilt.</p>",
+    "bestand": "toets.gift",
+    "nodig_goed": 5
+  }
+}

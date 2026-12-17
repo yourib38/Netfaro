@@ -3,6 +3,7 @@
 // Per training: een cursus in de categorie Trainingen, de lessen (pagina's), een toets (vragen uit toets.gift),
 // voltooiing (de training is klaar als de toets gehaald is) en inschrijving via een cohort.
 // Het cohort heet zoals de groep in Entra ID (app-training-...). Koppel die groep in local_o365 aan het cohort.
+// Een training hoort bij één groep ("groep") of bij meer groepen ("groepen": [...]).
 //
 // Gebruik (op hk-lms01):
 //   sudo -u www-data php /var/www/moodle/public/local/kernvers/cli/trainingen.php --map=/opt/kernvers/trainingen
@@ -55,7 +56,7 @@ $categorieid = $categorie->id;
 
 $studentrol = $DB->get_field('role', 'id', ['shortname' => 'student'], MUST_EXIST);
 $mappen = glob($map . '/*/training.json');
-sort($mappen);
+natsort($mappen); // 2-... voor 10-...
 
 foreach ($mappen as $jsonbestand) {
     $dir = dirname($jsonbestand);
@@ -64,18 +65,23 @@ foreach ($mappen as $jsonbestand) {
         cli_error("Kan $jsonbestand niet lezen.");
     }
 
-    // Cohort, ook als de training al bestaat.
-    $cohort = $DB->get_record('cohort', ['idnumber' => $t->groep, 'contextid' => context_system::instance()->id]);
-    if (!$cohort) {
-        $cohort = (object) [
-            'contextid' => context_system::instance()->id,
-            'name' => $t->groep,
-            'idnumber' => $t->groep,
-            'description' => 'Wie in de groep ' . $t->groep . ' in Entra ID zit, krijgt de trainingen van deze groep.',
-            'descriptionformat' => FORMAT_PLAIN,
-        ];
-        $cohort->id = cohort_add_cohort($cohort);
-        cli_writeln("Cohort $t->groep gemaakt.");
+    // Cohorten, ook als de training al bestaat. Eén per groep.
+    $groepen = !empty($t->groepen) ? $t->groepen : [$t->groep];
+    $cohorten = [];
+    foreach ($groepen as $groep) {
+        $cohort = $DB->get_record('cohort', ['idnumber' => $groep, 'contextid' => context_system::instance()->id]);
+        if (!$cohort) {
+            $cohort = (object) [
+                'contextid' => context_system::instance()->id,
+                'name' => $groep,
+                'idnumber' => $groep,
+                'description' => 'Wie in de groep ' . $groep . ' in Entra ID zit, krijgt de trainingen van deze groep.',
+                'descriptionformat' => FORMAT_PLAIN,
+            ];
+            $cohort->id = cohort_add_cohort($cohort);
+            cli_writeln("Cohort $groep gemaakt.");
+        }
+        $cohorten[$groep] = $cohort;
     }
 
     if ($DB->record_exists('course', ['shortname' => $t->korte_naam])) {
@@ -189,13 +195,15 @@ foreach ($mappen as $jsonbestand) {
         $samen->setMethod(COMPLETION_AGGREGATION_ALL);
         $samen->save();
 
-        // Inschrijven via het cohort (wie in de groep zit, komt erin).
-        enrol_get_plugin('cohort')->add_instance($course, [
-            'customint1' => $cohort->id,
-            'customint2' => 0,
-            'roleid' => $studentrol,
-            'name' => $t->groep,
-        ]);
+        // Inschrijven via de cohorten (wie in een van de groepen zit, komt erin).
+        foreach ($cohorten as $groep => $cohort) {
+            enrol_get_plugin('cohort')->add_instance($course, [
+                'customint1' => $cohort->id,
+                'customint2' => 0,
+                'roleid' => $studentrol,
+                'name' => $groep,
+            ]);
+        }
 
         rebuild_course_cache($course->id, true);
     } catch (\Throwable $e) {
@@ -205,7 +213,18 @@ foreach ($mappen as $jsonbestand) {
         cli_error("Training \"$t->naam\" maken mislukt: " . $e->getMessage());
     }
     cli_writeln("Training \"$t->naam\" gemaakt: " . count($t->lessen) . " lessen, toets met $aantal vragen "
-        . "(gehaald bij {$t->toets->nodig_goed} goed), inschrijving via cohort $t->groep.");
+        . "(gehaald bij {$t->toets->nodig_goed} goed), inschrijving via cohort " . implode(' en ', array_keys($cohorten)) . '.');
+}
+
+// Volgorde in de categorie gelijk aan de mappen (1, 2, ... 10). Moodle zet een nieuwe cursus anders bovenaan.
+$vorige = 0;
+foreach ($mappen as $jsonbestand) {
+    $t = json_decode(file_get_contents($jsonbestand));
+    $courseid = $DB->get_field('course', 'id', ['shortname' => $t->korte_naam, 'category' => $categorieid]);
+    if ($courseid) {
+        course_change_sortorder_after_course($courseid, $vorige);
+        $vorige = $courseid;
+    }
 }
 
 // Inschrijvingen van de cohorten bijwerken.

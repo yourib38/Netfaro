@@ -1,0 +1,23 @@
+{
+  "korte_naam": "training-bellers-bezoekers",
+  "naam": "Bellers en bezoekers die niet zijn wie ze zeggen",
+  "groep": "app-training-iedereen",
+  "minuten": 10,
+  "samenvatting": "<p>Oplichters bellen, of lopen gewoon binnen met een hesje aan. Hoe herken je het, en hoe zeg je vriendelijk \"even controleren\"? 2 korte lessen en een toets van 8 vragen. Duurt ongeveer 10 minuten.</p>",
+  "lessen": [
+    {
+      "titel": "Les 1: Aan de telefoon",
+      "bestand": "les-1.html"
+    },
+    {
+      "titel": "Les 2: Aan de balie en in het gebouw",
+      "bestand": "les-2.html"
+    }
+  ],
+  "toets": {
+    "titel": "Toets: bellers en bezoekers",
+    "uitleg": "<p>8 vragen. Je hebt de training gehaald als je er 7 goed hebt. Je mag de toets zo vaak doen als je wilt.</p>",
+    "bestand": "toets.gift",
+    "nodig_goed": 7
+  }
+}

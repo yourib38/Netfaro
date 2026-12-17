@@ -1,0 +1,36 @@
+::Bestanden 1::Waar sla je een werkbestand op? {
+=Op schijf S\:, in de map van je afdeling#Goed.
+~Op je bureaublad#Daar wordt geen back-up van gemaakt.
+~Op een USB-stick#Die raak je kwijt, en er is geen back-up.
+~In je eigen Google Drive#Werkbestanden horen niet in je eigen opslag.
+}
+
+::Bestanden 2::Van bestanden op je bureaublad wordt elke werkdag een back-up gemaakt. {F#Nee. Alleen wat op S\: staat, wordt geback-upt.#Klopt. Zet je werk daarom op S\:.}
+
+::Bestanden 3::Je wilt een bestand delen met een collega. Hoe doe je dat? {
+=Het in de juiste map op S\: zetten en vertellen waar het staat#Goed.
+~Het als bijlage mailen#Dan ontstaan er verschillende kopieën.
+~Het op een USB-stick zetten#Gebruik geen USB-sticks.
+~Het via je privémail sturen#Werkbestanden horen niet in je privémail.
+}
+
+::Bestanden 4::Je hebt per ongeluk een belangrijk bestand overschreven. Wat doe je? {
+=Het snel melden bij de servicedesk, met de naam, de map en wanneer het nog goed was#Goed. Dan kan ICT een oudere versie terugzetten.
+~Niets, het is weg#ICT kan vaak een oudere versie terugzetten.
+~Het opnieuw maken en niets zeggen#Melden is sneller.
+~Wachten tot het vanzelf terugkomt#Dat gebeurt niet. Meld het.
+}
+
+::Bestanden 5::Een bekende leverancier vraagt of je een recept kunt mailen. Wat doe je? {
+=Het niet zelf sturen en het overleggen met je leidinggevende#Goed. Recepten zijn een bedrijfsgeheim.
+~Het mailen, het is een bekende leverancier#Recepten deel je alleen als dat is afgesproken.
+~Het via je privémail sturen#Nooit.
+~Een foto van het recept maken en die appen#Ook dat is delen.
+}
+
+::Bestanden 6::Je mist een map op S\: die je voor je werk nodig hebt. Wat doe je? {
+=Het aan je leidinggevende vragen. Die vraagt het aan bij ICT#Goed.
+~Het wachtwoord van een collega gebruiken die er wel bij kan#Nooit het account van een ander gebruiken.
+~Een collega vragen de bestanden naar je te mailen#Vraag de toegang netjes aan.
+~Het zonder de map doen#Vraag het gewoon aan.
+}

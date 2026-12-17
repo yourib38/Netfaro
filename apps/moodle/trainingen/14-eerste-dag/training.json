@@ -1,0 +1,23 @@
+{
+  "korte_naam": "training-eerste-dag",
+  "naam": "Je eerste dag: account en MFA",
+  "groep": "app-training-nieuw",
+  "minuten": 8,
+  "samenvatting": "<p>Voor nieuwe medewerkers: je account, inloggen met een tweede stap (MFA), en waar je hulp vraagt. 2 korte lessen en een toets van 6 vragen. Duurt ongeveer 8 minuten.</p>",
+  "lessen": [
+    {
+      "titel": "Les 1: Je account",
+      "bestand": "les-1.html"
+    },
+    {
+      "titel": "Les 2: Hulp en de eerste afspraken",
+      "bestand": "les-2.html"
+    }
+  ],
+  "toets": {
+    "titel": "Toets: je eerste dag",
+    "uitleg": "<p>6 vragen. Je hebt de training gehaald als je er 5 goed hebt. Je mag de toets zo vaak doen als je wilt.</p>",
+    "bestand": "toets.gift",
+    "nodig_goed": 5
+  }
+}

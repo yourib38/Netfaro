@@ -1,0 +1,23 @@
+{
+  "korte_naam": "training-fabriek",
+  "naam": "Werken in de fabriek: machines en netwerk",
+  "groep": "app-training-fabriek",
+  "minuten": 10,
+  "samenvatting": "<p>Waarom het netwerk van de fabriek apart is, en wat dat betekent voor jouw werk op de vloer. 2 korte lessen en een toets van 8 vragen. Duurt ongeveer 10 minuten.</p>",
+  "lessen": [
+    {
+      "titel": "Les 1: Waarom het fabrieksnetwerk apart is",
+      "bestand": "les-1.html"
+    },
+    {
+      "titel": "Les 2: De regels op de vloer",
+      "bestand": "les-2.html"
+    }
+  ],
+  "toets": {
+    "titel": "Toets: werken in de fabriek",
+    "uitleg": "<p>8 vragen. Je hebt de training gehaald als je er 7 goed hebt. Je mag de toets zo vaak doen als je wilt.</p>",
+    "bestand": "toets.gift",
+    "nodig_goed": 7
+  }
+}

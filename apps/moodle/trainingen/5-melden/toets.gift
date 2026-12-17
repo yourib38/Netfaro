@@ -1,0 +1,50 @@
+::Melden 1::Je computer is ineens heel traag en je ziet bestanden met de naam "factuur.docx.locked". Wat doe je eerst? {
+=Netwerkkabel eruit of wifi uit, de computer aan laten en meteen de servicedesk bellen#Goed. Zo kan het zich niet verder verspreiden en blijven de sporen bewaard.
+~De computer uitzetten en opnieuw opstarten#Uitzetten wist sporen die ICT nodig heeft.
+~Een gratis virusscanner van internet downloaden#Zelf oplossen maakt het vaak erger. Meld het meteen.
+~Doorwerken en het morgen melden#Malware verspreidt zich in minuten. Meld het meteen.
+}
+
+::Melden 2::Je hebt op een link in een nepmail geklikt. Krijg je straf als je dat meldt? {F#Nee. Je krijgt geen straf. Hoe sneller je het meldt, hoe kleiner de schade.#Klopt. Melden wordt altijd gewaardeerd.}
+
+::Melden 3::Waarom laat je de computer aan als je denkt dat er iets mis is? {
+=Omdat ICT sporen nodig heeft die verdwijnen als je hem uitzet#Goed.
+~Omdat hij dan sneller weer werkt#Daar gaat het niet om.
+~Omdat uitzetten de computer kapot maakt#Dat is niet de reden.
+~Zodat je door kunt werken#Doorwerken is juist niet de bedoeling.
+}
+
+::Melden 4::Je krijgt op je telefoon een inlogmelding van Microsoft, terwijl je niet aan het inloggen bent. Wat doe je? {
+=Afwijzen, je wachtwoord wijzigen en het melden#Goed. Iemand anders heeft dan je wachtwoord.
+~Goedkeuren, dan stopt de melding#Dan laat je de oplichter binnen.
+~Niets, het gaat vanzelf over#Iemand probeert in te loggen met jouw wachtwoord.
+~Je telefoon uitzetten#Dan is het probleem niet opgelost.
+}
+
+::Melden 5::Je bent op zaterdagavond je werktelefoon kwijt. Wanneer meld je het? {
+=Meteen, ook al is het weekend#Goed. Dan kan ICT je account en het toestel beschermen.
+~Maandagochtend, als de servicedesk weer open is#Twee dagen is lang genoeg voor misbruik.
+~Alleen als hij na een week nog niet terug is#Meld het meteen. Komt hij terug, dan is dat mooi.
+~Alleen bij je leidinggevende#ICT moet het ook weten om je account te beschermen.
+}
+
+::Melden 6::Wat helpt ICT het meest bij een melding? {
+=Wat je zag, hoe laat, op welk apparaat, en wat je net daarvoor deed#Goed. Een foto van het scherm helpt ook.
+~Alleen je naam#Daarmee weet ICT nog niet wat er aan de hand is.
+~"Mijn computer doet raar"#Hoe meer je vertelt, hoe sneller ICT kan helpen.
+~Niets, ICT ziet het zelf wel#ICT ziet niet alles. Jouw melding is belangrijk.
+}
+
+::Melden 7::Je ziet een klein onbekend apparaatje tussen het toetsenbord en de computer van een collega. Wat doe je? {
+=Niet aankomen en het meteen melden#Goed. Het kan iets zijn dat alles meeleest wat er wordt getypt.
+~Eruit trekken en weggooien#Dan zijn de sporen weg. Laat het zitten en meld het.
+~Niets, het zal wel van ICT zijn#ICT hoort het te weten. Meld het.
+~Het zelf in je eigen computer steken om te kijken wat het is#Nooit doen.
+}
+
+::Melden 8::Je krijgt een verdachte mail. Mag je hem doorsturen naar je collega's om ze te waarschuwen? {
+=Nee, meld hem bij de servicedesk. ICT waarschuwt collega's als het nodig is#Goed. Doorsturen geeft collega's juist de kans om te klikken.
+~Ja, dan kunnen ze opletten#Dan loopt de volgende het risico om te klikken.
+~Ja, maar alleen naar je eigen afdeling#Ook dan loopt de volgende het risico.
+~Ja, als je in het onderwerp "niet openen" zet#Doorsturen is niet nodig. Melden wel.
+}

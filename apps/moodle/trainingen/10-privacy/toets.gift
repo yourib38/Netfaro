@@ -1,0 +1,50 @@
+::Privacy 1::Welke van deze is een persoonsgegeven? {
+=Het telefoonnummer van een klant op een taartbestelling#Goed.
+~De prijs van een appeltaart#Daarmee herken je niemand.
+~Het adres van het hoofdkantoor#Dat is een gegeven over een bedrijf, niet over een persoon.
+~De openingstijden van de winkel#Daarmee herken je niemand.
+}
+
+::Privacy 2::Een klant bestelt een taart en zegt dat haar dochter allergisch is voor noten. Wat voor gegeven is dat? {
+=Een gegeven over de gezondheid, en dus extra gevoelig#Goed. Gebruik het alleen voor de bestelling.
+~Geen persoonsgegeven, het gaat om een taart#Het zegt iets over de gezondheid van een persoon.
+~Een gewoon gegeven, dat je mag delen#Gezondheid is extra gevoelig.
+~Iets wat je op de etalageruit mag zetten#Nooit zichtbaar voor anderen.
+}
+
+::Privacy 3::Een taartbestelling is opgehaald. Wat doe je met de bestelbon? {
+=In de vernietigingsbak#Goed.
+~In de gewone prullenbak#Daar kan iedereen hem uit halen.
+~Aan het prikbord hangen voor volgende keer#Dan kan iedereen de gegevens lezen.
+~Meenemen naar huis#Gegevens van klanten neem je niet mee naar huis.
+}
+
+::Privacy 4::Je mag een rooster met namen en telefoonnummers delen in je eigen WhatsApp-groep als dat handig is. {F#Nee. Gegevens van collega's horen niet in privékanalen.#Klopt. Gebruik de kanalen van Kernvers.}
+
+::Privacy 5::Je stuurt per ongeluk een lijst met gegevens van personeel naar de verkeerde persoon. Wat doe je? {
+=Meteen je leidinggevende en de servicedesk inlichten#Goed. Dit is een datalek, en elk uur telt.
+~De ontvanger vragen de mail te wissen en verder niets#Dat is goed, maar Kernvers moet het ook weten.
+~Niets, het was per ongeluk#Ook per ongeluk is het een datalek.
+~De mail nog een keer sturen naar de goede persoon#Meld eerst het datalek.
+}
+
+::Privacy 6::Binnen hoeveel tijd moet Kernvers een ernstig datalek melden bij de Autoriteit Persoonsgegevens? {
+=72 uur#Goed.
+~Een week#Dat is te laat.
+~Een maand#Dat is veel te laat.
+~Dat hoeft niet#Een ernstig datalek moet worden gemeld.
+}
+
+::Privacy 7::Je merkt dat je bij een map met gegevens van collega's kunt die je voor je werk niet nodig hebt. Wat doe je? {
+=Niet openen en het melden bij ICT#Goed. Dan worden de rechten aangepast.
+~Even kijken wat erin staat#Je kijkt alleen naar wat je voor je werk nodig hebt.
+~Een kopie maken voor de zekerheid#Nooit doen.
+~Het aan een collega vertellen#Meld het bij ICT.
+}
+
+::Privacy 8::Je stuurt een mail met een nieuwe actie naar 40 klanten. Waar zet je hun adressen? {
+=In BCC#Goed. Dan zien de klanten elkaars adres niet.
+~In Aan#Dan ziet iedereen alle adressen.
+~In CC#Dan ziet iedereen alle adressen.
+~In de tekst van de mail#Dan ziet iedereen alle adressen.
+}

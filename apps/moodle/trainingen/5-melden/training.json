@@ -1,0 +1,23 @@
+{
+  "korte_naam": "training-melden",
+  "naam": "Iets vreemds gezien? Zo meld je het",
+  "groep": "app-training-iedereen",
+  "minuten": 10,
+  "samenvatting": "<p>Wat is \"iets vreemds\" op je computer, kassa of telefoon? En wat doe je dan, en wat juist niet? 2 korte lessen en een toets van 8 vragen. Duurt ongeveer 10 minuten.</p>",
+  "lessen": [
+    {
+      "titel": "Les 1: Waarom snel melden telt",
+      "bestand": "les-1.html"
+    },
+    {
+      "titel": "Les 2: Zo meld je het",
+      "bestand": "les-2.html"
+    }
+  ],
+  "toets": {
+    "titel": "Toets: iets vreemds melden",
+    "uitleg": "<p>8 vragen. Je hebt de training gehaald als je er 7 goed hebt. Je mag de toets zo vaak doen als je wilt.</p>",
+    "bestand": "toets.gift",
+    "nodig_goed": 7
+  }
+}

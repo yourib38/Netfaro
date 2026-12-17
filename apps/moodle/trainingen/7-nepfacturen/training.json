@@ -1,0 +1,23 @@
+{
+  "korte_naam": "training-nepfacturen",
+  "naam": "Nepfacturen en CEO-fraude",
+  "groep": "app-training-kantoor",
+  "minuten": 10,
+  "samenvatting": "<p>Een \"dringende betaling\" namens de directeur, of een leverancier met een nieuw rekeningnummer. Hoe herken je het, en wat zijn de regels bij Kernvers? 2 korte lessen en een toets van 8 vragen. Duurt ongeveer 10 minuten.</p>",
+  "lessen": [
+    {
+      "titel": "Les 1: Zo werkt het",
+      "bestand": "les-1.html"
+    },
+    {
+      "titel": "Les 2: De regels bij Kernvers",
+      "bestand": "les-2.html"
+    }
+  ],
+  "toets": {
+    "titel": "Toets: nepfacturen en CEO-fraude",
+    "uitleg": "<p>8 vragen. Je hebt de training gehaald als je er 7 goed hebt. Je mag de toets zo vaak doen als je wilt.</p>",
+    "bestand": "toets.gift",
+    "nodig_goed": 7
+  }
+}

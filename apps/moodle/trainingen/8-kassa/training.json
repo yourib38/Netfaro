@@ -1,0 +1,23 @@
+{
+  "korte_naam": "training-kassa",
+  "naam": "Veilig werken aan de kassa",
+  "groep": "app-training-winkels",
+  "minuten": 10,
+  "samenvatting": "<p>Je eigen inlog, geen vreemde apparaten aan de kassa of de pinautomaat, en wat je doet als het internet wegvalt. 2 korte lessen en een toets van 8 vragen. Duurt ongeveer 10 minuten.</p>",
+  "lessen": [
+    {
+      "titel": "Les 1: Jouw kassa, jouw inlog",
+      "bestand": "les-1.html"
+    },
+    {
+      "titel": "Les 2: Wat er niet aan de kassa hoort",
+      "bestand": "les-2.html"
+    }
+  ],
+  "toets": {
+    "titel": "Toets: veilig werken aan de kassa",
+    "uitleg": "<p>8 vragen. Je hebt de training gehaald als je er 7 goed hebt. Je mag de toets zo vaak doen als je wilt.</p>",
+    "bestand": "toets.gift",
+    "nodig_goed": 7
+  }
+}

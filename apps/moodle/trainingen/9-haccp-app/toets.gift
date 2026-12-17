@@ -1,0 +1,50 @@
+::HACCP 1::Hoe vaak vul je de temperaturen van de koelingen, vriezers en vitrines in? {
+=Twee keer per dag, bij opening en bij sluiting#Goed.
+~Eén keer per week#Dat is te weinig.
+~Alleen als er iets mis lijkt#Je meet altijd, ook als alles goed lijkt.
+~Elk uur#Het scherm Vandaag laat zien wat er moet. Dat is twee keer per dag.
+}
+
+::HACCP 2::De vitrine is te warm. Wat vraagt de app? {
+=Een controlemeting na 30 minuten#Goed.
+~Meteen alles weggooien#Eerst een controlemeting. Pas als die ook fout is, kies je een maatregel.
+~Niets, de app slaat het op#De app vraagt een controlemeting.
+~De meting opnieuw invullen met een lagere waarde#Nooit een andere waarde invullen dan je meet.
+}
+
+::HACCP 3::De controlemeting is ook te hoog. Wat doe je? {
+=Een maatregel invullen. Het wordt een afwijking die de filiaalmanager of Kwaliteit afhandelt#Goed.
+~Niets, je hebt al twee keer gemeten#Er moet een maatregel komen.
+~De meting verwijderen#Metingen kun je niet verwijderen, en dat is ook de bedoeling.
+~Een uur later nog eens meten en dan pas invullen#Vul de maatregel meteen in.
+}
+
+::HACCP 4::Als het heel druk is, mag je de temperatuur invullen die de koeling meestal heeft. {F#Nee. Meet altijd echt. De registratie moet kloppen.#Klopt. Je vult alleen in wat je echt meet.}
+
+::HACCP 5::De wifi in de winkel valt weg. Wat doe je met de HACCP-app? {
+=Gewoon invullen. De app verstuurt het als er weer verbinding is#Goed.
+~Wachten tot de wifi terug is#Dat hoeft niet. De app bewaart het.
+~Op een briefje schrijven en later overtypen#Dat hoeft niet. De app werkt ook zonder verbinding.
+~Niets invullen vandaag#Dan mist de registratie.
+}
+
+::HACCP 6::De app werkt helemaal niet. Wat doe je? {
+=De papieren noodlijst invullen. De filiaalmanager voert die binnen een werkdag in#Goed.
+~Niets, het is de schuld van de app#De registratie moet doorgaan.
+~Op je eigen telefoon een foto van de thermometer maken#Gebruik de noodlijst.
+~Een collega vragen het morgen in te vullen#Vul het nu in, op papier.
+}
+
+::HACCP 7::Je hebt een verkeerde waarde ingevuld. Wat gebeurt er? {
+=De filiaalmanager maakt een correctie met de reden erbij. De oude waarde blijft zichtbaar#Goed.
+~Je verwijdert de meting zelf#Metingen kun je niet verwijderen.
+~Je vult dezelfde meting nog een keer in met de goede waarde#Laat het corrigeren door de filiaalmanager, met reden.
+~Niets, één fout maakt niet uit#Laat het netjes corrigeren.
+}
+
+::HACCP 8::Er komt een levering binnen met een kapotte verpakking. Wat is dat in de app? {
+=Meteen een afwijking#Goed. Zet de producten apart en overleg met je leidinggevende.
+~Niets, zolang de temperatuur goed is#Ook de verpakking telt mee.
+~Pas een afwijking na een controlemeting#Bij een levering is het meteen een afwijking.
+~Een schoonmaaktaak#Het hoort bij de ontvangst van goederen.
+}

@@ -44,6 +44,17 @@ class meldingen {
         if (!$user) {
             return;
         }
+        // Een training kan bij meer groepen horen. Zit iemand in twee van die groepen, dan stuur je één melding.
+        $inschrijvingen = $DB->count_records_sql(
+            "SELECT COUNT(1)
+               FROM {user_enrolments} ue
+               JOIN {enrol} e ON e.id = ue.enrolid
+              WHERE e.courseid = ? AND ue.userid = ?",
+            [$event->courseid, $user->id]
+        );
+        if ($inschrijvingen > 1) {
+            return;
+        }
         $course = get_course($event->courseid);
         if (!$course->visible) {
             return;

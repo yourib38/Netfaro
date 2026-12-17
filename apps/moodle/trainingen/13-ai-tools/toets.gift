@@ -1,0 +1,36 @@
+::AI 1::Mag je een recept van Kernvers in ChatGPT plakken om het netter op te schrijven? {
+=Nee, recepten zijn een bedrijfsgeheim#Goed. Wat je intypt, ben je kwijt.
+~Ja, als je een eigen account hebt#Ook dan bewaart het bedrijf achter de tool wat je typt.
+~Ja, als je het daarna weer verwijdert#Verwijderen haalt het niet terug.
+~Ja, als je de naam van het recept weglaat#Het recept zelf is het geheim.
+}
+
+::AI 2::Wat mag je wel in een AI-tool zetten? {
+=Een algemene tekst zonder namen of interne cijfers, om hem te laten verbeteren#Goed.
+~Een lijst met telefoonnummers van klanten#Dat zijn persoonsgegevens.
+~De inkoopprijzen van dit jaar#Dat zijn interne cijfers.
+~Een screenshot van de kassa#Screenshots van systemen van Kernvers horen er niet in.
+}
+
+::AI 3::Wat een AI-tool zegt over allergenen, kun je zonder controle overnemen. {F#Nee. AI kan het mis hebben en klinkt toch zeker. Bij allergenen is AI nooit de bron.#Klopt. Controleer het altijd.}
+
+::AI 4::Je wilt een lange klachtmail van een klant laten samenvatten door AI. Wat doe je? {
+=Eerst de naam en contactgegevens van de klant weghalen, of het niet doen#Goed.
+~De hele mail erin plakken#Dan geef je persoonsgegevens weg.
+~Alleen de naam weghalen, het telefoonnummer mag blijven#Ook een telefoonnummer is een persoonsgegeven.
+~De mail doorsturen naar je privémail en het daar doen#Werkmail hoort niet in je privémail.
+}
+
+::AI 5::Wat kan er gebeuren met wat je typt in een gratis AI-tool? {
+=Het wordt bewaard en kan worden gebruikt om de AI te trainen#Goed.
+~Niets, het wordt meteen gewist#Je weet niet wat ermee gebeurt.
+~Alleen jij kunt het ooit nog zien#Het bedrijf achter de tool kan het ook zien.
+~Het wordt opgeslagen op schijf S\:#Het staat bij het bedrijf achter de tool.
+}
+
+::AI 6::Je krijgt een spraakbericht met de stem van je leidinggevende. Hij vraagt om snel de gegevens van een klant te sturen. Wat doe je? {
+=Terugbellen op het nummer dat je al had, voordat je iets stuurt#Goed. Een stem kan met AI worden nagemaakt.
+~Meteen sturen, het is zijn stem#Een stem kan worden nagemaakt.
+~Een spraakbericht terugsturen#Dan praat je misschien met de oplichter.
+~Het naar zijn privémail sturen#Bel eerst terug op een bekend nummer.
+}

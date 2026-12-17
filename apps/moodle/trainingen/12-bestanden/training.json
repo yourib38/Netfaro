@@ -1,0 +1,23 @@
+{
+  "korte_naam": "training-bestanden",
+  "naam": "Waar sla je je bestanden op?",
+  "groep": "app-training-kantoor",
+  "minuten": 8,
+  "samenvatting": "<p>Schijf S:, delen met collega's, en wat ICT kan terugzetten als er iets misgaat. 2 korte lessen en een toets van 6 vragen. Duurt ongeveer 8 minuten.</p>",
+  "lessen": [
+    {
+      "titel": "Les 1: Schijf S:",
+      "bestand": "les-1.html"
+    },
+    {
+      "titel": "Les 2: Delen, en als er iets misgaat",
+      "bestand": "les-2.html"
+    }
+  ],
+  "toets": {
+    "titel": "Toets: bestanden opslaan",
+    "uitleg": "<p>6 vragen. Je hebt de training gehaald als je er 5 goed hebt. Je mag de toets zo vaak doen als je wilt.</p>",
+    "bestand": "toets.gift",
+    "nodig_goed": 5
+  }
+}

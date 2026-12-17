@@ -1,0 +1,50 @@
+::Kassa 1::Een collega is zijn kassacode vergeten en vraagt of hij even op jouw inlog een retour mag doen. Wat doe je? {
+=Nee zeggen. Hij vraagt een nieuwe code via de filiaalmanager#Goed. Wat op jouw inlog gebeurt, staat op jouw naam.
+~Ja, het is maar één retour#Dan staat die retour op jouw naam.
+~Je code even geven en hem daarna veranderen#Deel je code nooit.
+~Zelf de retour invoeren zonder te kijken#Retouren doe je alleen zoals is afgesproken.
+}
+
+::Kassa 2::Je gaat vijf minuten pauze. Wat doe je met de kassa? {
+=Vergrendelen of uitloggen#Goed.
+~Niets, je bent zo terug#Vijf minuten is genoeg voor misbruik op jouw naam.
+~Het scherm uitzetten#Dan is de kassa nog niet vergrendeld.
+~Een collega vragen om op te letten#Vergrendelen is sneller en veiliger.
+}
+
+::Kassa 3::Een klant vraagt of hij zijn telefoon mag opladen via de USB-poort van de kassa. Dat mag als zijn batterij bijna leeg is. {F#Nee. Er gaat niets in de USB-poort van de kassa. Wijs een stopcontact aan.#Klopt. Een stopcontact is prima.}
+
+::Kassa 4::Een man in pak zegt dat hij van de bank komt om de pinautomaat te vervangen. De filiaalmanager weet van niets. Wat doe je? {
+=Hem laten wachten en eerst de filiaalmanager bellen#Goed. Zonder afspraak komt niemand aan de pinautomaat.
+~Hem zijn gang laten gaan, hij komt van de bank#Iedereen kan zeggen dat hij van de bank komt.
+~Hem de pinautomaat meegeven#Dan zijn jullie hem kwijt.
+~Zijn visitekaartje vragen en hem binnenlaten#Een visitekaartje is zo gemaakt.
+}
+
+::Kassa 5::Je ziet 's ochtends een los plastic opzetstuk op de pinautomaat. Wat doe je? {
+=De pinautomaat niet meer gebruiken en de filiaalmanager en ICT bellen#Goed. Het kan een skimmer zijn.
+~Het eraf halen en gewoon doorgaan#Dan verdwijnen sporen. Laat het zitten en meld het.
+~Klanten vragen om contactloos te betalen#Ook dan kan een skimmer meekijken.
+~Niets, het hoort er vast bij#Bij twijfel altijd melden.
+}
+
+::Kassa 6::Op een drukke zaterdag valt het internet weg. Wat doe je? {
+=Gewoon doorverkopen, de kassa niet afsluiten en het melden#Goed. De kassa stuurt de verkopen later door.
+~De kassa afsluiten en opnieuw opstarten#Zonder internet krijg je de kassa niet opnieuw open.
+~Stoppen met verkopen tot het internet terug is#De kassa werkt gewoon door.
+~De wifi van je eigen telefoon delen met de kassa#Sluit geen eigen apparaten aan.
+}
+
+::Kassa 7::De kassa toont een melding\: "Klik hier om een belangrijke update te installeren." Wat doe je? {
+=Niet klikken en het melden bij de filiaalmanager en de servicedesk#Goed. Updates gaan via ICT.
+~Klikken, updates zijn belangrijk#Zo'n melding kan nep zijn.
+~Klikken als er geen klanten zijn#Ook dan niet.
+~De melding wegklikken en niets zeggen#Meld het, ICT moet het weten.
+}
+
+::Kassa 8::Waarom log je in met je eigen inlog? {
+=Omdat alles wat via de kassa gebeurt op naam van de ingelogde staat#Goed. Zo bescherm je ook jezelf.
+~Omdat de kassa anders langzamer is#Daar gaat het niet om.
+~Omdat je anders geen korting kunt geven#Daar gaat het niet om.
+~Omdat de pinautomaat het anders niet doet#Daar gaat het niet om.
+}

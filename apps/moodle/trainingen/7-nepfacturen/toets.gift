@@ -1,0 +1,50 @@
+::Facturen 1::De meelleverancier mailt dat hun rekeningnummer per direct is veranderd. Wat doe je? {
+=De leverancier bellen op het nummer dat al in de administratie staat#Goed.
+~Bellen op het nummer onder in de mail#Dat nummer kan van de oplichter zijn.
+~Het nummer aanpassen, de mail komt van het juiste adres#Ook een echt adres kan gehackt zijn.
+~Terugmailen om het te bevestigen#Dan krijg je antwoord van de oplichter.
+}
+
+::Facturen 2::Via WhatsApp schrijft "de directeur" vanaf een nieuw nummer\: vandaag nog € 14.800 overmaken, en houd het nog even stil. Wat doe je? {
+=Niet betalen en de directeur bellen op het nummer dat je al had#Goed. Haast en geheimhouding zijn alarmsignalen.
+~Betalen, het is de directeur#Je weet niet of het echt de directeur is.
+~Terugappen om te vragen of het echt hem is#De oplichter zegt gewoon "ja".
+~Betalen en het morgen navragen#Morgen is het geld weg.
+}
+
+::Facturen 3::Een factuur met precies het logo en de huisstijl van een leverancier is dus echt. {F#Nee. Een logo en huisstijl zijn makkelijk na te maken.#Klopt. Daar kun je niet op vertrouwen.}
+
+::Facturen 4::Welke van deze is een alarmsignaal? {
+=De vraag om het nog even voor je te houden#Goed. Een echte opdracht mag je altijd bespreken.
+~Een factuurnummer#Elke factuur heeft een factuurnummer.
+~Een betaaltermijn van 30 dagen#Dat is heel normaal.
+~Een bekende leverancier#Dat is op zich geen alarmsignaal.
+}
+
+::Facturen 5::Er komt een factuur voor een vermelding in een bedrijvengids. Niemand weet ervan. Wat doe je? {
+=Niet betalen en eerst nagaan wie hem besteld zou hebben#Goed.
+~Betalen, het is maar een klein bedrag#Daar rekenen ze op.
+~Betalen en daarna opzeggen#Dan ben je het geld kwijt.
+~De factuur doorsturen naar de leverancier op de factuur#Dan praat je met de oplichter.
+}
+
+::Facturen 6::Je merkt dat je toch hebt betaald aan een vals rekeningnummer. Wat doe je? {
+=Meteen de bank, je leidinggevende en de servicedesk bellen#Goed. Soms kan de bank het geld nog tegenhouden.
+~Afwachten of de leverancier gaat klagen#Elk uur telt.
+~Niets zeggen uit schaamte#Je krijgt geen straf. Meld het meteen.
+~Het bedrag opnieuw betalen aan de echte leverancier en verder niets#De bank moet het wel weten om het geld terug te halen.
+}
+
+::Facturen 7::Waarom kijken bij Kernvers twee mensen naar grote betalingen? {
+=Omdat één persoon zich kan vergissen of onder druk gezet kan worden#Goed.
+~Omdat de bank dat verplicht#Het is een afspraak van Kernvers zelf.
+~Omdat één persoon niet mag inloggen bij de bank#Daar gaat het niet om.
+~Zodat het langer duurt#Het gaat om controle, niet om tijd.
+}
+
+::Facturen 8::Een mail komt van het precies juiste adres van een bekende leverancier. Kan hij dan toch nep zijn? {
+=Ja, de mailbox van de leverancier kan gehackt zijn#Goed. Bel daarom bij een nieuw rekeningnummer altijd zelf.
+~Nee, het adres klopt#Het adres kan kloppen als de mailbox is gehackt.
+~Nee, als het logo er ook in staat#Een logo zegt niets.
+~Alleen als er taalfouten in staan#Nepmail kan foutloos zijn.
+}

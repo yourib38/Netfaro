@@ -1,0 +1,50 @@
+::Bellers 1::Iemand belt "van ICT". Je computer is besmet en je moet AnyDesk installeren zodat hij kan meekijken. Wat doe je? {
+=Ophangen en zelf de servicedesk bellen op het nummer dat je al had#Goed. Zo weet je zeker met wie je praat.
+~Installeren, ICT mag dat#Een echte ICT'er vraagt je niet om zelf een programma te installeren voor een beller.
+~Eerst zijn naam vragen en dan installeren#Een naam kan iedereen verzinnen.
+~Je wachtwoord geven, dan kan hij het zelf doen#Nooit je wachtwoord geven.
+}
+
+::Bellers 2::ICT kan je vragen om je wachtwoord voor te lezen als het heel dringend is. {F#Nee. ICT vraagt nooit om je wachtwoord, ook niet als het dringend is.#Klopt. ICT vraagt daar nooit om.}
+
+::Bellers 3::Een beller van "de nieuwe collega van inkoop" vraagt welke collega's deze week op vakantie zijn. Wat doe je? {
+=Geen gegevens geven en terugbellen via een bekend nummer als je twijfelt#Goed. Zulke informatie helpt oplichters om geloofwaardig over te komen.
+~Het gewoon vertellen, het is een collega#Je weet niet of het echt een collega is.
+~Het rooster mailen naar het adres dat hij noemt#Dan geef je gegevens van collega's weg.
+~Alleen de namen geven, geen data#Ook namen zijn al te veel.
+}
+
+::Bellers 4::Bij de achterdeur van de fabriek staat iemand in een hesje. Hij komt de brandblussers controleren, maar niemand weet van een afspraak. Wat doe je? {
+=Niet binnenlaten, naar de receptie sturen en zijn contactpersoon bellen#Goed.
+~Binnenlaten, hij heeft een hesje aan#Een hesje is geen bewijs.
+~Binnenlaten en hem de weg wijzen#Wie geen pas heeft, loopt niet alleen rond.
+~Hem een pas van een collega geven#Nooit een pas uitlenen.
+}
+
+::Bellers 5::Iemand die je niet kent loopt met volle handen achter je aan naar een deur die alleen met een pas open gaat. Wat doe je? {
+=De deur niet openhouden en vriendelijk de weg naar de receptie wijzen#Goed.
+~De deur openhouden, hij heeft zijn handen vol#Precies daar rekent een oplichter op.
+~Zijn dozen dragen en hem binnenlaten#Vriendelijk, maar niet veilig.
+~Niets zeggen en doorlopen#Wijs hem de weg naar de receptie.
+}
+
+::Bellers 6::In de winkel komt iemand "de kassa updaten". De filiaalmanager weet van niets. Wat doe je? {
+=Hem laten wachten en eerst de filiaalmanager of ICT bellen#Goed. Zonder afspraak komt niemand aan de kassa.
+~Hem zijn gang laten gaan, updates zijn belangrijk#Updates gaan via ICT, niet via iemand die zomaar binnenloopt.
+~Hem helpen inloggen met jouw kassacode#Nooit je code geven.
+~Hem naar het kantoortje sturen#Dan heeft hij nog meer toegang.
+}
+
+::Bellers 7::Een beller zegt\: "Je krijgt zo een sms-code. Lees hem even voor, dan controleer ik je account." Wat doe je? {
+=De code nooit voorlezen, ophangen en het melden#Goed. Met die code kan hij inloggen op jouw account.
+~De code voorlezen, hij weet je naam toch al#Ook als hij je naam weet, geef je nooit een code.
+~Alleen de eerste drie cijfers geven#Geef geen enkel cijfer.
+~De code per mail sturen#Ook per mail nooit.
+}
+
+::Bellers 8::Waaraan herken je social engineering het best? {
+=Haast of gezag, en een vraag om iets wat niet mag#Goed.
+~Slecht Nederlands#Oplichters spreken vaak prima Nederlands.
+~Een buitenlands telefoonnummer#Het nummer kan er gewoon Nederlands uitzien.
+~Een onvriendelijke toon#Oplichters zijn juist vaak heel vriendelijk.
+}

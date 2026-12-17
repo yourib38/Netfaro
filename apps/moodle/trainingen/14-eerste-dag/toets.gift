@@ -1,0 +1,36 @@
+::Eerste dag 1::Je logt voor het eerst in met een tijdelijk wachtwoord. Wat doe je? {
+=Meteen een eigen lange wachtzin kiezen#Goed.
+~Het tijdelijke wachtwoord blijven gebruiken, dat is makkelijk#Een tijdelijk wachtwoord kennen anderen ook.
+~Het tijdelijke wachtwoord op een briefje bij je computer leggen#Nooit wachtwoorden opschrijven bij je computer.
+~Een kort wachtwoord kiezen dat je makkelijk onthoudt#Lang is sterk. Kies een wachtzin.
+}
+
+::Eerste dag 2::Welke app zet je op je telefoon voor de tweede stap bij het inloggen? {
+=Microsoft Authenticator#Goed.
+~WhatsApp#Die is niet voor het inloggen.
+~Een rekenmachine#Die is niet voor het inloggen.
+~Geen, een wachtwoord is genoeg#Bij Kernvers log je in met een tweede stap.
+}
+
+::Eerste dag 3::Je mag je tijdelijke wachtwoord delen met een nieuwe collega, zodat die ook alvast kan inloggen. {F#Nee. Je wachtwoord is van jou. Je collega krijgt een eigen account.#Klopt. Iedereen heeft een eigen account.}
+
+::Eerste dag 4::Je krijgt een nieuwe telefoon. Wat doe je? {
+=Het melden bij de servicedesk, zodat MFA wordt overgezet#Goed.
+~Niets, het gaat vanzelf#Je oude telefoon blijft dan gekoppeld.
+~Je oude telefoon aan een collega geven#Meld het eerst bij de servicedesk.
+~Een andere app gebruiken#Vraag de servicedesk om het over te zetten.
+}
+
+::Eerste dag 5::Waar vind je je trainingen? {
+=Op Mijn startpagina, in de trainingen van Kernvers#Goed.
+~In je mail#Daar krijg je hooguit een herinnering.
+~Op schijf S\:#De trainingen staan op Mijn startpagina.
+~Bij de receptie#De trainingen staan online.
+}
+
+::Eerste dag 6::Je loopt even weg van je computer. Wat doe je? {
+=Windows-toets + L#Goed.
+~Niets, je bent zo terug#Even is genoeg voor iemand anders.
+~Het scherm uitzetten#Dan is je computer nog niet vergrendeld.
+~Een collega vragen om op te letten#Vergrendelen is sneller en veiliger.
+}
