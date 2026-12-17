@@ -90,15 +90,25 @@ Ook inloggen, uitloggen, een opgeslagen meting en een correctie in de app komen 
 
 ## Waar staat wat
 
+Indeling: **locatie / soort / apparaat / dag**. Kernvers bestaat uit drie werelden: hoofdkantoor, fabriek en winkels.
+
+```
+/var/log/ontvangen/
+├── hoofdkantoor/  fortinet/ (fgt-hq-01)  proxmox/ (pve001-003)  windows/ (hk-dc01, hk-dc02, hk-fs01, ...)  linux/ (hk-haccp01, hk-lms01, ...)
+├── fabriek/       fortinet/ (fgt-ot-01, fb-pam01)  proxmox/ (pve004, pve005)  scada/ (ot-fuxa01)
+├── winkel-w01/    fortinet/ (fgt-winkel-01)  kassa/ (w01-kassa01, als die er is)
+├── haccp/         <jaar>/<datum>.log
+└── onbekend/      <ip-adres>/
+```
+
 | Map | Wat | Hoe lang |
 |---|---|---|
-| `/var/log/ontvangen/fortinet/<apparaat>/<datum>.log` | FortiGates (fgt-hq-01, fgt-ot-01, fgt-winkel-01) en FortiPAM (fb-pam01) | 1 jaar |
-| `/var/log/ontvangen/proxmox/<node>/<datum>.log` | pve001 t/m pve005 | 1 jaar |
-| `/var/log/ontvangen/windows/<server>/<datum>.log` | Windows-servers (via Fluent Bit) | 1 jaar |
-| `/var/log/ontvangen/linux/<server>/<datum>.log` | Linux-servers | 1 jaar |
-| `/var/log/ontvangen/fabriek/<server>/<datum>.log` | FUXA. De productielijnen (PLC's) sturen niets naar IT | 1 jaar |
-| `/var/log/ontvangen/onbekend/<ip-adres>/<datum>.log` | Afzender staat niet in `apparaten.json` | 1 jaar |
-| `/var/log/ontvangen/haccp/<jaar>/<datum>.log` | Het logboek van de HACCP-app (correcties, registraties, inloggen, back-ups) | 8 jaar |
+| `<locatie>/<soort>/<apparaat>/<datum>.log` | Alles van dat apparaat, per dag | 1 jaar |
+| `haccp/<jaar>/<datum>.log` | Het logboek van de HACCP-app (correcties, registraties, inloggen, back-ups) | 8 jaar |
+| `onbekend/<ip-adres>/<datum>.log` | Afzender staat niet in `apparaten.json` | 1 jaar |
+
+- De FortiSwitches en FortiAP's sturen niet zelf: hun meldingen zitten in de logs van hun FortiGate. Het verkeer in de fabriek en de winkel staat in de logs van FGT-OT-01 en FGT-WINKEL-01.
+- De PLC's (productielijnen) sturen bewust niets naar IT.
 
 Nieuw apparaat: zet een regel in `/etc/rsyslog.d/apparaten.json` (IP-adres en map) en doe `sudo systemctl restart rsyslog`.
 
