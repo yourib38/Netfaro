@@ -129,7 +129,7 @@ Besloten op 10 december 2026: Moodle logt in via Entra ID, niet via LDAPS. Dan i
 | Redirect URI | `https://training.intern.kernvers.nl/auth/oidc/` |
 | Graph, delegated | `openid`, `profile`, `email`, `offline_access`, `User.Read` |
 | Graph, application | `User.Read.All`, `Group.Read.All`, `Directory.Read.All`, met admin consent |
-| Gebruikers | Elk uur (minuut 15) gesynchroniseerd uit Entra ID, alleen leden van `app-training-iedereen`. Aanmaken, bijwerken, en opschorten als ze in Entra ID verwijderd of uitgeschakeld zijn. Velden: voornaam, achternaam, e-mail (= UPN, want de accounts hebben geen mailbox), afdeling, bedrijfsnaam |
+| Gebruikers | Elk uur (minuut 15) gesynchroniseerd uit Entra ID, alleen leden van `app-training-iedereen`. Elke keer volledig (optie `nodelta`): met een groepsfilter ziet de snelle delta-sync nieuwe groepsleden niet. Aanmaken, bijwerken, en opschorten als ze in Entra ID verwijderd of uitgeschakeld zijn. Velden: voornaam, achternaam, e-mail (= UPN, want de accounts hebben geen mailbox), afdeling, bedrijfsnaam |
 | Groepen | `app-training-iedereen`, `-monteurs`, `-winkels`, `-kantoor`, `-fabriek` en `-nieuw` (zie Trainingen). In `local_o365` → Cohortsynchronisatie gekoppeld aan de cohorten met dezelfde naam |
 
 **Gekoppeld op 16 december 2026:**
@@ -141,11 +141,11 @@ Besloten op 10 december 2026: Moodle logt in via Entra ID, niet via LDAPS. Dan i
 | Scope | `openid profile email offline_access` |
 | Authenticatie | OpenID Connect aangezet in Beheer authenticatie. Op de loginpagina staat de knop Microsoft |
 | Microsoft 365 → Microsoft Entra-tenant | `kernvers.netfaro.nl` (OneDrive-URL leeg: geen OneDrive in Entra ID Free) |
-| Getest | De 6 testmedewerkers zijn aangemaakt en ingeschreven: 6 in de drie algemene trainingen, Lotte Bakker en Jeroen Smit ook in Monteurs en leveranciers |
+| Getest | 17 december 2026: de 7 testmedewerkers staan in precies de trainingen van hun groepen (8 tot 10 per persoon, zie [entra-id](../entra-id.md#testmedewerkers-voor-moodle)) |
 
 Na het opslaan van de instellingen kan `local_o365` een mislukte poging van eerder in de cache houden ("Microsoft 365 not configured" in de sync). Dan helpt het om een nieuw token af te dwingen, of even te wachten tot het oude verloopt.
 
-**Trainingen klaarzetten:** het script maakt per groep een cohort met de naam van de groep, en schrijft dat cohort in bij de trainingen van die groep. In `local_o365` koppel je de groep in Entra ID aan dat cohort (cohort sync elke 5 minuten, geneste groepen tellen mee). Wie uit de groep gaat, wordt uitgeschakeld in de training (*Disable course enrolment*): zijn voortgang blijft bewaard.
+**Trainingen klaarzetten:** het script maakt per groep een cohort met de naam van de groep, en schrijft dat cohort in bij de trainingen van die groep. `koppel_groepen.php` koppelt daarna elk cohort `app-training-...` aan de groep in Entra ID met dezelfde naam (`local_o365` → Cohortsynchronisatie) (cohort sync elke 5 minuten, geneste groepen tellen mee). Wie uit de groep gaat, wordt uitgeschakeld in de training (*Disable course enrolment*): zijn voortgang blijft bewaard.
 
 **Beheerders in Moodle** (Youri, 16 december 2026):
 
