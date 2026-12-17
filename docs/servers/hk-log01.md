@@ -92,7 +92,7 @@ Ook inloggen, uitloggen, een opgeslagen meting en een correctie in de app komen 
 
 | Map | Wat | Hoe lang |
 |---|---|---|
-| `/var/log/ontvangen/fortinet/<apparaat>/<datum>.log` | FortiGates (FGT-HQ-01, FGT-OT-01, winkel) en FortiPAM | 1 jaar |
+| `/var/log/ontvangen/fortinet/<apparaat>/<datum>.log` | FortiGates (fgt-hq-01, fgt-ot-01, fgt-winkel-01) en FortiPAM (fb-pam01) | 1 jaar |
 | `/var/log/ontvangen/proxmox/<node>/<datum>.log` | pve001 t/m pve005 | 1 jaar |
 | `/var/log/ontvangen/windows/<server>/<datum>.log` | Windows-servers (via Fluent Bit) | 1 jaar |
 | `/var/log/ontvangen/linux/<server>/<datum>.log` | Linux-servers | 1 jaar |
