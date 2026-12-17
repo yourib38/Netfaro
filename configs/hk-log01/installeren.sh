@@ -18,8 +18,14 @@ echo "== 2/4 Map voor de ontvangen logs"
 install -d -o syslog -g adm -m 750 /var/log/ontvangen
 chown -R syslog:adm /var/log/ontvangen
 
-echo "== 3/4 Ontvangen op poort 514"
+echo "== 3/4 Ontvangen op poort 514, per soort apparaat in een eigen map"
 install -m 644 50-ontvangen.conf /etc/rsyslog.d/50-ontvangen.conf
+install -m 644 apparaten.json /etc/rsyslog.d/apparaten.json
+# Oude indeling (/var/log/ontvangen/<server>) verhuizen naar de nieuwe mappen.
+if [ -d /var/log/ontvangen/hk-haccp01 ] && [ ! -e /var/log/ontvangen/linux/hk-haccp01 ]; then
+  install -d -o syslog -g adm -m 750 /var/log/ontvangen/linux
+  mv /var/log/ontvangen/hk-haccp01 /var/log/ontvangen/linux/hk-haccp01
+fi
 rsyslogd -N1 -f /etc/rsyslog.conf >/dev/null
 systemctl enable -q rsyslog
 systemctl restart rsyslog
@@ -32,7 +38,7 @@ systemctl enable -q --now logserver-opruimen.timer
 
 if ss -ltn | grep -q ':514 '; then
   echo
-  echo "Klaar. hk-log01 luistert op TCP en UDP 514. Logs komen in /var/log/ontvangen."
+  echo "Klaar. hk-log01 luistert op TCP en UDP 514. Logs komen in /var/log/ontvangen/<soort>/<apparaat>."
 else
   echo
   echo "rsyslog luistert niet op 514. Kijk in: sudo journalctl -u rsyslog -n 30"

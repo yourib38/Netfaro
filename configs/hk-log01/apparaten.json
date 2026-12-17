@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "nomatch": "",
+  "type": "string",
+  "table": [
+    { "index": "10.1.30.1",     "value": "fortinet/fgt-hq-01" },
+    { "index": "10.2.120.1",    "value": "fortinet/fgt-ot-01" },
+    { "index": "10.255.0.2",    "value": "fortinet/fgt-ot-01" },
+    { "index": "10.101.250.1",  "value": "fortinet/winkel-w01" },
+    { "index": "10.2.100.10",   "value": "fortinet/fb-pam01" },
+    { "index": "10.2.100.20",   "value": "fortinet/fb-fdc01" },
+
+    { "index": "10.1.30.11",    "value": "proxmox/pve001" },
+    { "index": "10.1.30.12",    "value": "proxmox/pve002" },
+    { "index": "10.1.30.13",    "value": "proxmox/pve003" },
+    { "index": "10.2.120.11",   "value": "proxmox/pve004" },
+    { "index": "10.2.120.12",   "value": "proxmox/pve005" },
+
+    { "index": "10.1.20.10",    "value": "windows/hk-dc01" },
+    { "index": "10.1.20.11",    "value": "windows/hk-ca01" },
+    { "index": "10.1.20.12",    "value": "windows/hk-dc02" },
+    { "index": "10.1.20.20",    "value": "windows/hk-fs01" },
+    { "index": "10.1.20.110",   "value": "windows/test-win" },
+    { "index": "10.1.30.30",    "value": "windows/hk-pim01" },
+    { "index": "10.1.40.10",    "value": "windows/hk-veeam01" },
+
+    { "index": "10.1.20.40",    "value": "linux/hk-erp01" },
+    { "index": "10.1.20.50",    "value": "linux/hk-vault01" },
+    { "index": "10.1.20.60",    "value": "linux/hk-lms01" },
+    { "index": "10.1.20.70",    "value": "linux/hk-haccp01" },
+    { "index": "10.1.30.40",    "value": "linux/hk-qdevice01" },
+    { "index": "10.1.40.11",    "value": "linux/hk-repo01" },
+
+    { "index": "10.2.110.10",   "value": "fabriek/ot-fuxa01" }
+  ]
+}
