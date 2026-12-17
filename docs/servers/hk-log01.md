@@ -72,7 +72,7 @@ Een aparte server die de logregels van het hele netwerk ontvangt en bewaart, net
 - rsyslog draait op Ubuntu als gebruiker `syslog`, niet als root. Daarom is `syslog` eigenaar van `/var/log/ontvangen`. Is de map van root, dan ontvangt hk-log01 de regels wel, maar schrijft hij niets weg.
 - rsyslog op hk-haccp01 bewaart regels die niet weg kunnen (max. 200 MB) en stuurt ze later. Er gaat dus niets verloren als hk-log01 even uit staat.
 - De map hangt af van het IP-adres van de afzender, via `apparaten.json`. Een apparaat dat er niet in staat, komt in `onbekend/<ip-adres>`.
-- Windows heeft zelf geen syslog. Daarom draait op de Windows-servers NXLog Community Edition met `configs/hk-log01/nxlog.conf`.
+- Windows heeft zelf geen syslog. Daarom draait op de Windows-servers Fluent Bit (gratis, open source) met `configs/hk-log01/fluent-bit.conf`. Installeren: in PowerShell als administrator `irm https://raw.githubusercontent.com/yourib38/Netfaro/main/configs/hk-log01/windows-installeren.ps1 | iex`. In de Windows-regels op hk-log01 staat het event-nummer vooraan, bijv. `EventID=4625` (foute login).
 
 ## Testen
 
@@ -94,7 +94,7 @@ Ook inloggen, uitloggen, een opgeslagen meting en een correctie in de app komen 
 |---|---|---|
 | `/var/log/ontvangen/fortinet/<apparaat>/<datum>.log` | FortiGates (FGT-HQ-01, FGT-OT-01, winkel) en FortiPAM | 1 jaar |
 | `/var/log/ontvangen/proxmox/<node>/<datum>.log` | pve001 t/m pve005 | 1 jaar |
-| `/var/log/ontvangen/windows/<server>/<datum>.log` | Windows-servers (via NXLog) | 1 jaar |
+| `/var/log/ontvangen/windows/<server>/<datum>.log` | Windows-servers (via Fluent Bit) | 1 jaar |
 | `/var/log/ontvangen/linux/<server>/<datum>.log` | Linux-servers | 1 jaar |
 | `/var/log/ontvangen/fabriek/<server>/<datum>.log` | FUXA. De productielijnen (PLC's) sturen niets naar IT | 1 jaar |
 | `/var/log/ontvangen/onbekend/<ip-adres>/<datum>.log` | Afzender staat niet in `apparaten.json` | 1 jaar |
@@ -115,7 +115,7 @@ Nieuw apparaat: zet een regel in `/etc/rsyslog.d/apparaten.json` (IP-adres en ma
 | `logserver-opruimen` | `/usr/local/sbin/logserver-opruimen` |
 | `logserver-opruimen.service` en `.timer` | `/etc/systemd/system/` |
 | `doorsturen.conf` | Op de Linux-servers en Proxmox-nodes: `/etc/rsyslog.d/60-logserver.conf` |
-| `nxlog.conf` | Op de Windows-servers: `C:\Program Files\nxlog\conf\nxlog.conf` |
+| `fluent-bit.conf` en `windows-installeren.ps1` | Op de Windows-servers: `C:\Program Files\fluent-bit\conf\logserver.conf` (dienst `fluent-bit`) |
 
 ---
 Laatst bijgewerkt: 17 december 2026
