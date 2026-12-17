@@ -1,0 +1,14 @@
+# Grafana: de dashboards van Kernvers komen uit /var/lib/grafana/dashboards/kernvers.
+# Komt in /etc/grafana/provisioning/dashboards/.
+apiVersion: 1
+providers:
+  - name: kernvers
+    orgId: 1
+    folder: Kernvers
+    folderUid: kernvers
+    type: file
+    disableDeletion: true
+    allowUiUpdates: true
+    updateIntervalSeconds: 60
+    options:
+      path: /var/lib/grafana/dashboards/kernvers

@@ -1,0 +1,93 @@
+// Grafana Alloy op hk-log01: leest de logbestanden in /var/log/ontvangen en zet ze in Loki.
+// Komt in /etc/alloy/config.alloy. rsyslog blijft de bestanden schrijven; Alloy leest alleen mee.
+//
+// Labels in de GUI:  locatie (hoofdkantoor, fabriek, winkel-w01, onbekend)
+//                    soort   (fortinet, proxmox, windows, linux, scada, kassa)
+//                    apparaat (bijv. fgt-hq-01, hk-dc01)
+
+local.file_match "apparaten" {
+  path_targets = [
+    {"__path__" = "/var/log/ontvangen/*/*/*/*.log"},
+    {"__path__" = "/var/log/ontvangen/onbekend/*/*.log"},
+  ]
+  sync_period = "10s"
+}
+
+discovery.relabel "labels" {
+  targets = local.file_match.apparaten.targets
+
+  // /var/log/ontvangen/<locatie>/<soort>/<apparaat>/<datum>.log
+  rule {
+    source_labels = ["__path__"]
+    regex         = "/var/log/ontvangen/([^/]+)/([^/]+)/([^/]+)/[^/]+\\.log"
+    target_label  = "locatie"
+    replacement   = "$1"
+  }
+  rule {
+    source_labels = ["__path__"]
+    regex         = "/var/log/ontvangen/([^/]+)/([^/]+)/([^/]+)/[^/]+\\.log"
+    target_label  = "soort"
+    replacement   = "$2"
+  }
+  rule {
+    source_labels = ["__path__"]
+    regex         = "/var/log/ontvangen/([^/]+)/([^/]+)/([^/]+)/[^/]+\\.log"
+    target_label  = "apparaat"
+    replacement   = "$3"
+  }
+  // /var/log/ontvangen/onbekend/<ip-adres>/<datum>.log
+  rule {
+    source_labels = ["__path__"]
+    regex         = "/var/log/ontvangen/onbekend/([^/]+)/[^/]+\\.log"
+    target_label  = "locatie"
+    replacement   = "onbekend"
+  }
+  rule {
+    source_labels = ["__path__"]
+    regex         = "/var/log/ontvangen/onbekend/([^/]+)/[^/]+\\.log"
+    target_label  = "soort"
+    replacement   = "onbekend"
+  }
+  rule {
+    source_labels = ["__path__"]
+    regex         = "/var/log/ontvangen/onbekend/([^/]+)/[^/]+\\.log"
+    target_label  = "apparaat"
+    replacement   = "$1"
+  }
+}
+
+loki.source.file "apparaten" {
+  targets    = discovery.relabel.labels.output
+  forward_to = [loki.process.regels.receiver]
+}
+
+loki.process "regels" {
+  // Regels van voor de GUI (zonder ontvangsttijd vooraan) slaan we over. Die staan nog wel in de mappen.
+  stage.drop {
+    expression = "^[A-Z][a-z]{2} [ 0-9][0-9] [0-9]{2}:"
+  }
+
+  // Elke regel begint met de ontvangsttijd van hk-log01. Die wordt de tijd in de GUI.
+  stage.regex {
+    expression = "^(?P<tijd>[0-9]{4}-[0-9]{2}-[0-9]{2}T[^ ]+) (?P<rest>.*)$"
+  }
+  stage.timestamp {
+    source = "tijd"
+    format = "RFC3339Nano"
+  }
+  stage.output {
+    source = "rest"
+  }
+
+  stage.label_drop {
+    values = ["filename"]
+  }
+
+  forward_to = [loki.write.lokaal.receiver]
+}
+
+loki.write "lokaal" {
+  endpoint {
+    url = "http://127.0.0.1:3100/loki/api/v1/push"
+  }
+}

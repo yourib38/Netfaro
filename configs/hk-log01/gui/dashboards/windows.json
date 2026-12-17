@@ -1,0 +1,766 @@
+{
+ "uid": "kernvers-windows",
+ "title": "Windows en AD",
+ "description": "Windows-servers en Active Directory (via Fluent Bit).",
+ "tags": [
+  "kernvers"
+ ],
+ "editable": true,
+ "graphTooltip": 1,
+ "schemaVersion": 39,
+ "version": 1,
+ "time": {
+  "from": "now-24h",
+  "to": "now"
+ },
+ "refresh": "1m",
+ "timezone": "browser",
+ "fiscalYearStartMonth": 0,
+ "weekStart": "monday",
+ "timepicker": {
+  "refresh_intervals": [
+   "30s",
+   "1m",
+   "5m",
+   "15m"
+  ]
+ },
+ "templating": {
+  "list": [
+   {
+    "type": "query",
+    "name": "apparaat",
+    "label": "Server",
+    "datasource": {
+     "type": "loki",
+     "uid": "loki-kernvers"
+    },
+    "query": {
+     "qryType": 1,
+     "label": "apparaat",
+     "stream": "{soort=\"windows\"}",
+     "refId": "LokiVariableQueryEditor-VariableQuery"
+    },
+    "definition": "label_values({soort=\"windows\"},apparaat)",
+    "refresh": 2,
+    "includeAll": true,
+    "multi": true,
+    "allValue": ".+",
+    "current": {
+     "selected": true,
+     "text": [
+      "All"
+     ],
+     "value": [
+      "$__all"
+     ]
+    },
+    "sort": 1
+   },
+   {
+    "type": "textbox",
+    "name": "zoek",
+    "label": "Zoeken",
+    "query": "",
+    "current": {
+     "selected": false,
+     "text": "",
+     "value": ""
+    },
+    "hide": 0
+   }
+  ]
+ },
+ "annotations": {
+  "list": []
+ },
+ "links": [
+  {
+   "type": "dashboards",
+   "tags": [
+    "kernvers"
+   ],
+   "asDropdown": false,
+   "title": "Dashboards",
+   "includeVars": false,
+   "keepTime": true,
+   "icon": "external link"
+  }
+ ],
+ "panels": [
+  {
+   "type": "stat",
+   "title": "Foute logins",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "sum(count_over_time({soort=\"windows\", apparaat=~\"$apparaat\"} |~ `EventID=(4625):` [$__range]))",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "0",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 1
+       },
+       {
+        "color": "red",
+        "value": 10
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "orientation": "auto"
+   },
+   "id": 1,
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Geblokkeerde accounts",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "sum(count_over_time({soort=\"windows\", apparaat=~\"$apparaat\"} |~ `EventID=(4740):` [$__range]))",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "0",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 1
+       },
+       {
+        "color": "red",
+        "value": 10
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "orientation": "auto"
+   },
+   "id": 2,
+   "gridPos": {
+    "x": 4,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Nieuwe accounts",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "sum(count_over_time({soort=\"windows\", apparaat=~\"$apparaat\"} |~ `EventID=(4720):` [$__range]))",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "0",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 1
+       },
+       {
+        "color": "red",
+        "value": 10
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "orientation": "auto"
+   },
+   "id": 3,
+   "gridPos": {
+    "x": 8,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Wijziging in groepen",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "sum(count_over_time({soort=\"windows\", apparaat=~\"$apparaat\"} |~ `EventID=(4728|4732|4756):` [$__range]))",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "0",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 1
+       },
+       {
+        "color": "red",
+        "value": 10
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "orientation": "auto"
+   },
+   "id": 4,
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Logboek gewist",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "sum(count_over_time({soort=\"windows\", apparaat=~\"$apparaat\"} |~ `EventID=(1102|104):` [$__range]))",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "0",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 1
+       },
+       {
+        "color": "red",
+        "value": 10
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "orientation": "auto"
+   },
+   "id": 5,
+   "gridPos": {
+    "x": 16,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Nieuwe services",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "sum(count_over_time({soort=\"windows\", apparaat=~\"$apparaat\"} |~ `EventID=(7045):` [$__range]))",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "0",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 1
+       },
+       {
+        "color": "red",
+        "value": 10
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "orientation": "auto"
+   },
+   "id": 6,
+   "gridPos": {
+    "x": 20,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Foute logins per server",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "sum by (apparaat) (count_over_time({soort=\"windows\", apparaat=~\"$apparaat\"} |= `EventID=4625:` [$__auto]))",
+     "queryType": "range",
+     "legendFormat": "{{apparaat}}"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 70,
+      "lineWidth": 1,
+      "stacking": {
+       "mode": "normal",
+       "group": "A"
+      },
+      "barAlignment": 0
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 7,
+   "gridPos": {
+    "x": 0,
+    "y": 4,
+    "w": 12,
+    "h": 8
+   }
+  },
+  {
+   "type": "bargauge",
+   "title": "Foute logins per account",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "topk(10, sum by (account) (count_over_time({soort=\"windows\", apparaat=~\"$apparaat\"} |= `EventID=4625:` | regexp `Logon Failed:.*?Account Name:(#011)+(?P<account>[^#]+)` [$__range])))",
+     "queryType": "instant",
+     "legendFormat": "{{account}}"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "Geen",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#c4162a"
+     },
+     "min": 0,
+     "links": []
+    },
+    "overrides": []
+   },
+   "options": {
+    "orientation": "horizontal",
+    "displayMode": "basic",
+    "showUnfilled": true,
+    "valueMode": "text",
+    "namePlacement": "left",
+    "sizing": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   },
+   "id": 8,
+   "gridPos": {
+    "x": 12,
+    "y": 4,
+    "w": 12,
+    "h": 8
+   }
+  },
+  {
+   "type": "logs",
+   "title": "Belangrijke gebeurtenissen",
+   "description": "1102/104 logboek gewist, 4625 foute login, 4720 account gemaakt, 4722/4725 aan/uit, 4726 verwijderd, 4728/4732/4756 lid van groep, 4740 geblokkeerd, 4767 ontgrendeld, 7045 nieuwe service.",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "{soort=\"windows\", apparaat=~\"$apparaat\"} |~ `EventID=(1102|104|4625|4720|4722|4725|4726|4728|4732|4740|4756|4767|7045):`",
+     "queryType": "range"
+    }
+   ],
+   "options": {
+    "showTime": true,
+    "wrapLogMessage": true,
+    "sortOrder": "Descending",
+    "enableLogDetails": true,
+    "dedupStrategy": "none",
+    "showLabels": false,
+    "showCommonLabels": false,
+    "prettifyLogMessage": false,
+    "enableInfiniteScrolling": true
+   },
+   "id": 9,
+   "gridPos": {
+    "x": 0,
+    "y": 12,
+    "w": 24,
+    "h": 12
+   }
+  },
+  {
+   "type": "logs",
+   "title": "Inloggen (gelukt)",
+   "description": "Logins van mensen (computeraccounts met $ zijn weggefilterd).",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "{soort=\"windows\", apparaat=~\"$apparaat\"} |= `EventID=4624:` !~ `New Logon:.*?Account Name:(#011)+[^#]*\\$#`",
+     "queryType": "range"
+    }
+   ],
+   "options": {
+    "showTime": true,
+    "wrapLogMessage": true,
+    "sortOrder": "Descending",
+    "enableLogDetails": true,
+    "dedupStrategy": "none",
+    "showLabels": false,
+    "showCommonLabels": false,
+    "prettifyLogMessage": false,
+    "enableInfiniteScrolling": true
+   },
+   "id": 10,
+   "gridPos": {
+    "x": 0,
+    "y": 24,
+    "w": 12,
+    "h": 10
+   }
+  },
+  {
+   "type": "logs",
+   "title": "PowerShell",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "{soort=\"windows\", apparaat=~\"$apparaat\"} |~ `EventID=(4103|4104|400|403):`",
+     "queryType": "range"
+    }
+   ],
+   "options": {
+    "showTime": true,
+    "wrapLogMessage": true,
+    "sortOrder": "Descending",
+    "enableLogDetails": true,
+    "dedupStrategy": "none",
+    "showLabels": false,
+    "showCommonLabels": false,
+    "prettifyLogMessage": false,
+    "enableInfiniteScrolling": true
+   },
+   "id": 11,
+   "gridPos": {
+    "x": 12,
+    "y": 24,
+    "w": 12,
+    "h": 10
+   }
+  },
+  {
+   "type": "logs",
+   "title": "Alle Windows-logs",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "{soort=\"windows\", apparaat=~\"$apparaat\"} |~ \"(?i)$zoek\"",
+     "queryType": "range"
+    }
+   ],
+   "options": {
+    "showTime": true,
+    "wrapLogMessage": true,
+    "sortOrder": "Descending",
+    "enableLogDetails": true,
+    "dedupStrategy": "none",
+    "showLabels": false,
+    "showCommonLabels": false,
+    "prettifyLogMessage": false,
+    "enableInfiniteScrolling": true
+   },
+   "id": 12,
+   "gridPos": {
+    "x": 0,
+    "y": 34,
+    "w": 24,
+    "h": 12
+   }
+  }
+ ]
+}

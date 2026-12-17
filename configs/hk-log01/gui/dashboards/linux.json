@@ -1,0 +1,546 @@
+{
+ "uid": "kernvers-linux",
+ "title": "Linux-servers",
+ "description": "Linux-servers (o.a. hk-haccp01, hk-lms01, hk-erp01, hk-vault01) en FUXA.",
+ "tags": [
+  "kernvers"
+ ],
+ "editable": true,
+ "graphTooltip": 1,
+ "schemaVersion": 39,
+ "version": 1,
+ "time": {
+  "from": "now-24h",
+  "to": "now"
+ },
+ "refresh": "1m",
+ "timezone": "browser",
+ "fiscalYearStartMonth": 0,
+ "weekStart": "monday",
+ "timepicker": {
+  "refresh_intervals": [
+   "30s",
+   "1m",
+   "5m",
+   "15m"
+  ]
+ },
+ "templating": {
+  "list": [
+   {
+    "type": "query",
+    "name": "apparaat",
+    "label": "Server",
+    "datasource": {
+     "type": "loki",
+     "uid": "loki-kernvers"
+    },
+    "query": {
+     "qryType": 1,
+     "label": "apparaat",
+     "stream": "{soort=~\"linux|scada|kassa\"}",
+     "refId": "LokiVariableQueryEditor-VariableQuery"
+    },
+    "definition": "label_values({soort=~\"linux|scada|kassa\"},apparaat)",
+    "refresh": 2,
+    "includeAll": true,
+    "multi": true,
+    "allValue": ".+",
+    "current": {
+     "selected": true,
+     "text": [
+      "All"
+     ],
+     "value": [
+      "$__all"
+     ]
+    },
+    "sort": 1
+   },
+   {
+    "type": "textbox",
+    "name": "zoek",
+    "label": "Zoeken",
+    "query": "",
+    "current": {
+     "selected": false,
+     "text": "",
+     "value": ""
+    },
+    "hide": 0
+   }
+  ]
+ },
+ "annotations": {
+  "list": []
+ },
+ "links": [
+  {
+   "type": "dashboards",
+   "tags": [
+    "kernvers"
+   ],
+   "asDropdown": false,
+   "title": "Dashboards",
+   "includeVars": false,
+   "keepTime": true,
+   "icon": "external link"
+  }
+ ],
+ "panels": [
+  {
+   "type": "stat",
+   "title": "Gelukte SSH-logins",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "sum(count_over_time({soort=~\"linux|scada|kassa\", apparaat=~\"$apparaat\"} |= \"sshd\" |= \"Accepted\" [$__range]))",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "0",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "orientation": "auto"
+   },
+   "id": 1,
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Foute SSH-logins",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "sum(count_over_time({soort=~\"linux|scada|kassa\", apparaat=~\"$apparaat\"} |~ \"Failed password|Invalid user\" [$__range]))",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "0",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "red",
+        "value": 1
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "orientation": "auto"
+   },
+   "id": 2,
+   "gridPos": {
+    "x": 6,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   }
+  },
+  {
+   "type": "stat",
+   "title": "sudo gebruikt",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "sum(count_over_time({soort=~\"linux|scada|kassa\", apparaat=~\"$apparaat\"} |~ \"sudo.*COMMAND=\" [$__range]))",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "0",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#e0ad4f",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "orientation": "auto"
+   },
+   "id": 3,
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Fouten",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "sum(count_over_time({soort=~\"linux|scada|kassa\", apparaat=~\"$apparaat\"} != \"-- MARK --\" |~ \"(?i)error|critical\" [$__range]))",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "0",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#573219",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "orientation": "auto"
+   },
+   "id": 4,
+   "gridPos": {
+    "x": 18,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Regels per server",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "sum by (apparaat) (count_over_time({soort=~\"linux|scada|kassa\", apparaat=~\"$apparaat\"} != \"-- MARK --\" [$__auto]))",
+     "queryType": "range",
+     "legendFormat": "{{apparaat}}"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 70,
+      "lineWidth": 1,
+      "stacking": {
+       "mode": "normal",
+       "group": "A"
+      },
+      "barAlignment": 0
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 5,
+   "gridPos": {
+    "x": 0,
+    "y": 4,
+    "w": 24,
+    "h": 7
+   }
+  },
+  {
+   "type": "logs",
+   "title": "SSH",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "{soort=~\"linux|scada|kassa\", apparaat=~\"$apparaat\"} |= \"sshd\" |~ \"Accepted|Failed|Invalid user|Disconnected\"",
+     "queryType": "range"
+    }
+   ],
+   "options": {
+    "showTime": true,
+    "wrapLogMessage": true,
+    "sortOrder": "Descending",
+    "enableLogDetails": true,
+    "dedupStrategy": "none",
+    "showLabels": false,
+    "showCommonLabels": false,
+    "prettifyLogMessage": false,
+    "enableInfiniteScrolling": true
+   },
+   "id": 6,
+   "gridPos": {
+    "x": 0,
+    "y": 11,
+    "w": 12,
+    "h": 10
+   }
+  },
+  {
+   "type": "logs",
+   "title": "sudo en accounts",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "{soort=~\"linux|scada|kassa\", apparaat=~\"$apparaat\"} |~ \"sudo|useradd|usermod|userdel|passwd|groupadd\"",
+     "queryType": "range"
+    }
+   ],
+   "options": {
+    "showTime": true,
+    "wrapLogMessage": true,
+    "sortOrder": "Descending",
+    "enableLogDetails": true,
+    "dedupStrategy": "none",
+    "showLabels": false,
+    "showCommonLabels": false,
+    "prettifyLogMessage": false,
+    "enableInfiniteScrolling": true
+   },
+   "id": 7,
+   "gridPos": {
+    "x": 12,
+    "y": 11,
+    "w": 12,
+    "h": 10
+   }
+  },
+  {
+   "type": "logs",
+   "title": "Fouten en waarschuwingen",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "{soort=~\"linux|scada|kassa\", apparaat=~\"$apparaat\"} != \"-- MARK --\" |~ \"(?i)error|fail|warn|critical\"",
+     "queryType": "range"
+    }
+   ],
+   "options": {
+    "showTime": true,
+    "wrapLogMessage": true,
+    "sortOrder": "Descending",
+    "enableLogDetails": true,
+    "dedupStrategy": "none",
+    "showLabels": false,
+    "showCommonLabels": false,
+    "prettifyLogMessage": false,
+    "enableInfiniteScrolling": true
+   },
+   "id": 8,
+   "gridPos": {
+    "x": 0,
+    "y": 21,
+    "w": 24,
+    "h": 10
+   }
+  },
+  {
+   "type": "logs",
+   "title": "Alle logs",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "{soort=~\"linux|scada|kassa\", apparaat=~\"$apparaat\"} != \"-- MARK --\" |~ \"(?i)$zoek\"",
+     "queryType": "range"
+    }
+   ],
+   "options": {
+    "showTime": true,
+    "wrapLogMessage": true,
+    "sortOrder": "Descending",
+    "enableLogDetails": true,
+    "dedupStrategy": "none",
+    "showLabels": false,
+    "showCommonLabels": false,
+    "prettifyLogMessage": false,
+    "enableInfiniteScrolling": true
+   },
+   "id": 9,
+   "gridPos": {
+    "x": 0,
+    "y": 31,
+    "w": 24,
+    "h": 12
+   }
+  }
+ ]
+}

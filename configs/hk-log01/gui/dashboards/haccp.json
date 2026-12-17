@@ -1,0 +1,436 @@
+{
+ "uid": "kernvers-haccp",
+ "title": "HACCP-app",
+ "description": "Logboek van de HACCP-app (hk-haccp01).",
+ "tags": [
+  "kernvers"
+ ],
+ "editable": true,
+ "graphTooltip": 1,
+ "schemaVersion": 39,
+ "version": 1,
+ "time": {
+  "from": "now-7d",
+  "to": "now"
+ },
+ "refresh": "1m",
+ "timezone": "browser",
+ "fiscalYearStartMonth": 0,
+ "weekStart": "monday",
+ "timepicker": {
+  "refresh_intervals": [
+   "30s",
+   "1m",
+   "5m",
+   "15m"
+  ]
+ },
+ "templating": {
+  "list": [
+   {
+    "type": "textbox",
+    "name": "zoek",
+    "label": "Zoeken",
+    "query": "",
+    "current": {
+     "selected": false,
+     "text": "",
+     "value": ""
+    },
+    "hide": 0
+   }
+  ]
+ },
+ "annotations": {
+  "list": []
+ },
+ "links": [
+  {
+   "type": "dashboards",
+   "tags": [
+    "kernvers"
+   ],
+   "asDropdown": false,
+   "title": "Dashboards",
+   "includeVars": false,
+   "keepTime": true,
+   "icon": "external link"
+  }
+ ],
+ "panels": [
+  {
+   "type": "text",
+   "title": "",
+   "transparent": true,
+   "options": {
+    "mode": "html",
+    "content": "<div style=\"display:flex;align-items:center;gap:18px;padding:4px 0\"><img src=\"/kernvers/logo.svg\" alt=\"Kernvers\" style=\"height:46px\"><div><div style=\"font-size:22px;font-weight:600;color:#573219\">HACCP-app</div><div style=\"color:#6b5a4a\">Het logboek van de HACCP-app. Een kopie staat 8 jaar op hk-log01 (/var/log/ontvangen/haccp), los van de app.</div></div></div>"
+   },
+   "id": 1,
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 3
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Correcties",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "sum(count_over_time({apparaat=\"hk-haccp01\"} |~ ` haccp(\\[[0-9]+\\])?:? ` |~ \"(?i)correctie\" [$__range]))",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "0",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#e0ad4f",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "orientation": "auto"
+   },
+   "id": 2,
+   "gridPos": {
+    "x": 0,
+    "y": 3,
+    "w": 6,
+    "h": 4
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Afwijkingen",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "sum(count_over_time({apparaat=\"hk-haccp01\"} |~ ` haccp(\\[[0-9]+\\])?:? ` |~ \"(?i)afwijking\" [$__range]))",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "0",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 1
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "orientation": "auto"
+   },
+   "id": 3,
+   "gridPos": {
+    "x": 6,
+    "y": 3,
+    "w": 6,
+    "h": 4
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Registraties",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "sum(count_over_time({apparaat=\"hk-haccp01\"} |~ ` haccp(\\[[0-9]+\\])?:? ` |~ \"(?i)registr|meting\" [$__range]))",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "0",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#573219",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "orientation": "auto"
+   },
+   "id": 4,
+   "gridPos": {
+    "x": 12,
+    "y": 3,
+    "w": 6,
+    "h": 4
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Inloggen",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "sum(count_over_time({apparaat=\"hk-haccp01\"} |~ ` haccp(\\[[0-9]+\\])?:? ` |~ \"(?i)inlog|login\" [$__range]))",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "0",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#8a9a5b",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "orientation": "auto"
+   },
+   "id": 5,
+   "gridPos": {
+    "x": 18,
+    "y": 3,
+    "w": 6,
+    "h": 4
+   }
+  },
+  {
+   "type": "logs",
+   "title": "Correcties (wie heeft een meting aangepast)",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "{apparaat=\"hk-haccp01\"} |~ ` haccp(\\[[0-9]+\\])?:? ` |~ \"(?i)correctie\"",
+     "queryType": "range"
+    }
+   ],
+   "options": {
+    "showTime": true,
+    "wrapLogMessage": true,
+    "sortOrder": "Descending",
+    "enableLogDetails": true,
+    "dedupStrategy": "none",
+    "showLabels": false,
+    "showCommonLabels": false,
+    "prettifyLogMessage": false,
+    "enableInfiniteScrolling": true
+   },
+   "id": 6,
+   "gridPos": {
+    "x": 0,
+    "y": 7,
+    "w": 12,
+    "h": 11
+   }
+  },
+  {
+   "type": "logs",
+   "title": "Afwijkingen en maatregelen",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "{apparaat=\"hk-haccp01\"} |~ ` haccp(\\[[0-9]+\\])?:? ` |~ \"(?i)afwijking|maatregel\"",
+     "queryType": "range"
+    }
+   ],
+   "options": {
+    "showTime": true,
+    "wrapLogMessage": true,
+    "sortOrder": "Descending",
+    "enableLogDetails": true,
+    "dedupStrategy": "none",
+    "showLabels": false,
+    "showCommonLabels": false,
+    "prettifyLogMessage": false,
+    "enableInfiniteScrolling": true
+   },
+   "id": 7,
+   "gridPos": {
+    "x": 12,
+    "y": 7,
+    "w": 12,
+    "h": 11
+   }
+  },
+  {
+   "type": "logs",
+   "title": "Hele logboek",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "{apparaat=\"hk-haccp01\"} |~ ` haccp(\\[[0-9]+\\])?:? ` |~ \"(?i)$zoek\"",
+     "queryType": "range"
+    }
+   ],
+   "options": {
+    "showTime": true,
+    "wrapLogMessage": true,
+    "sortOrder": "Descending",
+    "enableLogDetails": true,
+    "dedupStrategy": "none",
+    "showLabels": false,
+    "showCommonLabels": false,
+    "prettifyLogMessage": false,
+    "enableInfiniteScrolling": true
+   },
+   "id": 8,
+   "gridPos": {
+    "x": 0,
+    "y": 18,
+    "w": 24,
+    "h": 14
+   }
+  }
+ ]
+}

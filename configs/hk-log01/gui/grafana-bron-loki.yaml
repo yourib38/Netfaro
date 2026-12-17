@@ -1,0 +1,13 @@
+# Grafana: de databron Loki (op dezelfde server). Komt in /etc/grafana/provisioning/datasources/.
+apiVersion: 1
+datasources:
+  - name: Logs Kernvers
+    uid: loki-kernvers
+    type: loki
+    access: proxy
+    url: http://127.0.0.1:3100
+    isDefault: true
+    editable: false
+    jsonData:
+      maxLines: 5000
+      timeout: 120

@@ -38,7 +38,7 @@ systemctl enable -q --now logserver-opruimen.timer
 
 if ss -ltn | grep -q ':514 '; then
   echo
-  echo "Klaar. hk-log01 luistert op TCP en UDP 514. Logs komen in /var/log/ontvangen/<soort>/<apparaat>."
+  echo "Klaar. hk-log01 luistert op TCP en UDP 514. Logs komen in /var/log/ontvangen/<locatie>/<soort>/<apparaat>."
 else
   echo
   echo "rsyslog luistert niet op 514. Kijk in: sudo journalctl -u rsyslog -n 30"

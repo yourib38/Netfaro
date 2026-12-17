@@ -1,0 +1,801 @@
+{
+ "uid": "kernvers-fortinet",
+ "title": "Fortinet",
+ "description": "FortiGates (hoofdkantoor, fabriek, winkel) en FortiPAM.",
+ "tags": [
+  "kernvers"
+ ],
+ "editable": true,
+ "graphTooltip": 1,
+ "schemaVersion": 39,
+ "version": 1,
+ "time": {
+  "from": "now-6h",
+  "to": "now"
+ },
+ "refresh": "1m",
+ "timezone": "browser",
+ "fiscalYearStartMonth": 0,
+ "weekStart": "monday",
+ "timepicker": {
+  "refresh_intervals": [
+   "30s",
+   "1m",
+   "5m",
+   "15m"
+  ]
+ },
+ "templating": {
+  "list": [
+   {
+    "type": "query",
+    "name": "apparaat",
+    "label": "FortiGate",
+    "datasource": {
+     "type": "loki",
+     "uid": "loki-kernvers"
+    },
+    "query": {
+     "qryType": 1,
+     "label": "apparaat",
+     "stream": "{soort=\"fortinet\"}",
+     "refId": "LokiVariableQueryEditor-VariableQuery"
+    },
+    "definition": "label_values({soort=\"fortinet\"},apparaat)",
+    "refresh": 2,
+    "includeAll": true,
+    "multi": true,
+    "allValue": ".+",
+    "current": {
+     "selected": true,
+     "text": [
+      "All"
+     ],
+     "value": [
+      "$__all"
+     ]
+    },
+    "sort": 1
+   }
+  ]
+ },
+ "annotations": {
+  "list": []
+ },
+ "links": [
+  {
+   "type": "dashboards",
+   "tags": [
+    "kernvers"
+   ],
+   "asDropdown": false,
+   "title": "Dashboards",
+   "includeVars": false,
+   "keepTime": true,
+   "icon": "external link"
+  }
+ ],
+ "panels": [
+  {
+   "type": "stat",
+   "title": "Toegestaan verkeer",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "sum(count_over_time({soort=\"fortinet\", apparaat=~\"$apparaat\"} |= `type=\"traffic\"` |= `action=\"accept\"` [$__range]))",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "0",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "orientation": "auto"
+   },
+   "id": 1,
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Geblokkeerd verkeer",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "sum(count_over_time({soort=\"fortinet\", apparaat=~\"$apparaat\"} |= `type=\"traffic\"` |= `action=\"deny\"` [$__range]))",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "0",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#c4162a",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "orientation": "auto"
+   },
+   "id": 2,
+   "gridPos": {
+    "x": 6,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Beveiliging (IPS, antivirus, web, apps)",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "sum(count_over_time({soort=\"fortinet\", apparaat=~\"$apparaat\"} |= `type=\"utm\"` [$__range]))",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "0",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#e0ad4f",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "orientation": "auto"
+   },
+   "id": 3,
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Foute beheerlogins",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "sum(count_over_time({soort=\"fortinet\", apparaat=~\"$apparaat\"} |= `logdesc=\"Admin login failed\"` [$__range]))",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "0",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "red",
+        "value": 1
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "orientation": "auto"
+   },
+   "id": 4,
+   "gridPos": {
+    "x": 18,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Verkeer per actie",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "sum by (actie) (count_over_time({soort=\"fortinet\", apparaat=~\"$apparaat\"} |= `type=\"traffic\"` | regexp `action=\"(?P<actie>[^\"]+)\"` [$__auto]))",
+     "queryType": "range",
+     "legendFormat": "{{actie}}"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 70,
+      "lineWidth": 1,
+      "stacking": {
+       "mode": "normal",
+       "group": "A"
+      },
+      "barAlignment": 0
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "unit": "short"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "accept"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "deny"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#c4162a"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "close"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#573219"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "timeout"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#e0ad4f"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 5,
+   "gridPos": {
+    "x": 0,
+    "y": 4,
+    "w": 24,
+    "h": 8
+   }
+  },
+  {
+   "type": "bargauge",
+   "title": "Top 10 geblokkeerde bronnen",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "topk(10, sum by (bron) (count_over_time({soort=\"fortinet\", apparaat=~\"$apparaat\"} |= `action=\"deny\"` | regexp `srcip=(?P<bron>[0-9a-fA-F.:]+)` [$__range])))",
+     "queryType": "instant",
+     "legendFormat": "{{bron}}"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "Geen",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#c4162a"
+     },
+     "min": 0,
+     "links": []
+    },
+    "overrides": []
+   },
+   "options": {
+    "orientation": "horizontal",
+    "displayMode": "basic",
+    "showUnfilled": true,
+    "valueMode": "text",
+    "namePlacement": "left",
+    "sizing": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   },
+   "id": 6,
+   "gridPos": {
+    "x": 0,
+    "y": 12,
+    "w": 8,
+    "h": 9
+   }
+  },
+  {
+   "type": "bargauge",
+   "title": "Top 10 geblokkeerde bestemmingen",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "topk(10, sum by (bestemming) (count_over_time({soort=\"fortinet\", apparaat=~\"$apparaat\"} |= `action=\"deny\"` | regexp `dstip=(?P<bestemming>[0-9a-fA-F.:]+)` [$__range])))",
+     "queryType": "instant",
+     "legendFormat": "{{bestemming}}"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "Geen",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#573219"
+     },
+     "min": 0,
+     "links": []
+    },
+    "overrides": []
+   },
+   "options": {
+    "orientation": "horizontal",
+    "displayMode": "basic",
+    "showUnfilled": true,
+    "valueMode": "text",
+    "namePlacement": "left",
+    "sizing": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   },
+   "id": 7,
+   "gridPos": {
+    "x": 8,
+    "y": 12,
+    "w": 8,
+    "h": 9
+   }
+  },
+  {
+   "type": "bargauge",
+   "title": "Regels per FortiGate",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "sum by (apparaat) (count_over_time({soort=\"fortinet\", apparaat=~\"$apparaat\"} != \"-- MARK --\" [$__range]))",
+     "queryType": "instant",
+     "legendFormat": "{{apparaat}}"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "Geen",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#e0ad4f"
+     },
+     "min": 0,
+     "links": []
+    },
+    "overrides": []
+   },
+   "options": {
+    "orientation": "horizontal",
+    "displayMode": "basic",
+    "showUnfilled": true,
+    "valueMode": "text",
+    "namePlacement": "left",
+    "sizing": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   },
+   "id": 8,
+   "gridPos": {
+    "x": 16,
+    "y": 12,
+    "w": 8,
+    "h": 9
+   }
+  },
+  {
+   "type": "logs",
+   "title": "Beveiliging: IPS, antivirus, webfilter, applicaties",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "{soort=\"fortinet\", apparaat=~\"$apparaat\"} |= `type=\"utm\"`",
+     "queryType": "range"
+    }
+   ],
+   "options": {
+    "showTime": true,
+    "wrapLogMessage": true,
+    "sortOrder": "Descending",
+    "enableLogDetails": true,
+    "dedupStrategy": "none",
+    "showLabels": false,
+    "showCommonLabels": false,
+    "prettifyLogMessage": false,
+    "enableInfiniteScrolling": true
+   },
+   "id": 9,
+   "gridPos": {
+    "x": 0,
+    "y": 21,
+    "w": 12,
+    "h": 11
+   }
+  },
+  {
+   "type": "logs",
+   "title": "Beheer: inloggen en wijzigingen",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "{soort=\"fortinet\", apparaat=~\"$apparaat\"} |= `subtype=\"system\"` |~ `logdesc=\"[^\"]*(?i)(admin|config|login|logout)`",
+     "queryType": "range"
+    }
+   ],
+   "options": {
+    "showTime": true,
+    "wrapLogMessage": true,
+    "sortOrder": "Descending",
+    "enableLogDetails": true,
+    "dedupStrategy": "none",
+    "showLabels": false,
+    "showCommonLabels": false,
+    "prettifyLogMessage": false,
+    "enableInfiniteScrolling": true
+   },
+   "id": 10,
+   "gridPos": {
+    "x": 12,
+    "y": 21,
+    "w": 12,
+    "h": 11
+   }
+  },
+  {
+   "type": "logs",
+   "title": "VPN",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "{soort=\"fortinet\", apparaat=~\"$apparaat\"} |= `subtype=\"vpn\"`",
+     "queryType": "range"
+    }
+   ],
+   "options": {
+    "showTime": true,
+    "wrapLogMessage": true,
+    "sortOrder": "Descending",
+    "enableLogDetails": true,
+    "dedupStrategy": "none",
+    "showLabels": false,
+    "showCommonLabels": false,
+    "prettifyLogMessage": false,
+    "enableInfiniteScrolling": true
+   },
+   "id": 11,
+   "gridPos": {
+    "x": 0,
+    "y": 32,
+    "w": 12,
+    "h": 10
+   }
+  },
+  {
+   "type": "logs",
+   "title": "Wifi en switches (FortiAP, FortiSwitch)",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "{soort=\"fortinet\", apparaat=~\"$apparaat\"} |~ `subtype=\"(wireless|switch-controller)\"`",
+     "queryType": "range"
+    }
+   ],
+   "options": {
+    "showTime": true,
+    "wrapLogMessage": true,
+    "sortOrder": "Descending",
+    "enableLogDetails": true,
+    "dedupStrategy": "none",
+    "showLabels": false,
+    "showCommonLabels": false,
+    "prettifyLogMessage": false,
+    "enableInfiniteScrolling": true
+   },
+   "id": 12,
+   "gridPos": {
+    "x": 12,
+    "y": 32,
+    "w": 12,
+    "h": 10
+   }
+  },
+  {
+   "type": "logs",
+   "title": "Geblokkeerd verkeer",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "{soort=\"fortinet\", apparaat=~\"$apparaat\"} |= `type=\"traffic\"` |= `action=\"deny\"`",
+     "queryType": "range"
+    }
+   ],
+   "options": {
+    "showTime": true,
+    "wrapLogMessage": true,
+    "sortOrder": "Descending",
+    "enableLogDetails": true,
+    "dedupStrategy": "none",
+    "showLabels": false,
+    "showCommonLabels": false,
+    "prettifyLogMessage": false,
+    "enableInfiniteScrolling": true
+   },
+   "id": 13,
+   "gridPos": {
+    "x": 0,
+    "y": 42,
+    "w": 24,
+    "h": 12
+   }
+  }
+ ]
+}

@@ -1,0 +1,248 @@
+{
+ "uid": "kernvers-zoeken",
+ "title": "Logs zoeken",
+ "description": "Alle logs doorzoeken, per locatie, soort en apparaat.",
+ "tags": [
+  "kernvers"
+ ],
+ "editable": true,
+ "graphTooltip": 1,
+ "schemaVersion": 39,
+ "version": 1,
+ "time": {
+  "from": "now-1h",
+  "to": "now"
+ },
+ "refresh": "30s",
+ "timezone": "browser",
+ "fiscalYearStartMonth": 0,
+ "weekStart": "monday",
+ "timepicker": {
+  "refresh_intervals": [
+   "30s",
+   "1m",
+   "5m",
+   "15m"
+  ]
+ },
+ "templating": {
+  "list": [
+   {
+    "type": "query",
+    "name": "locatie",
+    "label": "Locatie",
+    "datasource": {
+     "type": "loki",
+     "uid": "loki-kernvers"
+    },
+    "query": {
+     "qryType": 1,
+     "label": "locatie",
+     "stream": "",
+     "refId": "LokiVariableQueryEditor-VariableQuery"
+    },
+    "definition": "label_values(locatie)",
+    "refresh": 2,
+    "includeAll": true,
+    "multi": true,
+    "allValue": ".+",
+    "current": {
+     "selected": true,
+     "text": [
+      "All"
+     ],
+     "value": [
+      "$__all"
+     ]
+    },
+    "sort": 1
+   },
+   {
+    "type": "query",
+    "name": "soort",
+    "label": "Soort",
+    "datasource": {
+     "type": "loki",
+     "uid": "loki-kernvers"
+    },
+    "query": {
+     "qryType": 1,
+     "label": "soort",
+     "stream": "{locatie=~\"$locatie\"}",
+     "refId": "LokiVariableQueryEditor-VariableQuery"
+    },
+    "definition": "label_values({locatie=~\"$locatie\"},soort)",
+    "refresh": 2,
+    "includeAll": true,
+    "multi": true,
+    "allValue": ".+",
+    "current": {
+     "selected": true,
+     "text": [
+      "All"
+     ],
+     "value": [
+      "$__all"
+     ]
+    },
+    "sort": 1
+   },
+   {
+    "type": "query",
+    "name": "apparaat",
+    "label": "Apparaat",
+    "datasource": {
+     "type": "loki",
+     "uid": "loki-kernvers"
+    },
+    "query": {
+     "qryType": 1,
+     "label": "apparaat",
+     "stream": "{locatie=~\"$locatie\", soort=~\"$soort\"}",
+     "refId": "LokiVariableQueryEditor-VariableQuery"
+    },
+    "definition": "label_values({locatie=~\"$locatie\", soort=~\"$soort\"},apparaat)",
+    "refresh": 2,
+    "includeAll": true,
+    "multi": true,
+    "allValue": ".+",
+    "current": {
+     "selected": true,
+     "text": [
+      "All"
+     ],
+     "value": [
+      "$__all"
+     ]
+    },
+    "sort": 1
+   },
+   {
+    "type": "textbox",
+    "name": "zoek",
+    "label": "Zoeken",
+    "query": "",
+    "current": {
+     "selected": false,
+     "text": "",
+     "value": ""
+    },
+    "hide": 0
+   }
+  ]
+ },
+ "annotations": {
+  "list": []
+ },
+ "links": [
+  {
+   "type": "dashboards",
+   "tags": [
+    "kernvers"
+   ],
+   "asDropdown": false,
+   "title": "Dashboards",
+   "includeVars": false,
+   "keepTime": true,
+   "icon": "external link"
+  }
+ ],
+ "panels": [
+  {
+   "type": "timeseries",
+   "title": "Aantal regels",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "sum by (apparaat) (count_over_time({locatie=~\"$locatie\", soort=~\"$soort\", apparaat=~\"$apparaat\"} != \"-- MARK --\" |~ \"(?i)$zoek\" [$__auto]))",
+     "queryType": "range",
+     "legendFormat": "{{apparaat}}"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 70,
+      "lineWidth": 1,
+      "stacking": {
+       "mode": "normal",
+       "group": "A"
+      },
+      "barAlignment": 0
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 1,
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 7
+   }
+  },
+  {
+   "type": "logs",
+   "title": "Logregels",
+   "description": "Kies bovenaan locatie, soort en apparaat. Typ bij Zoeken een woord (hoofdletters maken niet uit).",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki-kernvers"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki-kernvers"
+     },
+     "expr": "{locatie=~\"$locatie\", soort=~\"$soort\", apparaat=~\"$apparaat\"} != \"-- MARK --\" |~ \"(?i)$zoek\"",
+     "queryType": "range"
+    }
+   ],
+   "options": {
+    "showTime": true,
+    "wrapLogMessage": true,
+    "sortOrder": "Descending",
+    "enableLogDetails": true,
+    "dedupStrategy": "none",
+    "showLabels": false,
+    "showCommonLabels": false,
+    "prettifyLogMessage": false,
+    "enableInfiniteScrolling": true
+   },
+   "id": 2,
+   "gridPos": {
+    "x": 0,
+    "y": 7,
+    "w": 24,
+    "h": 22
+   }
+  }
+ ]
+}

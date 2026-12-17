@@ -23,7 +23,7 @@ Een aparte server die de logregels van het hele netwerk ontvangt en bewaart, net
 | Naam / VM-nummer / VM-ID | hk-log01 / VM28 / 128 |
 | Node | pve001 (in HA) |
 | Besturingssysteem | Ubuntu Server 24.04 LTS |
-| CPU / geheugen / schijf | 2 sockets × 2 cores / 4 GB / 200 GB op `ceph-vm` |
+| CPU / geheugen / schijf | 2 sockets × 2 cores / 6 GB (was 4 GB, meer voor de GUI) / 200 GB op `ceph-vm` |
 | Netwerk | `vmbr0`, zonder VLAN Tag (VLAN 30, beheer), VirtIO, interface `ens18` |
 | Gebruiker | `netfaro` (met sudo) |
 | Seriële poort | Serial Port 0, voor de xterm.js-console |
@@ -116,6 +116,62 @@ Nieuw apparaat: zet een regel in `/etc/rsyslog.d/apparaten.json` (IP-adres en ma
 - Lezen: `sudo zgrep 'correctie' /var/log/ontvangen/haccp/2026/*.gz`
 - Alleen `syslog`, root en de groep `adm` kunnen de logs lezen. Inloggen op hk-log01 gaat via FortiPAM.
 
+## Log-GUI (Grafana)
+
+Op **https://logs.intern.kernvers.nl** staan alle logs in een webpagina. Alleen bereikbaar vanuit beheer (VLAN 30).
+
+| Onderdeel | Wat het doet |
+|---|---|
+| Grafana | De GUI: dashboards en zoeken. Inloggen met Microsoft (Entra ID), app-registratie "Logserver Kernvers" |
+| Loki | Zoekmachine achter de GUI. Logs 1 jaar doorzoekbaar (`/var/lib/loki`) |
+| Alloy | Leest de mappen in `/var/log/ontvangen` en zet ze in Loki. De mappen blijven de echte bron |
+| nginx | HTTPS met een certificaat van Kernvers-CA, alleen voor 10.1.30.0/24 |
+| logserver-meldingen | Meldingen voor PIM+ op `https://logs.intern.kernvers.nl/status` |
+
+**Dashboards** (map Kernvers): Overzicht (startpagina, de drie locaties naast elkaar), Logs zoeken, Fortinet, Windows en AD, Proxmox, Linux-servers, HACCP-app.
+
+**Rollen in Entra ID** (Enterprise applications → Logserver Kernvers → Users and groups):
+
+| Rol | Voor wie | In Grafana |
+|---|---|---|
+| Beheerder (Netfaro IT) | Netfaro IT | Admin |
+| Lezer (ICT Kernvers) | ICT van Kernvers | Viewer: dashboards en zoeken |
+
+Wie geen rol heeft, komt er niet in. Nood-account: `noodbeheer`, wachtwoord in `/etc/grafana/noodbeheer.wachtwoord` (zet het in Vaultwarden).
+
+**Meldingen** (Grafana → Alerting, map "Kernvers meldingen"):
+
+| Melding | Wanneer |
+|---|---|
+| Veel foute logins | Meer dan 10 in 5 minuten (Windows, Linux, Proxmox), of meer dan 3 beheerlogins op een FortiGate/FortiPAM |
+| Apparaat stuurt 15 minuten niets | Wel logs in de laatste 24 uur, niet in de laatste 15 minuten. Linux en Proxmox sturen elke 5 minuten een `-- MARK --` |
+| Verdachte gebeurtenis op Windows | Logboek gewist (1102/104), account geblokkeerd (4740), nieuwe service (7045) |
+| Wijziging in een AD-groep of nieuw account | 4720, 4728, 4732, 4756 |
+| Aanval gezien door FortiGate | IPS, virus, anomaly, botnet |
+| Mogelijke poortscan | Meer dan 200 geblokkeerde verbindingen in 1 minuut vanaf één adres |
+| Nieuw account of verdachte sudo op Linux | useradd, foute sudo-wachtwoorden |
+
+PIM+ kijkt op `/status`: `OK - geen meldingen` of `MELDING - …`. Bij een melding maakt PIM+ via de mail een ticket in Zammad.
+
+**Installeren of bijwerken** (op hk-log01, vanuit `~/Netfaro/configs/hk-log01/gui`):
+
+```bash
+cd ~/Netfaro && git pull
+sudo bash configs/hk-log01/gui/gui-installeren.sh
+sudo bash configs/hk-log01/gui/gui-certificaat.sh   # na certreq op hk-ca01, zie hieronder
+sudo bash configs/hk-log01/gui/gui-entra.sh         # client-ID en secret van de app-registratie
+```
+
+Certificaat: kopieer `/etc/logserver/tls/logs.csr` naar hk-ca01 en vraag het aan met template WebServer:
+
+```powershell
+certreq -submit -attrib "CertificateTemplate:WebServer" logs.csr logs.cer
+```
+
+Zet `logs.cer` en het rootcertificaat (`kernvers-ca.cer`) in `/tmp` op hk-log01 en draai `gui-certificaat.sh`.
+
+De VM heeft voor de GUI 6 GB geheugen nodig (was 4 GB).
+
 ## Bestanden
 
 | Bestand in `configs/hk-log01` | Komt op hk-log01 in |
@@ -125,6 +181,7 @@ Nieuw apparaat: zet een regel in `/etc/rsyslog.d/apparaten.json` (IP-adres en ma
 | `logserver-opruimen` | `/usr/local/sbin/logserver-opruimen` |
 | `logserver-opruimen.service` en `.timer` | `/etc/systemd/system/` |
 | `doorsturen.conf` | Op de Linux-servers en Proxmox-nodes: `/etc/rsyslog.d/60-logserver.conf` |
+| `gui/` | De log-GUI: Grafana, Loki, Alloy, nginx, dashboards en meldingen (zie hierboven) |
 | `fluent-bit.conf` en `windows-installeren.ps1` | Op de Windows-servers: `C:\Program Files\fluent-bit\conf\logserver.conf` (dienst `fluent-bit`) |
 
 ---

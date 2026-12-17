@@ -1,0 +1,469 @@
+# Grafana: meldingen van de log-GUI. Komt in /etc/grafana/provisioning/alerting/.
+# Elke melding gaat naar /status (logserver-meldingen). PIM+ kijkt daar en maakt via Zammad een ticket.
+apiVersion: 1
+contactPoints:
+- orgId: 1
+  name: PIM+ (status)
+  receivers:
+  - uid: pim-status
+    type: webhook
+    disableResolveMessage: false
+    settings:
+      url: http://127.0.0.1:9095/melding
+      httpMethod: POST
+policies:
+- orgId: 1
+  receiver: PIM+ (status)
+  group_by:
+  - alertname
+  - apparaat
+  group_wait: 30s
+  group_interval: 2m
+  repeat_interval: 1h
+groups:
+- orgId: 1
+  name: Logserver Kernvers
+  folder: Kernvers meldingen
+  interval: 1m
+  rules:
+  - uid: foute-logins-windows
+    title: Veel foute logins (Windows)
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: loki-kernvers
+      model:
+        refId: A
+        expr: sum by (locatie, apparaat) (count_over_time({soort="windows"} |= `EventID=4625:` [5m])) > 10
+        queryType: instant
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+        datasource:
+          type: __expr__
+          uid: __expr__
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            type: gt
+        datasource:
+          type: __expr__
+          uid: __expr__
+    noDataState: OK
+    execErrState: Error
+    for: 0s
+    annotations:
+      summary: Meer dan 10 foute logins in 5 minuten
+    labels:
+      ernst: hoog
+    isPaused: false
+  - uid: foute-logins-linux
+    title: Veel foute logins (Linux/Proxmox)
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: loki-kernvers
+      model:
+        refId: A
+        expr: sum by (locatie, apparaat) (count_over_time({soort=~"linux|proxmox|scada|kassa"} |~ `Failed password|Invalid user|authentication failure|incorrect password attempt` [5m])) > 10
+        queryType: instant
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+        datasource:
+          type: __expr__
+          uid: __expr__
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            type: gt
+        datasource:
+          type: __expr__
+          uid: __expr__
+    noDataState: OK
+    execErrState: Error
+    for: 0s
+    annotations:
+      summary: Meer dan 10 foute logins in 5 minuten
+    labels:
+      ernst: hoog
+    isPaused: false
+  - uid: foute-logins-fortinet
+    title: Foute beheerlogins op een FortiGate/FortiPAM
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: loki-kernvers
+      model:
+        refId: A
+        expr: sum by (locatie, apparaat) (count_over_time({soort="fortinet"} |= `logdesc="Admin login failed"` [5m])) > 3
+        queryType: instant
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+        datasource:
+          type: __expr__
+          uid: __expr__
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            type: gt
+        datasource:
+          type: __expr__
+          uid: __expr__
+    noDataState: OK
+    execErrState: Error
+    for: 0s
+    annotations:
+      summary: Meer dan 3 foute beheerlogins in 5 minuten
+    labels:
+      ernst: hoog
+    isPaused: false
+  - uid: apparaat-stil
+    title: Apparaat stuurt 15 minuten niets
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 86400
+        to: 0
+      datasourceUid: loki-kernvers
+      model:
+        refId: A
+        expr: sum by (locatie, soort, apparaat) (count_over_time({locatie=~".+"}[24h])) unless sum by (locatie, soort, apparaat) (count_over_time({locatie=~".+"}[15m]))
+        queryType: instant
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+        datasource:
+          type: __expr__
+          uid: __expr__
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            type: gt
+        datasource:
+          type: __expr__
+          uid: __expr__
+    noDataState: OK
+    execErrState: Error
+    for: 0s
+    annotations:
+      summary: Dit apparaat stuurde de laatste 15 minuten geen logs (wel in de laatste 24 uur)
+    labels:
+      ernst: middel
+    isPaused: false
+  - uid: windows-aanvalssignalen
+    title: Verdachte gebeurtenis op Windows
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: loki-kernvers
+      model:
+        refId: A
+        expr: sum by (locatie, apparaat) (count_over_time({soort="windows"} |~ `EventID=(1102|104|4740|7045):` [5m]))
+        queryType: instant
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+        datasource:
+          type: __expr__
+          uid: __expr__
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            type: gt
+        datasource:
+          type: __expr__
+          uid: __expr__
+    noDataState: OK
+    execErrState: Error
+    for: 0s
+    annotations:
+      summary: Logboek gewist (1102/104), account geblokkeerd (4740) of nieuwe service (7045)
+    labels:
+      ernst: hoog
+    isPaused: false
+  - uid: ad-beheergroepen
+    title: Wijziging in een AD-groep of nieuw account
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: loki-kernvers
+      model:
+        refId: A
+        expr: sum by (locatie, apparaat) (count_over_time({soort="windows"} |~ `EventID=(4720|4728|4732|4756):` [5m]))
+        queryType: instant
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+        datasource:
+          type: __expr__
+          uid: __expr__
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            type: gt
+        datasource:
+          type: __expr__
+          uid: __expr__
+    noDataState: OK
+    execErrState: Error
+    for: 0s
+    annotations:
+      summary: Nieuw account (4720) of iemand toegevoegd aan een groep (4728/4732/4756). Klopt dit?
+    labels:
+      ernst: middel
+    isPaused: false
+  - uid: fortinet-aanvallen
+    title: Aanval gezien door FortiGate (IPS, virus, botnet)
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: loki-kernvers
+      model:
+        refId: A
+        expr: sum by (locatie, apparaat) (count_over_time({soort="fortinet"} |~ `subtype="(ips|virus|anomaly|botnet)"` [5m]))
+        queryType: instant
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+        datasource:
+          type: __expr__
+          uid: __expr__
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            type: gt
+        datasource:
+          type: __expr__
+          uid: __expr__
+    noDataState: OK
+    execErrState: Error
+    for: 0s
+    annotations:
+      summary: De FortiGate zag een aanval, virus of botnetverkeer
+    labels:
+      ernst: hoog
+    isPaused: false
+  - uid: poortscan
+    title: Mogelijke poortscan of aanval van één adres
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: loki-kernvers
+      model:
+        refId: A
+        expr: sum by (locatie, apparaat, bron) (count_over_time({soort="fortinet"} |= `action="deny"` | regexp `srcip=(?P<bron>[0-9a-fA-F.:]+)` [1m])) > 200
+        queryType: instant
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+        datasource:
+          type: __expr__
+          uid: __expr__
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            type: gt
+        datasource:
+          type: __expr__
+          uid: __expr__
+    noDataState: OK
+    execErrState: Error
+    for: 0s
+    annotations:
+      summary: Meer dan 200 geblokkeerde verbindingen in 1 minuut vanaf één adres
+    labels:
+      ernst: hoog
+    isPaused: false
+  - uid: linux-accounts
+    title: Nieuw account of verdachte sudo op Linux
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: loki-kernvers
+      model:
+        refId: A
+        expr: sum by (locatie, apparaat) (count_over_time({soort=~"linux|proxmox|scada|kassa"} |~ `useradd|new user:|POSSIBLE BREAK-IN|incorrect password attempts` [5m]))
+        queryType: instant
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+        datasource:
+          type: __expr__
+          uid: __expr__
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            type: gt
+        datasource:
+          type: __expr__
+          uid: __expr__
+    noDataState: OK
+    execErrState: Error
+    for: 0s
+    annotations:
+      summary: Nieuw account, of sudo met fout wachtwoord
+    labels:
+      ernst: middel
+    isPaused: false
