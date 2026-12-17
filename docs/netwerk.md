@@ -24,7 +24,7 @@ Uitgelezen op 16 december 2026. Alleen gelezen, niets aangepast. Wachtwoorden en
 | Beheer | https://10.1.30.1 (vanuit VLAN 30) |
 | Tijd | Van FortiGuard. Is zelf NTP-server voor de VLAN's |
 | DNS van de FortiGate zelf | FortiGuard (DNS over TLS) |
-| Logs | Naar FortiAnalyzer `10.1.30.20` (hk-faz01, wordt ingericht) |
+| Logs | Syslog naar hk-log01 `10.1.30.41` (TCP 514, RFC 5424, bron 10.1.30.1). De FortiAnalyzer `10.1.30.20` staat ook nog aan, maar heeft geen licentie |
 
 ### Interfaces
 
@@ -130,6 +130,9 @@ De nummers F01 t/m F34 komen uit het PoC-document. Regels met `TEMP` in de naam 
 | 66 | IT-Beheer-naar-DNS | beheer | DC's | DNS |
 | 67 | F33-Servers-Syslog | servers (VLAN 20) | hk-log01 | TCP en UDP 514 |
 | 68 | F34-Log01-DNS-NTP | hk-log01 | DC's | DNS, NTP |
+| 71 | Logserver-OT | FGT-OT-01, pve004/pve005, FortiPAM, FUXA (via port5) | hk-log01 | TCP en UDP 514 |
+| 72 | Logserver-Backup | hk-Veaam01 | hk-log01 | TCP en UDP 514 |
+| 73 | Logserver-Winkel | winkel-FortiGate (via de tunnel) | hk-log01 | TCP en UDP 514 |
 
 ## FGT-OT-01 (OT)
 
@@ -138,7 +141,7 @@ De nummers F01 t/m F34 komen uit het PoC-document. Regels met `TEMP` in de naam 
 | Model / firmware | FortiGate 70G, FortiOS 7.6.8 |
 | Beheer | https://10.255.0.2 (vanuit VLAN 30, regel 27 op FGT-HQ-01) |
 | Tijd | Van FGT-HQ-01 (10.255.0.1). Is zelf NTP-server voor OT |
-| Logs | Naar FortiAnalyzer `10.1.30.20` |
+| Logs | Syslog naar hk-log01 `10.1.30.41` (TCP 514, RFC 5424, bron 10.255.0.2). De FortiAnalyzer staat ook nog aan |
 
 ### Interfaces
 
@@ -179,8 +182,17 @@ DHCP staat aan op OT-Beheer en OT-Leveranciers (.100–.199). De rest heeft vast
 | 17, 19 | TEMP-Beheer-FUXA-SSH, TEMP-Beheer-PLC-SSH | beheerlaptop | FUXA, PLC's | SSH |
 | 18 | TEMP-OT-Internet-Installatie (uit) | FUXA, PLC's | internet | DNS, HTTP, HTTPS |
 | 20–22 | PAM-IT-Beheer-GUI, PAM-Internet-License, PAM-DNS-DC01 | | FortiPAM | HTTPS, DNS |
+| 26–28 | Logserver-OT-Proxmox, -FortiPAM, -FUXA | OT-nodes, FortiPAM, FUXA | hk-log01 | TCP en UDP 514 |
 
-Er gaat geen verkeer van de productielijnen naar IT. Alleen beheer en logs lopen tussen IT en OT.
+Er gaat geen verkeer van de productielijnen naar IT. Alleen beheer en logs lopen tussen IT en OT. De PLC's (lijn 1 en 2) sturen geen logs naar hk-log01.
+
+## FGT-WINKEL-01 (winkel)
+
+| Wat | Waarde |
+|---|---|
+| Firmware | FortiOS 7.4.8 |
+| Beheer | https://10.101.250.1 (vanuit VLAN 30, regel 47 op FGT-HQ-01) |
+| Logs | Syslog naar hk-log01 `10.1.30.41` (TCP 514, RFC 5424, bron 10.101.250.1, via de tunnel). De FortiAnalyzer staat ook nog aan |
 
 ---
-Laatst bijgewerkt: 16 december 2026
+Laatst bijgewerkt: 17 december 2026
