@@ -30,18 +30,19 @@ De vestiging van een gebruiker staat in het veld **Office location** (bijvoorbee
 
 ### Testmedewerkers voor Moodle
 
-Nep-medewerkers met echte namen, zodat de PoC er echt uitziet. Aangemaakt op 16 december 2026 met een automatisch wachtwoord. Wil je met een van hen inloggen, reset dan eerst het wachtwoord in Entra (gebruiker openen, **Reset password**).
+Nep-medewerkers met echte namen, zodat de PoC er echt uitziet. Aangemaakt op 16 december 2026 (Daan Visser op 17 december) met een automatisch wachtwoord. Wil je met een van hen inloggen, reset dan eerst het wachtwoord in Entra (gebruiker openen, **Reset password**).
 
 | Naam | Account | Functie | Afdeling | Office location | Groepen |
 |---|---|---|---|---|---|
-| Sanne de Vries | `sanne.devries@kernvers.netfaro.nl` | Verkoopmedewerker | Winkels | W01 | iedereen |
-| Mark Jansen | `mark.jansen@kernvers.netfaro.nl` | Filiaalmanager | Winkels | W01 | iedereen |
-| Fatima El Amrani | `fatima.elamrani@kernvers.netfaro.nl` | HR-medewerker | HR | Hoofdkantoor | iedereen |
-| Bas van Dijk | `bas.vandijk@kernvers.netfaro.nl` | Medewerker kwaliteit | Kwaliteit | Fabriek | iedereen |
-| Lotte Bakker | `lotte.bakker@kernvers.netfaro.nl` | Receptioniste | Facilitair | Fabriek | iedereen, monteurs |
-| Jeroen Smit | `jeroen.smit@kernvers.netfaro.nl` | Teamleider technische dienst | Technische dienst | Fabriek | iedereen, monteurs |
+| Sanne de Vries | `sanne.devries@kernvers.netfaro.nl` | Verkoopmedewerker | Winkels | W01 | iedereen, winkels |
+| Mark Jansen | `mark.jansen@kernvers.netfaro.nl` | Filiaalmanager | Winkels | W01 | iedereen, winkels |
+| Daan Visser | `daan.visser@kernvers.netfaro.nl` | Verkoopmedewerker (nieuw) | Winkels | W02 | iedereen, winkels, nieuw |
+| Fatima El Amrani | `fatima.elamrani@kernvers.netfaro.nl` | HR-medewerker | HR | Hoofdkantoor | iedereen, kantoor |
+| Bas van Dijk | `bas.vandijk@kernvers.netfaro.nl` | Medewerker kwaliteit | Kwaliteit | Fabriek | iedereen, fabriek |
+| Lotte Bakker | `lotte.bakker@kernvers.netfaro.nl` | Receptioniste | Facilitair | Fabriek | iedereen, monteurs, kantoor |
+| Jeroen Smit | `jeroen.smit@kernvers.netfaro.nl` | Teamleider technische dienst | Technische dienst | Fabriek | iedereen, monteurs, fabriek |
 
-Lotte en Jeroen zitten ook in de monteursgroep: de receptie ontvangt monteurs en de technische dienst begeleidt ze in de fabriek.
+Lotte en Jeroen zitten ook in de monteursgroep: de receptie ontvangt monteurs en de technische dienst begeleidt ze in de fabriek. Lotte werkt op de receptie en zit daarom in de kantoorgroep.
 
 ## App-registraties
 
@@ -54,10 +55,14 @@ Lotte en Jeroen zitten ook in de monteursgroep: de receptie ontvangt monteurs en
 
 | Groep | Soort | Waarvoor |
 |---|---|---|
-| `app-training-iedereen` | Security, Assigned | Moodle: trainingen phishing, veilig werken en wachtwoorden |
+| `app-training-iedereen` | Security, Assigned | Moodle: phishing, veilig werken, wachtwoorden, melden, bellers en bezoekers, AI-tools. Alleen leden van deze groep krijgen een account in Moodle |
 | `app-training-monteurs` | Security, Assigned | Moodle: training monteurs en leveranciers |
+| `app-training-winkels` | Security, Assigned | Moodle: kassa, HACCP-app en privacy |
+| `app-training-kantoor` | Security, Assigned | Moodle: nepfacturen, privacy en bestanden opslaan |
+| `app-training-fabriek` | Security, Assigned | Moodle: HACCP-app en werken in de fabriek |
+| `app-training-nieuw` | Security, Assigned | Moodle: je eerste dag (account en MFA). Na de eerste week haal je iemand er weer uit |
 
-Aangemaakt op 16 december 2026. `app-training-iedereen` heeft 6 leden, `app-training-monteurs` 2 (zie de testmedewerkers hierboven). Wie in een groep zit, wordt in Moodle automatisch ingeschreven voor de trainingen van die groep. Beheerders in Moodle: AdminKernvers (`AdminBrood@kernvers.netfaro.nl`) en Netfaro IT (gastaccount `info@netfaro.nl`).
+`app-training-iedereen` en `-monteurs` zijn aangemaakt op 16 december 2026, de andere vier op 17 december. De leden staan bij de testmedewerkers hierboven. Wie in een groep zit, wordt in Moodle automatisch ingeschreven voor de trainingen van die groep. Beheerders in Moodle: AdminKernvers (`AdminBrood@kernvers.netfaro.nl`) en Netfaro IT (gastaccount `info@netfaro.nl`).
 
 Secrets staan alleen in Vaultwarden en op de server zelf, nooit in deze repo.
 

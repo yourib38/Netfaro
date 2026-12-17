@@ -102,9 +102,20 @@ Sinds Moodle 5.1 staan de webbestanden in de map `public` in de Moodle-map. ngin
 | Veilig werken: USB-sticks en andere basisregels | `app-training-iedereen` | Iedereen | USB-sticks en andere apparaten, je werkplek en het gebouw | 8 vragen, 7 goed |
 | Sterke wachtwoorden en inloggen met een tweede stap | `app-training-iedereen` | Iedereen | Wachtzinnen en de wachtwoordkluis, MFA | 8 vragen, 7 goed |
 | Monteurs en leveranciers | `app-training-monteurs` | ICT, receptie, wie monteurs ontvangt | Wat er in maart gebeurde, de regels (toestemming, FortiPAM, laptop van Kernvers, geen USB-sticks) | 8 vragen, 7 goed |
+| Iets vreemds gezien? Zo meld je het | `app-training-iedereen` | Iedereen | Wat "iets vreemds" is, melden in vijf stappen, wat je niet doet | 8 vragen, 7 goed |
+| Bellers en bezoekers die niet zijn wie ze zeggen | `app-training-iedereen` | Iedereen | Social engineering aan de telefoon, meelopen, "monteurs" zonder afspraak | 8 vragen, 7 goed |
+| Nepfacturen en CEO-fraude | `app-training-kantoor` | Kantoor | CEO-fraude, leveranciersfraude, de betaalregels van Kernvers | 8 vragen, 7 goed |
+| Veilig werken aan de kassa | `app-training-winkels` | Winkels | Eigen inlog, geen apparaten aan kassa of pinautomaat, skimmers, internet weg | 8 vragen, 7 goed |
+| De HACCP-app goed gebruiken | `app-training-winkels`, `app-training-fabriek` | Winkels en fabriek | Op tijd en eerlijk invullen, controlemeting en afwijking, noodlijst | 8 vragen, 7 goed |
+| Privacy: klant- en personeelsgegevens | `app-training-kantoor`, `app-training-winkels` | Kantoor en winkels | Persoonsgegevens (ook taartbestellingen), BCC, vernietigingsbak, datalek binnen 72 uur | 8 vragen, 7 goed |
+| Werken in de fabriek: machines en netwerk | `app-training-fabriek` | Fabriek | Waarom het OT-netwerk apart is, de regels op de vloer | 8 vragen, 7 goed |
+| Waar sla je je bestanden op? | `app-training-kantoor` | Kantoor | Schijf S: en de mappen, delen, terugzetten uit de back-up | 6 vragen, 5 goed |
+| AI-tools zoals ChatGPT | `app-training-iedereen` | Iedereen | Wat je intypt ben je kwijt, wat wel en niet mag, nagemaakte stemmen | 6 vragen, 5 goed |
+| Je eerste dag: account en MFA | `app-training-nieuw` | Nieuwe medewerkers | Eerste keer inloggen, Microsoft Authenticator, waar je hulp vraagt | 6 vragen, 5 goed |
 
 - Een training is klaar als de toets gehaald is. De toets mag zo vaak als nodig. Na het inleveren zie je per vraag wat goed was en waarom.
 - Wie nog niet klaar is, zie je in de training bij Reports → Course completion.
+- Een training kan bij meer groepen horen (`"groepen": [...]` in `training.json`). Zit iemand in twee van die groepen, dan krijgt hij één melding.
 - Een training aanpassen: in Moodle zelf. Het script maakt een training alleen aan als hij er nog niet is (zelfde korte naam). Een nieuwe training: een map erbij in `apps/moodle/trainingen` met `training.json`, lessen (`.html`) en `toets.gift`, en het script opnieuw draaien.
 
 ## Inloggen met Entra ID
@@ -119,7 +130,7 @@ Besloten op 10 december 2026: Moodle logt in via Entra ID, niet via LDAPS. Dan i
 | Graph, delegated | `openid`, `profile`, `email`, `offline_access`, `User.Read` |
 | Graph, application | `User.Read.All`, `Group.Read.All`, `Directory.Read.All`, met admin consent |
 | Gebruikers | Elk uur (minuut 15) gesynchroniseerd uit Entra ID, alleen leden van `app-training-iedereen`. Aanmaken, bijwerken, en opschorten als ze in Entra ID verwijderd of uitgeschakeld zijn. Velden: voornaam, achternaam, e-mail (= UPN, want de accounts hebben geen mailbox), afdeling, bedrijfsnaam |
-| Groepen | `app-training-iedereen` (phishing, veilig werken, wachtwoorden) en `app-training-monteurs`. In `local_o365` → Cohortsynchronisatie gekoppeld aan de cohorten met dezelfde naam |
+| Groepen | `app-training-iedereen`, `-monteurs`, `-winkels`, `-kantoor`, `-fabriek` en `-nieuw` (zie Trainingen). In `local_o365` → Cohortsynchronisatie gekoppeld aan de cohorten met dezelfde naam |
 
 **Gekoppeld op 16 december 2026:**
 

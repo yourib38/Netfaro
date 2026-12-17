@@ -343,6 +343,7 @@ moodle_php "$MOODLE/public/local/kernvers/cli/inrichten.php"
 
 stap 13 "Trainingen"
 moodle_php "$MOODLE/public/local/kernvers/cli/trainingen.php" --map="$TRAININGEN"
+moodle_php "$MOODLE/public/local/kernvers/cli/koppel_groepen.php"
 
 stap 14 "Cron, back-up, SNMP en logserver"
 install -m 644 "$BRON/moodle-cron" /etc/cron.d/moodle
@@ -394,12 +395,24 @@ code=$(curl -sk --noproxy "*" -o /dev/null -w "%{http_code}" --resolve "$ADRES:4
 echo
 if [ "$code" = "200" ]; then
   echo "Klaar. Moodle draait: https://$ADRES"
-  echo
-  echo "Nog doen (zie docs/servers/hk-lms01.md):"
-  echo "  1. DNS-records op hk-dc01 (hk-lms01 en training)."
-  echo "  2. Certificaat: de aanvraag staat in /tmp/hk-lms01.csr. Laat die ondertekenen op hk-ca01"
-  echo "     en zet hem neer met: sudo bash certificaat.sh"
-  echo "  3. Entra ID koppelen."
+  # Alleen noemen wat nog echt open staat.
+  open=()
+  getent hosts "$ADRES" >/dev/null || open+=("DNS-records op hk-dc01 (hk-lms01 en training).")
+  if [ "$(openssl x509 -in "$TLS/moodle.crt" -noout -issuer 2>/dev/null | sed 's/^issuer=//')" = \
+       "$(openssl x509 -in "$TLS/moodle.crt" -noout -subject 2>/dev/null | sed 's/^subject=//')" ]; then
+    open+=("Certificaat: laat /tmp/hk-lms01.csr ondertekenen op hk-ca01 en zet hem neer met: sudo bash certificaat.sh")
+  fi
+  [ -n "$(moodle_php "$MOODLE/admin/cli/cfg.php" --component=auth_oidc --name=clientid 2>/dev/null)" ] \
+    || open+=("Entra ID koppelen (zie docs/servers/hk-lms01.md).")
+  [ -n "$(moodle_php "$MOODLE/admin/cli/cfg.php" --name=smtphosts 2>/dev/null)" ] \
+    || open+=("Mail: draai dit script opnieuw als je de SMTP-gegevens hebt.")
+  [ -f /etc/snmp/snmpd.conf.d/toegang.conf ] \
+    || open+=("SNMP: draai dit script opnieuw als je de gegevens voor PIM+ hebt.")
+  if [ ${#open[@]} -gt 0 ]; then
+    echo
+    echo "Nog doen:"
+    for i in "${!open[@]}"; do echo "  $((i + 1)). ${open[$i]}"; done
+  fi
 else
   echo "Moodle reageert niet goed (HTTP $code). Kijk in: sudo tail -n 50 /var/log/nginx/error.log"
   exit 1
