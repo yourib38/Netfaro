@@ -1,18 +1,18 @@
 {{!
     @template theme_kernvers/core/login_panel
 
-    Linkerkant van het inlogscherm: het logo van Kernvers op bruin, met een korte uitleg.
+    Linkerkant van het inlogscherm: het logo van Kernvers op donkerblauw, met een korte uitleg.
     Vervangt core/login_panel van Boost (de foto en de cijfers van Moodle).
 
     Example context (json):
     {
         "output": {
-            "get_compact_logo_url": "https://training.intern.kernvers.nl/theme/image.php/kernvers/theme_kernvers/1/logo-licht"
+            "kernvers_loginpaneel_logo": "https://training.intern.kernvers.nl/theme/image.php/kernvers/theme_kernvers/1/logo-licht"
         }
     }
 }}
 <div class="login-layout-left-content kernvers-loginpaneel">
-    <img src="{{output.get_compact_logo_url}}" class="kernvers-loginpaneel-logo mb-4" alt="Kernvers">
+    <img src="{{output.kernvers_loginpaneel_logo}}" class="kernvers-loginpaneel-logo mb-4" alt="Kernvers Groep B.V.">
     <h1 class="h3 mb-3">{{#str}}loginpaneltitel, theme_kernvers{{/str}}</h1>
     <p class="mb-0">{{#str}}loginpaneltekst, theme_kernvers{{/str}}</p>
 </div>

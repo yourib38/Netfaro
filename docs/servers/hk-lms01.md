@@ -84,7 +84,7 @@ Sinds Moodle 5.1 staan de webbestanden in de map `public` in de Moodle-map. ngin
 
 | Onderdeel | Map op GitHub | Wat |
 |---|---|---|
-| Thema Kernvers | `apps/moodle/theme/kernvers` | Boost met het logo, de kleuren (korstbruin, graan) en het lettertype (Source Sans 3) van de HACCP-app. Ook het inlogscherm |
+| Thema Kernvers | `apps/moodle/theme/kernvers` | Boost met het logo van Kernvers, de kleuren navy en oranje en het lettertype (Source Sans 3) van de HACCP-app. Ook het inlogscherm |
 | Meldingen (`local_kernvers`) | `apps/moodle/local/kernvers` | Een melding bij een nieuwe training, en een herinnering voor een training die nog niet af is. Per mail en in Moodle (het belletje) |
 | Trainingen | `apps/moodle/trainingen` | Vier trainingen met lessen en een toets. Het script maakt ze aan |
 

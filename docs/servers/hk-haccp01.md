@@ -1,6 +1,6 @@
 # hk-haccp01 – HACCP-app (eigen app)
 
-> **Draait** op VM 127 (pve003). Inloggen met Entra ID werkt sinds 15 december 2026. Versie 1.2.0.
+> **Draait** op VM 127 (pve003). Inloggen met Entra ID werkt sinds 15 december 2026. Versie 1.2.1 (nieuw logo, 18 december 2026).
 > Handleidingen: [voor de winkel](../handleidingen/haccp-medewerker.md) en [voor beheer](../handleidingen/haccp-beheerder.md).
 
 Medewerkers in de winkels en de fabriek vullen hierin temperaturen, schoonmaak, ontvangst van goederen en kerntemperaturen in (FR07). Het beheerpanel laat per vestiging zien wat er is ingevuld. De app werkt in de browser en is als app op een telefoon te zetten (PWA), ook op een iPhone. Zonder verbinding kun je verder invullen: de app verstuurt het later.

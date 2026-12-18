@@ -12,7 +12,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from . import hulp
 from .db import sluit_db
 
-VERSIE = "1.2.0"
+VERSIE = "1.2.1"
 
 
 def _aan(waarde, standaard=False):

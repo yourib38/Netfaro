@@ -1,5 +1,5 @@
 // Thema Kernvers: aanpassingen na Boost.
-// Bruine kop met het lichte logo, zoals de HACCP-app. De rest blijft Boost.
+// Donkerblauwe kop met het lichte logo, zoals de HACCP-app. De rest blijft Boost.
 
 @font-face {
     font-family: "Source Sans 3";
@@ -25,20 +25,21 @@
 
 // ---------------------------------------------------------------- kop
 .navbar.fixed-top {
-    background-color: $korst !important;
+    background-color: $navy !important;
     border-bottom: 0;
-    color: $meel;
+    color: $licht;
 
     // Kleuren van de knoppen in de kop (primaire navigatie, meldingen, taal, gebruiker).
-    --mds-text-subtle: #{$meel};
+    --mds-text-subtle: #{$licht};
     --mds-text-default: #ffffff;
-    --mds-bg-nav-pill-hover: #{$korst-diep};
-    --mds-bg-nav-pill-pressed: #{$korst-diep};
-    --mds-bg-nav-pill-selected: #{$korst-diep};
-    --mds-bg-interactive-primary-default: #{$graan};
+    --mds-bg-nav-pill-hover: #{$navy-diep};
+    --mds-bg-nav-pill-pressed: #{$navy-diep};
+    --mds-bg-nav-pill-selected: #{$navy-diep};
+    --mds-bg-interactive-primary-default: #{$oranje};
 
     .navbar-brand .logo {
-        height: 22px;
+        height: 32px;
+        max-height: 32px;
     }
 
     .nav-link,
@@ -51,7 +52,7 @@
     .editmode-switch-form label,
     .mds-nav-pill,
     .mds-nav-pill:visited {
-        color: $meel;
+        color: $licht;
     }
 
     .nav-link:hover,
@@ -83,8 +84,8 @@
     }
 
     .usermenu .avatars .userinitials {
-        background-color: $graan;
-        color: $korst-diep;
+        background-color: $oranje;
+        color: $navy-diep;
     }
 }
 
@@ -99,18 +100,18 @@
 
 // ---------------------------------------------------------------- inhoud
 a:hover {
-    color: $korst-diep;
+    color: $navy-diep;
 }
 
 // Voltooid-vinkjes en voortgangsbalken in de kleur van Kernvers.
 .progress-bar {
-    background-color: $korst;
+    background-color: $navy;
 }
 
-// Linkerkant van het inlogscherm: bruin met het logo, geen foto van Moodle.
+// Linkerkant van het inlogscherm: donkerblauw met het logo, geen foto van Moodle.
 body.pagelayout-login #page .login-layout-left {
     background-image: none !important;
-    background-color: $korst;
+    background-color: $navy;
 
     &::after {
         content: none !important;
@@ -119,11 +120,11 @@ body.pagelayout-login #page .login-layout-left {
 
 .kernvers-loginpaneel {
     background-color: transparent;
-    color: $meel;
+    color: $licht;
     margin-bottom: 0;
 
     .kernvers-loginpaneel-logo {
-        height: 48px;
+        height: 72px;
         width: auto;
     }
 

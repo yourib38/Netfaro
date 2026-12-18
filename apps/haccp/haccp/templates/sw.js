@@ -12,11 +12,12 @@ const BESTANDEN = [
   "{{ url_for('static', filename='fonts/source-sans-3-latin-400-normal.woff2') }}",
   "{{ url_for('static', filename='fonts/source-sans-3-latin-600-normal.woff2') }}",
   "{{ url_for('static', filename='fonts/source-sans-3-latin-700-normal.woff2') }}",
-  "{{ url_for('static', filename='iconen/icoon.svg') }}",
+  "{{ url_for('static', filename='iconen/icoon.svg') }}?v={{ versie }}",
   "{{ url_for('static', filename='iconen/symbolen.svg') }}?v={{ versie }}",
-  "{{ url_for('static', filename='logo/logo-licht.svg') }}",
-  "{{ url_for('static', filename='logo/beeldmerk-licht.svg') }}",
-  "{{ url_for('static', filename='iconen/apple-touch-icon.png') }}",
+  "{{ url_for('static', filename='logo/logo-licht.svg') }}?v={{ versie }}",
+  "{{ url_for('static', filename='logo/logo-kort-licht.svg') }}?v={{ versie }}",
+  "{{ url_for('static', filename='logo/beeldmerk-licht.svg') }}?v={{ versie }}",
+  "{{ url_for('static', filename='iconen/apple-touch-icon.png') }}?v={{ versie }}",
   "/offline",
 ];
 

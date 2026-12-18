@@ -22,13 +22,22 @@ class core_renderer extends \theme_boost\output\core_renderer {
     }
 
     /**
-     * Logo in de bruine kop: lichte letters.
+     * Logo in de donkerblauwe kop: korte versie (beeldmerk en Kernvers), lichte letters.
      *
      * @param int $maxwidth
      * @param int $maxheight
      * @return \moodle_url
      */
     public function get_compact_logo_url($maxwidth = 300, $maxheight = 300) {
+        return $this->image_url('logo-kort-licht', 'theme_kernvers');
+    }
+
+    /**
+     * Logo links op het inlogscherm (donkerblauw vlak): volledig logo, lichte letters.
+     *
+     * @return \moodle_url
+     */
+    public function kernvers_loginpaneel_logo() {
         return $this->image_url('logo-licht', 'theme_kernvers');
     }
 }

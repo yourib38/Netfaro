@@ -2,7 +2,7 @@
 
 De eigen app van Netfaro IT (FR07). Medewerkers in de winkels en de fabriek registreren hierin temperaturen, schoonmaak, ontvangst van goederen en kerntemperaturen. Installeren, bijwerken, Entra ID, PIM+ en telefoons: zie [hk-haccp01](../../docs/servers/hk-haccp01.md). Handleidingen: [winkel](../../docs/handleidingen/haccp-medewerker.md) en [beheer](../../docs/handleidingen/haccp-beheerder.md).
 
-Versie 1.2.0 (15 december 2026): bewaartermijn van 8 jaar, nachtelijke back-up met hersteltest, wijzigingslog, papieren noodlijst invoeren, nieuw uiterlijk en testaccounts standaard uit.
+Versie 1.2.1 (18 december 2026): nieuw logo van Kernvers en de kleuren navy en oranje. Versie 1.2.0 (15 december 2026): bewaartermijn van 8 jaar, nachtelijke back-up met hersteltest, wijzigingslog, papieren noodlijst invoeren, nieuw uiterlijk en testaccounts standaard uit.
 
 ## Wat staat waar
 
@@ -41,7 +41,7 @@ Open http://localhost:5000 en kies een testaccount.
 - Geen geheimen in deze map. Die staan in `/etc/haccp/haccp.env` op de server en in Vaultwarden.
 - Lettertype van de app: Source Sans 3 (SIL Open Font License, zie `haccp/static/fonts/OFL-licentie.txt`). Gewone nul en even brede cijfers, zodat temperaturen recht onder elkaar staan.
 - Pictogrammen: zelf getekend, in `haccp/static/iconen/symbolen.svg`.
-- Logo: beeldmerk is een K waarvan de bovenste arm een graankorrel is (kern en vers). Woordmerk in Young Serif (SIL Open Font License), omgezet naar lijnen. Kleuren: korstbruin `#573219`, graan `#e0ad4f`, meel `#f6ecd9`.
+- Logo: het logo van Kernvers Groep B.V. (oranje cirkel met korenaar en twee bladeren, woordmerk "Kernvers" met "GROEP B.V." eronder), als scherpe SVG. In de kop de korte versie zonder "GROEP B.V.". Kleuren: navy `#1f2a44` (kop, knoppen, links) en oranje `#c8782a` (accent); in het beeldmerk ook crème `#fff6e8` en groen `#7fd1b9`/`#3fb8a5`.
 
 ---
 Laatst bijgewerkt: 15 december 2026

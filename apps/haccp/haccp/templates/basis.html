@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block titel %}HACCP{% endblock %} | Kernvers</title>
-  <meta name="theme-color" content="#573219">
+  <meta name="theme-color" content="#1f2a44">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" href="{{ url_for('static', filename='iconen/icoon.svg') }}" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="{{ url_for('static', filename='iconen/apple-touch-icon.png') }}">
+  <link rel="icon" href="{{ url_for('static', filename='iconen/icoon.svg') }}?v={{ versie }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='iconen/apple-touch-icon.png') }}?v={{ versie }}">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="HACCP">
@@ -28,8 +28,8 @@
 <header class="kop">
   <div class="kop-binnen">
     <a class="merk" href="{{ url_for('registratie.vandaag') }}" aria-label="Kernvers HACCP, naar vandaag">
-      <img class="merk-beeld" src="{{ url_for('static', filename='logo/beeldmerk-licht.svg') }}" alt="" width="26" height="26">
-      <img class="merk-logo" src="{{ url_for('static', filename='logo/logo-licht.svg') }}" alt="Kernvers" width="150" height="22">
+      <img class="merk-beeld" src="{{ url_for('static', filename='logo/beeldmerk-licht.svg') }}?v={{ versie }}" alt="" width="32" height="32">
+      <img class="merk-logo" src="{{ url_for('static', filename='logo/logo-kort-licht.svg') }}?v={{ versie }}" alt="Kernvers" width="103" height="32">
     </a>
     {% if ingelogd %}
     {% if mag('beheer') %}
