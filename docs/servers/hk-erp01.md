@@ -48,6 +48,12 @@ Op deze VM draait Odoo 20 Community met de onderdelen Kassa (Point of Sale) en V
 6. In Odoo de onderdelen Kassa en Voorraad installeren. Winkel 1 als locatie aanmaken, producten invoeren en een kassa voor winkel 1 aanmaken.
 7. De VM in HA zetten (regel `node1`), toevoegen aan de Veeam-job en laten bewaken door PIM+ (SNMP).
 
+## Huisstijl
+
+- Logo van Kernvers Groep B.V. staat bij het bedrijf (Instellingen → Bedrijven). Odoo toont het op het inlogscherm, in de kassa en op bonnen en documenten.
+- Kleuren voor documenten: navy `#1f2a44` en oranje `#c8782a`.
+- De kop, knoppen en kassa zijn navy door de module `kernvers_huisstijl` ([apps/odoo/kernvers_huisstijl](../../apps/odoo/kernvers_huisstijl)). Alleen een SCSS-bestand, daarom geïmporteerd via Apps → Module importeren (zip van de map, met ontwikkelaarsmodus). Bijwerken: zip opnieuw importeren.
+
 ## De kassa: w01-kassa01
 
 | Instelling | Waarde |

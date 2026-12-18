@@ -252,6 +252,13 @@ cd ~/Netfaro && git pull
 cd configs/hk-lms01 && sudo bash installeren.sh
 ```
 
+Alleen het thema (sneller, en ook te typen in de noVNC-console, die geen Shift doorgeeft):
+
+```bash
+wget -q raw.githubusercontent.com/yourib38/netfaro/main/configs/hk-lms01/thema-bijwerken.sh
+sudo bash thema-bijwerken.sh
+```
+
 Moodle zelf bijwerken (de weekelijkse versie van 5.3):
 
 ```bash
