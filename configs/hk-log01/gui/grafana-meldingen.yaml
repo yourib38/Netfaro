@@ -86,7 +86,8 @@ groups:
       datasourceUid: loki-kernvers
       model:
         refId: A
-        expr: sum by (locatie, apparaat) (count_over_time({soort=~"linux|proxmox|scada|kassa"} |~ `Failed password|Invalid user|authentication failure|incorrect password attempt` [5m])) > 10
+        expr: sum by (locatie, apparaat) (count_over_time({soort=~"linux|proxmox|scada|kassa"} |~ `Failed password|Invalid user|authentication failure|incorrect password attempt` !~ `^[^ ]+ (loki|grafana|alloy)(\[[0-9]+\])?:?
+          ` != `invalid PVE ticket` [5m])) > 10
         queryType: instant
         intervalMs: 1000
         maxDataPoints: 43200
@@ -429,7 +430,8 @@ groups:
       datasourceUid: loki-kernvers
       model:
         refId: A
-        expr: sum by (locatie, apparaat) (count_over_time({soort=~"linux|proxmox|scada|kassa"} |~ `useradd|new user:|POSSIBLE BREAK-IN|incorrect password attempts` [5m]))
+        expr: sum by (locatie, apparaat) (count_over_time({soort=~"linux|proxmox|scada|kassa"} |~ `useradd|new user:|POSSIBLE BREAK-IN|incorrect password attempts` !~ `^[^ ]+ (loki|grafana|alloy)(\[[0-9]+\])?:?
+          ` [5m]))
         queryType: instant
         intervalMs: 1000
         maxDataPoints: 43200

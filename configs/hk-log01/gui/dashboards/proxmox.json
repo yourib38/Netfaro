@@ -163,7 +163,7 @@
       "type": "loki",
       "uid": "loki-kernvers"
      },
-     "expr": "sum(count_over_time({soort=\"proxmox\", apparaat=~\"$apparaat\"} |= \"authentication failure\" [$__range]))",
+     "expr": "sum(count_over_time({soort=\"proxmox\", apparaat=~\"$apparaat\"} |= \"authentication failure\" != \"invalid PVE ticket\" [$__range]))",
      "queryType": "instant"
     }
    ],

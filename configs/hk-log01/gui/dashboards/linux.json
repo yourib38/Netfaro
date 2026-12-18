@@ -103,7 +103,7 @@
       "type": "loki",
       "uid": "loki-kernvers"
      },
-     "expr": "sum(count_over_time({soort=~\"linux|scada|kassa\", apparaat=~\"$apparaat\"} |= \"sshd\" |= \"Accepted\" [$__range]))",
+     "expr": "sum(count_over_time({soort=~\"linux|scada|kassa\", apparaat=~\"$apparaat\"} !~ `^[^ ]+ (loki|grafana|alloy)(\\[[0-9]+\\])?:? ` |= \"sshd\" |= \"Accepted\" [$__range]))",
      "queryType": "instant"
     }
    ],
@@ -163,7 +163,7 @@
       "type": "loki",
       "uid": "loki-kernvers"
      },
-     "expr": "sum(count_over_time({soort=~\"linux|scada|kassa\", apparaat=~\"$apparaat\"} |~ \"Failed password|Invalid user\" [$__range]))",
+     "expr": "sum(count_over_time({soort=~\"linux|scada|kassa\", apparaat=~\"$apparaat\"} !~ `^[^ ]+ (loki|grafana|alloy)(\\[[0-9]+\\])?:? ` |~ \"Failed password|Invalid user\" [$__range]))",
      "queryType": "instant"
     }
    ],
@@ -227,7 +227,7 @@
       "type": "loki",
       "uid": "loki-kernvers"
      },
-     "expr": "sum(count_over_time({soort=~\"linux|scada|kassa\", apparaat=~\"$apparaat\"} |~ \"sudo.*COMMAND=\" [$__range]))",
+     "expr": "sum(count_over_time({soort=~\"linux|scada|kassa\", apparaat=~\"$apparaat\"} !~ `^[^ ]+ (loki|grafana|alloy)(\\[[0-9]+\\])?:? ` |~ \"sudo.*COMMAND=\" [$__range]))",
      "queryType": "instant"
     }
    ],
@@ -287,7 +287,7 @@
       "type": "loki",
       "uid": "loki-kernvers"
      },
-     "expr": "sum(count_over_time({soort=~\"linux|scada|kassa\", apparaat=~\"$apparaat\"} != \"-- MARK --\" |~ \"(?i)error|critical\" [$__range]))",
+     "expr": "sum(count_over_time({soort=~\"linux|scada|kassa\", apparaat=~\"$apparaat\"} !~ `^[^ ]+ (loki|grafana|alloy)(\\[[0-9]+\\])?:? ` != \"-- MARK --\" |~ \"(?i)error|critical\" [$__range]))",
      "queryType": "instant"
     }
    ],
@@ -347,7 +347,7 @@
       "type": "loki",
       "uid": "loki-kernvers"
      },
-     "expr": "sum by (apparaat) (count_over_time({soort=~\"linux|scada|kassa\", apparaat=~\"$apparaat\"} != \"-- MARK --\" [$__auto]))",
+     "expr": "sum by (apparaat) (count_over_time({soort=~\"linux|scada|kassa\", apparaat=~\"$apparaat\"} !~ `^[^ ]+ (loki|grafana|alloy)(\\[[0-9]+\\])?:? ` != \"-- MARK --\" [$__auto]))",
      "queryType": "range",
      "legendFormat": "{{apparaat}}"
     }
@@ -405,7 +405,7 @@
       "type": "loki",
       "uid": "loki-kernvers"
      },
-     "expr": "{soort=~\"linux|scada|kassa\", apparaat=~\"$apparaat\"} |= \"sshd\" |~ \"Accepted|Failed|Invalid user|Disconnected\"",
+     "expr": "{soort=~\"linux|scada|kassa\", apparaat=~\"$apparaat\"} !~ `^[^ ]+ (loki|grafana|alloy)(\\[[0-9]+\\])?:? ` |= \"sshd\" |~ \"Accepted|Failed|Invalid user|Disconnected\"",
      "queryType": "range"
     }
    ],
@@ -443,7 +443,7 @@
       "type": "loki",
       "uid": "loki-kernvers"
      },
-     "expr": "{soort=~\"linux|scada|kassa\", apparaat=~\"$apparaat\"} |~ \"sudo|useradd|usermod|userdel|passwd|groupadd\"",
+     "expr": "{soort=~\"linux|scada|kassa\", apparaat=~\"$apparaat\"} !~ `^[^ ]+ (loki|grafana|alloy)(\\[[0-9]+\\])?:? ` |~ \"sudo|useradd|usermod|userdel|passwd|groupadd\"",
      "queryType": "range"
     }
    ],
@@ -481,7 +481,7 @@
       "type": "loki",
       "uid": "loki-kernvers"
      },
-     "expr": "{soort=~\"linux|scada|kassa\", apparaat=~\"$apparaat\"} != \"-- MARK --\" |~ \"(?i)error|fail|warn|critical\"",
+     "expr": "{soort=~\"linux|scada|kassa\", apparaat=~\"$apparaat\"} !~ `^[^ ]+ (loki|grafana|alloy)(\\[[0-9]+\\])?:? ` != \"-- MARK --\" |~ \"(?i)error|fail|warn|critical\"",
      "queryType": "range"
     }
    ],
@@ -519,7 +519,7 @@
       "type": "loki",
       "uid": "loki-kernvers"
      },
-     "expr": "{soort=~\"linux|scada|kassa\", apparaat=~\"$apparaat\"} != \"-- MARK --\" |~ \"(?i)$zoek\"",
+     "expr": "{soort=~\"linux|scada|kassa\", apparaat=~\"$apparaat\"} !~ `^[^ ]+ (loki|grafana|alloy)(\\[[0-9]+\\])?:? ` != \"-- MARK --\" |~ \"(?i)$zoek\"",
      "queryType": "range"
     }
    ],

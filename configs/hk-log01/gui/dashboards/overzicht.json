@@ -484,7 +484,7 @@
       "type": "loki",
       "uid": "loki-kernvers"
      },
-     "expr": "sum(count_over_time({locatie=\"hoofdkantoor\"} |~ `EventID=(1102|104|4625|4720|4728|4732|4740|4756|7045):|subtype=\"(ips|virus|anomaly|botnet)\"|logdesc=\"Admin login failed\"|Failed password|authentication failure|Invalid user|incorrect password attempt` [$__range]))",
+     "expr": "sum(count_over_time({locatie=\"hoofdkantoor\"} |~ `EventID=(1102|104|4625|4720|4728|4732|4740|4756|7045):|subtype=\"(ips|virus|anomaly|botnet)\"|logdesc=\"Admin login failed\"|Failed password|authentication failure|Invalid user|incorrect password attempt` !~ `^[^ ]+ (loki|grafana|alloy)(\\[[0-9]+\\])?:? ` != `invalid PVE ticket` [$__range]))",
      "queryType": "instant"
     }
    ],
@@ -552,7 +552,7 @@
       "type": "loki",
       "uid": "loki-kernvers"
      },
-     "expr": "sum(count_over_time({locatie=\"fabriek\"} |~ `EventID=(1102|104|4625|4720|4728|4732|4740|4756|7045):|subtype=\"(ips|virus|anomaly|botnet)\"|logdesc=\"Admin login failed\"|Failed password|authentication failure|Invalid user|incorrect password attempt` [$__range]))",
+     "expr": "sum(count_over_time({locatie=\"fabriek\"} |~ `EventID=(1102|104|4625|4720|4728|4732|4740|4756|7045):|subtype=\"(ips|virus|anomaly|botnet)\"|logdesc=\"Admin login failed\"|Failed password|authentication failure|Invalid user|incorrect password attempt` !~ `^[^ ]+ (loki|grafana|alloy)(\\[[0-9]+\\])?:? ` != `invalid PVE ticket` [$__range]))",
      "queryType": "instant"
     }
    ],
@@ -620,7 +620,7 @@
       "type": "loki",
       "uid": "loki-kernvers"
      },
-     "expr": "sum(count_over_time({locatie=\"winkel-w01\"} |~ `EventID=(1102|104|4625|4720|4728|4732|4740|4756|7045):|subtype=\"(ips|virus|anomaly|botnet)\"|logdesc=\"Admin login failed\"|Failed password|authentication failure|Invalid user|incorrect password attempt` [$__range]))",
+     "expr": "sum(count_over_time({locatie=\"winkel-w01\"} |~ `EventID=(1102|104|4625|4720|4728|4732|4740|4756|7045):|subtype=\"(ips|virus|anomaly|botnet)\"|logdesc=\"Admin login failed\"|Failed password|authentication failure|Invalid user|incorrect password attempt` !~ `^[^ ]+ (loki|grafana|alloy)(\\[[0-9]+\\])?:? ` != `invalid PVE ticket` [$__range]))",
      "queryType": "instant"
     }
    ],
@@ -1270,7 +1270,7 @@
       "type": "loki",
       "uid": "loki-kernvers"
      },
-     "expr": "{locatie=~\".+\"} |~ `EventID=(1102|104|4625|4720|4728|4732|4740|4756|7045):|subtype=\"(ips|virus|anomaly|botnet)\"|logdesc=\"Admin login failed\"|Failed password|authentication failure|Invalid user|incorrect password attempt`",
+     "expr": "{locatie=~\".+\"} |~ `EventID=(1102|104|4625|4720|4728|4732|4740|4756|7045):|subtype=\"(ips|virus|anomaly|botnet)\"|logdesc=\"Admin login failed\"|Failed password|authentication failure|Invalid user|incorrect password attempt` !~ `^[^ ]+ (loki|grafana|alloy)(\\[[0-9]+\\])?:? ` != `invalid PVE ticket`",
      "queryType": "range"
     }
    ],
